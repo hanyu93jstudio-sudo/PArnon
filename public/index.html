@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE ONE — SAFETY TRAINING | ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน</title>
+  <link rel="icon" type="image/jpeg" href="assets/the-one-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <!-- Top Utility Strip -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-contact">
+        <span id="utility-license">ใบอนุญาตศูนย์ฝึกอบรม จป. 13-66-043 • ISO 9001:2015</span>
+        <span class="utility-sep" aria-hidden="true">|</span>
+        <a id="utility-phone" href="tel:0918875136">โทร: 091-887-5136</a>
+        <span class="utility-sep" aria-hidden="true">|</span>
+        <span id="utility-line">LINE: @safesiri</span>
+      </div>
+      <div class="utility-actions">
+        <span id="storage-mode-badge" class="mode-pill" title="สถานะการจัดเก็บข้อมูล">กำลังเชื่อมต่อ...</span>
+        <div id="member-utility-slot" class="member-utility-slot"></div>
+        <button id="admin-entry-btn" type="button" class="btn-utility-admin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>เข้าสู่ระบบ Admin</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Active Banner (Visible only when logged in as Admin) -->
+  <div id="admin-session-bar" class="admin-session-bar" hidden>
+    <div class="container admin-session-inner">
+      <div class="admin-session-status">
+        <span class="admin-dot" aria-hidden="true"></span>
+        <strong>โหมดผู้ดูแลระบบ (Admin Mode)</strong>
+        <span class="admin-session-hint">สามารถแก้ไขหลักสูตร ตารางอบรม และข้อมูลหน้าเว็บได้ทันที</span>
+      </div>
+      <div class="admin-session-controls">
+        <button id="open-admin-console-btn" type="button" class="btn btn-sm btn-accent">จัดการข้อมูลทั้งหมด (Admin Console)</button>
+        <button id="quick-add-course-btn" type="button" class="btn btn-sm btn-outline-light">+ เพิ่มหลักสูตร</button>
+        <button id="admin-logout-btn" type="button" class="btn btn-sm btn-ghost-light">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="หน้าหลัก">
+        <span class="brand-seal">
+          <img id="brand-logo-img" src="assets/the-one-logo.jpg" alt="THE ONE Safety Training">
+        </span>
+        <span class="brand-text">
+          <strong id="brand-name">THE ONE</strong>
+          <small id="brand-subtitle">SAFETY TRAINING</small>
+        </span>
+      </a>
+
+      <button id="mobile-nav-toggle" type="button" class="mobile-nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="เปิดเมนูนำทาง">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="เมนูหลัก">
+        <a href="#courses-section" class="nav-link">หลักสูตรอบรม</a>
+        <a href="#schedule-section" class="nav-link">ตารางอบรม</a>
+        <a href="#assessment-section" class="nav-link">ประเมินกฎหมายโรงงาน</a>
+        <a href="#laws-section" class="nav-link">ค้นหากฎหมาย</a>
+        <a href="#contact-section" class="nav-link">ติดต่อเรา</a>
+        <button id="header-register-btn" type="button" class="btn btn-accent btn-sm">สมัครอบรม / ขอใบเสนอราคา</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Announcement Banner -->
+  <div id="announcement-bar" class="announcement-bar" role="region" aria-label="ประกาศ">
+    <div class="container announcement-inner">
+      <span class="announcement-tag">ประกาศ</span>
+      <p id="announcement-text"></p>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section id="top" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-brand-lockup">
+            <img id="hero-logo-img" src="assets/the-one-logo.jpg" alt="">
+            <p id="hero-eyebrow" class="hero-eyebrow"></p>
+          </div>
+          <h1 id="hero-title" class="hero-title"></h1>
+          <p id="hero-description" class="hero-description"></p>
+
+          <form id="hero-search-form" class="hero-search" role="search">
+            <label for="hero-search-input" class="sr-only">ค้นหาหลักสูตรอบรมความปลอดภัย</label>
+            <input id="hero-search-input" type="search" placeholder="ค้นหาหลักสูตร เช่น จป.หัวหน้างาน, คปอ., ที่สูง, IRATA, ที่อับอากาศ..." autocomplete="off">
+            <button type="submit" class="btn btn-accent">ค้นหาหลักสูตร</button>
+          </form>
+
+          <div class="hero-cta-row">
+            <a href="#courses-section" class="btn btn-navy">ดูหลักสูตรทั้งหมด</a>
+            <a href="#assessment-section" class="btn btn-outline">แบบทดสอบประเมินกฎหมายโรงงาน</a>
+            <a href="#laws-section" class="btn btn-outline">ค้นหากฎหมายความปลอดภัย</a>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="ข้อมูลสรุปศูนย์ฝึกอบรมและรอบเปิดรับสมัคร">
+          <div class="hero-panel-header">
+            <h2>รอบอบรมใกล้เปิดรับสมัคร</h2>
+            <a href="#schedule-section" class="link-subtle">ดูทั้งหมด</a>
+          </div>
+          <ul id="hero-upcoming-list" class="upcoming-mini-list"></ul>
+          <div id="hero-stats-grid" class="hero-stats-grid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Course Catalog Section -->
+    <section id="courses-section" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>หลักสูตรอบรมความปลอดภัยในการทำงาน</h2>
+            <p class="section-subtitle">เลือกดูตามหมวดหมู่ รูปแบบการจัดอบรม หรือค้นหาตามกฎหมายที่เกี่ยวข้อง</p>
+          </div>
+          <div class="catalog-controls-right">
+            <span id="course-result-count" class="result-count"></span>
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="category-filter-bar" class="category-filter-bar" role="tablist" aria-label="หมวดหมู่หลักสูตร"></div>
+
+        <!-- Search & Format Toolbar -->
+        <div class="filter-toolbar">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="catalog-search-input" class="sr-only">กรองหลักสูตรตามคำค้น</label>
+            <input id="catalog-search-input" type="search" placeholder="กรองชื่อหลักสูตร รหัส หรือกฎหมาย...">
+          </div>
+
+          <div class="format-filters" role="group" aria-label="รูปแบบการอบรม">
+            <button type="button" class="format-chip is-active" data-format="ALL">ทุกรูปแบบ</button>
+            <button type="button" class="format-chip" data-format="Public">Public Training</button>
+            <button type="button" class="format-chip" data-format="In-House">In-House</button>
+            <button type="button" class="format-chip" data-format="Online">Online / Zoom</button>
+          </div>
+        </div>
+
+        <!-- Course Grid -->
+        <div id="courses-grid" class="courses-grid"></div>
+      </div>
+    </section>
+
+    <!-- Training Schedule Section -->
+    <section id="schedule-section" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>ตารางอบรมประจำเดือน (Public &amp; Online)</h2>
+            <p class="section-subtitle">ตรวจสอบวันที่เปิดอบรม ศูนย์ฝึกอบรม และจำนวนที่นั่งคงเหลือแบบเรียลไทม์</p>
+          </div>
+          <div class="schedule-filters">
+            <label for="schedule-month-filter" class="sr-only">เลือกเดือน</label>
+            <select id="schedule-month-filter" class="select-input">
+              <option value="ALL">ทุกเดือน</option>
+            </select>
+            <label for="schedule-province-filter" class="sr-only">เลือกพื้นที่ศูนย์อบรม</label>
+            <select id="schedule-province-filter" class="select-input">
+              <option value="ALL">ทุกจังหวัด / รูปแบบ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>วันที่อบรม</th>
+                <th>หลักสูตร</th>
+                <th>สถานที่ / จังหวัด</th>
+                <th>ราคา/ท่าน</th>
+                <th>ที่นั่งคงเหลือ</th>
+                <th>สถานะ</th>
+                <th>ดำเนินการ</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-table-body"></tbody>
+          </table>
+          <div id="schedule-empty" class="empty-state" hidden>
+            <p>ไม่พบรอบอบรมตามตัวกรองที่เลือก</p>
+            <button id="reset-schedule-filter-btn" type="button" class="btn btn-outline btn-sm">แสดงรอบอบรมทั้งหมด</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Factory Safety Compliance Assessment Quiz -->
+    <section id="assessment-section" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="badge badge-teal">เครื่องมือประเมินความสอดคล้องกฎหมายเบื้องต้น</span>
+            <h2 style="margin-top:0.35rem">แบบทดสอบประเมินโรงงาน: เข้าข่ายกฎหมายใด? ต้องทำและอบรมอะไรบ้าง?</h2>
+            <p class="section-subtitle">ระบุประเภทกิจการ จำนวนพนักงาน และเครื่องจักร/หน้างานที่มีในโรงงาน เพื่อดูสรุปกฎหมาย สิ่งที่ต้องดำเนินการ หลักสูตรอบรม และการตรวจรับรองความปลอดภัย</p>
+          </div>
+        </div>
+
+        <div class="assessment-layout">
+          <form id="factory-assessment-form" class="assessment-form-card">
+            <div class="assessment-step-group">
+              <h3>1. ข้อมูลพื้นฐานสถานประกอบการ (สำหรับคำนวณ จป. และ คปอ. ตามกฎกระทรวง 2565)</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="quiz-business-type">ประเภทกิจการ (บัญชีตามกฎหมาย จป.)</label>
+                  <select id="quiz-business-type" name="businessType">
+                    <option value="2" selected>บัญชี 2 — โรงงานผลิต ก่อสร้าง ขนส่ง คลังสินค้า โรงพยาบาล (เสี่ยงปานกลาง)</option>
+                    <option value="1">บัญชี 1 — เหมืองแร่ ปิโตรเลียม กลั่นน้ำมัน ผลิตสารเคมีอันตราย (เสี่ยงสูง)</option>
+                    <option value="3">บัญชี 3 — สำนักงาน ค้าส่ง ค้าปลีก โรงแรม บริการทั่วไป</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="quiz-headcount">จำนวนลูกจ้างทั้งหมดในสถานประกอบการ</label>
+                  <select id="quiz-headcount" name="headcount">
+                    <option value="1">1 คน</option>
+                    <option value="10">2 – 19 คน</option>
+                    <option value="30" selected>20 – 49 คน</option>
+                    <option value="70">50 – 99 คน</option>
+                    <option value="200">100 – 499 คน</option>
+                    <option value="600">500 คนขึ้นไป</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="assessment-step-group">
+              <h3>2. หน้างาน เครื่องจักร และสภาพแวดล้อมที่มีในโรงงานของท่าน (เลือกได้หลายข้อ)</h3>
+              <div id="quiz-factors-grid" class="factors-grid"></div>
+            </div>
+
+            <div class="assessment-actions">
+              <button type="submit" class="btn btn-accent">วิเคราะห์ผลกฎหมายและการอบรม</button>
+              <button id="quiz-reset-btn" type="button" class="btn btn-outline">รีเซ็ตตัวเลือก</button>
+            </div>
+          </form>
+
+          <div id="assessment-results-panel" class="assessment-results" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety Laws Search & Directory -->
+    <section id="laws-section" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>คลังค้นหากฎหมายความปลอดภัยในการทำงาน</h2>
+            <p class="section-subtitle">สืบค้น พ.ร.บ. และกฎกระทรวงความปลอดภัยฯ พร้อมสรุปข้อกำหนด รายการตรวจรับรอง และหลักสูตรที่เกี่ยวข้อง</p>
+          </div>
+          <div>
+            <span id="law-result-count" class="result-count"></span>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="law-search-input" class="sr-only">ค้นหากฎหมายความปลอดภัย</label>
+            <input id="law-search-input" type="search" placeholder="ค้นหาชื่อกฎหมาย ปี พ.ศ. หรือคำสำคัญ เช่น ปจ.1, คปอ., ที่อับอากาศ, แสง เสียง...">
+          </div>
+
+          <div id="law-category-filters" class="format-filters" role="group" aria-label="หมวดหมู่กฎหมาย">
+            <button type="button" class="format-chip is-active" data-law-cat="ALL">ทั้งหมด</button>
+            <button type="button" class="format-chip" data-law-cat="บุคลากร จป./คปอ.">บุคลากร จป./คปอ.</button>
+            <button type="button" class="format-chip" data-law-cat="งานอันตรายเฉพาะทาง">งานอันตรายเฉพาะทาง</button>
+            <button type="button" class="format-chip" data-law-cat="เครื่องจักร/ไฟฟ้า/อัคคีภัย">เครื่องจักร/ไฟฟ้า/อัคคีภัย</button>
+            <button type="button" class="format-chip" data-law-cat="สภาพแวดล้อม/สารเคมี">สภาพแวดล้อม/สารเคมี</button>
+          </div>
+        </div>
+
+        <div id="laws-grid" class="laws-grid"></div>
+      </div>
+    </section>
+
+    <!-- In-House & Tax Benefit Banner -->
+    <section id="inhouse-section" class="section">
+      <div class="container">
+        <div class="inhouse-banner">
+          <div class="inhouse-copy">
+            <span class="badge badge-teal">บริการจัดอบรมภายในองค์กร (In-House Training)</span>
+            <h2>จัดอบรมเฉพาะองค์กรของท่าน ประหยัดงบและปรับเนื้อหาให้ตรงหน้างาน</h2>
+            <p id="tax-benefit-text"></p>
+            <ul class="inhouse-highlights">
+              <li>วิทยากรผู้เชี่ยวชาญขึ้นทะเบียนถูกต้อง เดินทางไปจัดอบรมทั่วประเทศ</li>
+              <li>จัดเตรียมอุปกรณ์ฝึกภาคปฏิบัติครบชุด (ที่สูง, ที่อับอากาศ, ดับเพลิง, CPR)</li>
+              <li>ออกเอกสารวุฒิบัตรและรายงานส่งตรวจแรงงานครบถ้วน</li>
+            </ul>
+          </div>
+          <div class="inhouse-action-box">
+            <p class="inhouse-box-label">ต้องการใบเสนอราคาภายใน 24 ชั่วโมง?</p>
+            <p class="inhouse-box-phone">ฝ่ายอบรมองค์กร: <strong id="inhouse-phone-display">083-939-9514</strong></p>
+            <button id="open-inhouse-quote-btn" type="button" class="btn btn-accent btn-block">ขอใบเสนอราคา In-House</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer & Contact -->
+  <footer id="contact-section" class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3 id="footer-brand-name">SAFESIRI</h3>
+        <p id="footer-address" class="footer-text"></p>
+      </div>
+      <div>
+        <h4>ติดต่อฝ่ายฝึกอบรม</h4>
+        <ul class="footer-list">
+          <li>Public Training: <strong id="footer-phone-public">091-887-5136</strong></li>
+          <li>In-House Training: <strong id="footer-phone-inhouse">083-939-9514</strong></li>
+          <li>IRATA / งานบนที่สูง: <strong id="footer-phone-irata">082-838-9541</strong></li>
+        </ul>
+      </div>
+      <div>
+        <h4>ช่องทางออนไลน์</h4>
+        <ul class="footer-list">
+          <li>อีเมล: <span id="footer-email">jorpor@safesiri.com</span></li>
+          <li>LINE Official: <span id="footer-line">@safesiri</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <small>© <span id="footer-year"></span> <span id="footer-copyright-brand">SAFESIRI</span>. ระบบจัดการหลักสูตรอบรมความปลอดภัยในการทำงาน</small>
+      <button id="footer-admin-link" type="button" class="footer-admin-link">สำหรับผู้ดูแลระบบ (Admin)</button>
+    </div>
+  </footer>
+
+  <!-- Course Detail Modal -->
+  <dialog id="course-detail-dialog" class="modal modal-lg" aria-labelledby="detail-course-title">
+    <div class="modal-header">
+      <div>
+        <span id="detail-course-badge" class="badge"></span>
+        <h2 id="detail-course-title" class="modal-title"></h2>
+      </div>
+      <button type="button" class="icon-close-btn" data-close-dialog="course-detail-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <div id="course-detail-body" class="modal-body"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-dialog="course-detail-dialog">ปิด</button>
+      <button id="detail-register-btn" type="button" class="btn btn-accent">สมัครอบรม / ขอใบเสนอราคา</button>
+    </div>
+  </dialog>
+
+  <!-- Registration / Quotation Modal -->
+  <dialog id="registration-dialog" class="modal" aria-labelledby="reg-dialog-title">
+    <div class="modal-header">
+      <h2 id="reg-dialog-title" class="modal-title">สมัครอบรม / ขอใบเสนอราคา</h2>
+      <button type="button" class="icon-close-btn" data-close-dialog="registration-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="registration-form" class="modal-body form-stack">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reg-type">รูปแบบที่สนใจ</label>
+          <select id="reg-type" name="type" required>
+            <option value="Public">Public Training (ส่งพนักงานเข้าอบรม)</option>
+            <option value="In-House">In-House Training (จัดอบรมภายในองค์กร)</option>
+            <option value="Online">Online / Zoom Training</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reg-seats">จำนวนผู้เข้าอบรม (ท่าน)</label>
+          <input id="reg-seats" name="seats" type="number" min="1" max="500" value="1" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="reg-course">หลักสูตร</label>
+        <select id="reg-course" name="courseId" required></select>
+      </div>
+
+      <div id="reg-schedule-wrap" class="form-group">
+        <label for="reg-schedule">เลือกรอบอบรมที่ต้องการ (ถ้ามี)</label>
+        <select id="reg-schedule" name="scheduleId">
+          <option value="">-- ยังไม่ระบุรอบ / ให้เจ้าหน้าที่แนะนำ --</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reg-fullname">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
+          <input id="reg-fullname" name="fullName" type="text" required placeholder="เช่น คุณสมชาย ใจดี">
+        </div>
+        <div class="form-group">
+          <label for="reg-company">ชื่อบริษัท / หน่วยงาน</label>
+          <input id="reg-company" name="company" type="text" placeholder="เช่น บริษัท ตัวอย่าง จำกัด">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reg-phone">เบอร์โทรศัพท์ติดต่อ <span class="req">*</span></label>
+          <input id="reg-phone" name="phone" type="tel" required placeholder="08X-XXX-XXXX">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">อีเมล</label>
+          <input id="reg-email" name="email" type="email" placeholder="name@company.co.th">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="reg-notes">หมายเหตุเพิ่มเติม (เช่น วันที่สะดวก สถานที่ หรือข้อมูลออกใบกำกับภาษี)</label>
+        <textarea id="reg-notes" name="notes" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+      </div>
+
+      <div class="modal-footer modal-footer-inline">
+        <button type="button" class="btn btn-outline" data-close-dialog="registration-dialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-accent">ส่งข้อมูลการลงทะเบียน</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Admin Login Modal -->
+  <dialog id="admin-login-dialog" class="modal modal-sm" aria-labelledby="login-dialog-title">
+    <div class="modal-header">
+      <h2 id="login-dialog-title" class="modal-title">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
+      <button type="button" class="icon-close-btn" data-close-dialog="admin-login-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="admin-login-form" class="modal-body form-stack">
+      <p class="helper-box">ค่าเริ่มต้นสำหรับทดสอบ: ชื่อผู้ใช้ <code>admin</code> / รหัสผ่าน <code>admin123</code> (เปลี่ยนรหัสได้ในแท็บตั้งค่า)</p>
+      <div class="form-group">
+        <label for="login-username">ชื่อผู้ใช้</label>
+        <input id="login-username" type="text" value="admin" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="login-password">รหัสผ่าน</label>
+        <input id="login-password" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน">
+      </div>
+      <p id="login-error" class="form-error" hidden></p>
+      <div class="modal-footer modal-footer-inline">
+        <button type="button" class="btn btn-outline" data-close-dialog="admin-login-dialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-navy">เข้าสู่ระบบ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Admin Full Console Modal -->
+  <dialog id="admin-console-dialog" class="modal modal-xl" aria-labelledby="admin-console-title">
+    <div class="modal-header admin-console-header">
+      <div>
+        <h2 id="admin-console-title" class="modal-title">ระบบจัดการหลังบ้านผ่านหน้าเว็บ (Admin Console)</h2>
+        <p class="modal-subtitle">ทุกการแก้ไขจะอัปเดตหน้าเว็บไซต์ทันทีและบันทึกลงฐานข้อมูล</p>
+      </div>
+      <button type="button" class="icon-close-btn" data-close-dialog="admin-console-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+
+    <div class="admin-tabs" role="tablist" aria-label="เมนูจัดการข้อมูล">
+      <button type="button" class="admin-tab is-active" data-admin-tab="courses">หลักสูตร (<span id="tab-count-courses">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="schedules">ตารางอบรม (<span id="tab-count-schedules">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="categories">หมวดหมู่ (<span id="tab-count-categories">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="laws">กฎหมาย (<span id="tab-count-laws">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="factors">เกณฑ์ประเมินโรงงาน (<span id="tab-count-factors">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="registrations">ผู้สมัคร/ขอราคา (<span id="tab-count-registrations">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="members">สมาชิก &amp; ผลประเมิน (<span id="tab-count-members">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="settings">ตั้งค่าหน้าเว็บ &amp; Google Sheet</button>
+    </div>
+
+    <div id="admin-console-body" class="modal-body admin-console-body"></div>
+  </dialog>
+
+  <!-- Admin Course Editor Modal -->
+  <dialog id="course-editor-dialog" class="modal modal-lg" aria-labelledby="course-editor-title">
+    <div class="modal-header">
+      <h2 id="course-editor-title" class="modal-title">เพิ่ม / แก้ไขหลักสูตร</h2>
+      <button type="button" class="icon-close-btn" data-close-dialog="course-editor-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <form id="course-editor-form" class="modal-body form-stack">
+      <input type="hidden" id="edit-course-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-course-code">รหัสหลักสูตร <span class="req">*</span></label>
+          <input id="edit-course-code" type="text" required placeholder="เช่น SS-JP01">
+        </div>
+        <div class="form-group">
+          <label for="edit-course-category">หมวดหมู่ <span class="req">*</span></label>
+          <select id="edit-course-category" required></select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="edit-course-title">ชื่อหลักสูตร <span class="req">*</span></label>
+        <input id="edit-course-title" type="text" required placeholder="ชื่อหลักสูตรอบรม">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-course-duration">ระยะเวลาอบรม <span class="req">*</span></label>
+          <input id="edit-course-duration" type="text" required placeholder="เช่น 2 วัน (12 ชั่วโมง)">
+        </div>
+        <div class="form-group">
+          <label for="edit-course-price">ราคา Public (บาท/ท่าน) <span class="req">*</span></label>
+          <input id="edit-course-price" type="number" min="0" step="50" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="edit-course-inhouse-note">ราคา / เงื่อนไข In-House</label>
+        <input id="edit-course-inhouse-note" type="text" placeholder="เช่น เริ่มต้น 18,500 บาท / รุ่น (ไม่เกิน 30 ท่าน)">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>รูปแบบการจัดอบรมที่เปิดสอน</label>
+          <div class="checkbox-row">
+            <label><input type="checkbox" name="edit-format" value="Public"> Public</label>
+            <label><input type="checkbox" name="edit-format" value="In-House"> In-House</label>
+            <label><input type="checkbox" name="edit-format" value="Online"> Online</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>สถานะการแสดงผล</label>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="edit-course-active" checked> เปิดแสดงหน้าเว็บ</label>
+            <label><input type="checkbox" id="edit-course-featured"> ปักหมุดแนะนำ (Featured)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="edit-course-summary">คำอธิบายย่อหลักสูตร <span class="req">*</span></label>
+        <textarea id="edit-course-summary" rows="2" required></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-course-legal">กฎหมาย / มาตรฐานอ้างอิง</label>
+          <input id="edit-course-legal" type="text" placeholder="เช่น กฎกระทรวง... พ.ศ. 2565">
+        </div>
+        <div class="form-group">
+          <label for="edit-course-audience">กลุ่มเป้าหมาย / คุณสมบัติผู้เข้าอบรม</label>
+          <input id="edit-course-audience" type="text" placeholder="เช่น หัวหน้างาน, ช่างเทคนิค">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="edit-course-syllabus">หัวข้อการอบรม (แยกบรรทัดละ 1 หัวข้อ)</label>
+        <textarea id="edit-course-syllabus" rows="4" placeholder="หัวข้อที่ 1&#10;หัวข้อที่ 2"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="edit-course-deliverables">สิ่งที่ผู้เข้าอบรมจะได้รับ (แยกบรรทัดละ 1 รายการ)</label>
+        <textarea id="edit-course-deliverables" rows="3" placeholder="วุฒิบัตรตามกฎหมาย&#10;เอกสารประกอบการอบรม"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-course-image-url">ลิงก์รูปภาพหลักสูตร (URL หรืออัปโหลด)</label>
+          <input id="edit-course-image-url" type="url" placeholder="https://... (เว้นว่างได้)">
+        </div>
+        <div class="form-group">
+          <label for="edit-course-image-file">หรืออัปโหลดรูปจากเครื่อง</label>
+          <input id="edit-course-image-file" type="file" accept="image/*">
+        </div>
+      </div>
+
+      <div class="modal-footer modal-footer-inline">
+        <button type="button" class="btn btn-outline" data-close-dialog="course-editor-dialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-accent">บันทึกข้อมูลหลักสูตร</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Member Auth Modal (Register / Login) -->
+  <dialog id="member-auth-dialog" class="modal modal-sm" aria-labelledby="member-auth-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="member-auth-title" class="modal-title">บัญชีสมาชิกสถานประกอบการ</h2>
+        <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--color-muted)">สมัครสมาชิกฟรีเพื่อดูผลประเมินกฎหมายฉบับเต็มและบันทึกประวัติของบริษัท</p>
+      </div>
+      <button type="button" class="icon-close-btn" data-close-dialog="member-auth-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+
+    <div class="auth-mode-tabs" role="tablist">
+      <button type="button" class="auth-mode-tab is-active" data-auth-mode="register">สมัครสมาชิกใหม่</button>
+      <button type="button" class="auth-mode-tab" data-auth-mode="login">เข้าสู่ระบบ</button>
+    </div>
+
+    <form id="member-register-form" class="modal-body form-stack">
+      <div class="form-group">
+        <label for="mem-reg-name">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
+        <input id="mem-reg-name" name="fullName" type="text" required placeholder="เช่น คุณสมชาย ใจดี">
+      </div>
+      <div class="form-group">
+        <label for="mem-reg-company">ชื่อบริษัท / โรงงาน / สถานประกอบการ <span class="req">*</span></label>
+        <input id="mem-reg-company" name="company" type="text" required placeholder="เช่น บริษัท ตัวอย่างอุตสาหกรรม จำกัด">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="mem-reg-phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+          <input id="mem-reg-phone" name="phone" type="tel" required placeholder="08X-XXX-XXXX">
+        </div>
+        <div class="form-group">
+          <label for="mem-reg-email">อีเมล (ใช้เข้าสู่ระบบ) <span class="req">*</span></label>
+          <input id="mem-reg-email" name="email" type="email" required placeholder="name@company.co.th">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="mem-reg-password">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร) <span class="req">*</span></label>
+        <input id="mem-reg-password" name="password" type="password" minlength="6" required placeholder="ตั้งรหัสผ่าน">
+      </div>
+      <p id="mem-reg-error" class="form-error" hidden></p>
+      <div class="modal-footer modal-footer-inline">
+        <button type="button" class="btn btn-outline" data-close-dialog="member-auth-dialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-accent">สมัครสมาชิกและใช้งานทันที</button>
+      </div>
+    </form>
+
+    <form id="member-login-form" class="modal-body form-stack" hidden>
+      <div class="form-group">
+        <label for="mem-login-id">อีเมล หรือ เบอร์โทรศัพท์ <span class="req">*</span></label>
+        <input id="mem-login-id" name="identifier" type="text" required placeholder="name@company.co.th">
+      </div>
+      <div class="form-group">
+        <label for="mem-login-password">รหัสผ่าน <span class="req">*</span></label>
+        <input id="mem-login-password" name="password" type="password" required placeholder="กรอกรหัสผ่าน">
+      </div>
+      <p id="mem-login-error" class="form-error" hidden></p>
+      <div class="modal-footer modal-footer-inline">
+        <button type="button" class="btn btn-outline" data-close-dialog="member-auth-dialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-navy">เข้าสู่ระบบ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Member Portal / History Modal -->
+  <dialog id="member-portal-dialog" class="modal modal-lg" aria-labelledby="member-portal-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="member-portal-title" class="modal-title">ประวัติสมาชิกและการประเมินโรงงาน</h2>
+        <p id="member-portal-subtitle" style="margin:0.2rem 0 0;font-size:0.85rem;color:var(--color-muted)"></p>
+      </div>
+      <button type="button" class="icon-close-btn" data-close-dialog="member-portal-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <div id="member-portal-body" class="modal-body"></div>
+  </dialog>
+
+  <!-- Toast Live Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/seed.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/admin.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+(function () {
+  const THAI_MONTHS_SHORT = [
+    "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+    "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
+  ];
+
+  const THAI_MONTHS_FULL = [
+    "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+    "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+  ];
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatMoney(num) {
+    const n = Number(num || 0);
+    return n.toLocaleString("th-TH");
+  }
+
+  function formatThaiDate(isoDate) {
+    if (!isoDate) return "-";
+    const parts = String(isoDate).split("-");
+    if (parts.length !== 3) return isoDate;
+    const year = Number(parts[0]) + 543;
+    const monthIdx = Number(parts[1]) - 1;
+    const day = Number(parts[2]);
+    return `${day} ${THAI_MONTHS_SHORT[monthIdx] || parts[1]} ${year}`;
+  }
+
+  function formatThaiDateRange(startDate, endDate) {
+    if (!startDate) return "-";
+    if (!endDate || startDate === endDate) return formatThaiDate(startDate);
+    const s = startDate.split("-");
+    const e = endDate.split("-");
+    if (s.length === 3 && e.length === 3 && s[0] === e[0] && s[1] === e[1]) {
+      const year = Number(s[0]) + 543;
+      const month = THAI_MONTHS_SHORT[Number(s[1]) - 1] || s[1];
+      return `${Number(s[2])}-${Number(e[2])} ${month} ${year}`;
+    }
+    return `${formatThaiDate(startDate)} - ${formatThaiDate(endDate)}`;
+  }
+
+  function formatMonthKeyLabel(monthKey) {
+    const parts = monthKey.split("-");
+    if (parts.length !== 2) return monthKey;
+    const year = Number(parts[0]) + 543;
+    const mIdx = Number(parts[1]) - 1;
+    return `${THAI_MONTHS_FULL[mIdx] || parts[1]} ${year}`;
+  }
+
+  function getScheduleStatusMeta(sch) {
+    if (!sch) return { label: "ไม่ระบุ", cls: "badge" };
+    if (sch.status === "full" || Number(sch.seatsLeft) <= 0) {
+      return { label: "เต็มแล้ว", cls: "badge badge-danger" };
+    }
+    if (sch.status === "almost_full" || Number(sch.seatsLeft) <= 5) {
+      return { label: "ใกล้เต็ม", cls: "badge badge-amber" };
+    }
+    if (sch.status === "closed") {
+      return { label: "ปิดรับสมัคร", cls: "badge" };
+    }
+    return { label: "เปิดรับสมัคร", cls: "badge badge-teal" };
+  }
+
+  function showToast(message, variant) {
+    const container = document.getElementById("toast-container");
+    if (!container) return;
+    const el = document.createElement("div");
+    el.className = `toast ${variant === "error" ? "toast-error" : "toast-success"}`;
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.remove();
+    }, 3600);
+  }
+
+  function renderSiteChrome(db, state) {
+    const s = db.siteSettings;
+    const logoSrc = s.logoUrl || "assets/the-one-logo.jpg";
+    document.title = `${s.brandName} — ${s.brandSubtitle || "หลักสูตรอบรมความปลอดภัยในการทำงาน"}`;
+    document.getElementById("brand-name").textContent = s.brandName;
+    document.getElementById("brand-subtitle").textContent = s.brandSubtitle;
+    const brandLogoImg = document.getElementById("brand-logo-img");
+    if (brandLogoImg) brandLogoImg.src = logoSrc;
+    const heroLogoImg = document.getElementById("hero-logo-img");
+    if (heroLogoImg) heroLogoImg.src = logoSrc;
+    document.getElementById("utility-license").textContent = s.heroEyebrow;
+    const phoneLink = document.getElementById("utility-phone");
+    phoneLink.textContent = `โทร: ${s.primaryPhone}`;
+    phoneLink.href = `tel:${s.primaryPhone.replace(/[^0-9+]/g, "")}`;
+    document.getElementById("utility-line").textContent = `LINE: ${s.lineId}`;
+
+    const modeBadge = document.getElementById("storage-mode-badge");
+    if (window.SafesiriStorage.mode === "gas") {
+      modeBadge.textContent = "Google Sheets DB";
+      modeBadge.title = "เชื่อมต่อฐานข้อมูล Google Sheets ผ่าน Apps Script";
+    } else if (window.SafesiriStorage.mode === "server") {
+      modeBadge.textContent = "Server Sync (db.json)";
+      modeBadge.title = "บันทึกข้อมูลจริงลงไฟล์ data/db.json บนเครื่อง";
+    } else {
+      modeBadge.textContent = "Local Browser Mode";
+      modeBadge.title = "บันทึกข้อมูลในเบราว์เซอร์ (รองรับ Export/Import JSON)";
+    }
+
+    const memberSlot = document.getElementById("member-utility-slot");
+    if (memberSlot) {
+      if (state.currentUser) {
+        memberSlot.innerHTML = `
+          <span class="member-greeting">สวัสดี, <strong>${escapeHtml(state.currentUser.fullName)}</strong>${state.currentUser.company ? ` (${escapeHtml(state.currentUser.company)})` : ""}</span>
+          <button type="button" class="btn-utility-admin" data-action="open-member-portal">ประวัติของฉัน</button>
+          <button type="button" class="btn-utility-admin" data-action="member-logout">ออกจากระบบ</button>
+        `;
+      } else {
+        memberSlot.innerHTML = `
+          <button type="button" class="btn-utility-admin" data-action="open-member-auth" data-mode="register">สมัครสมาชิก</button>
+          <button type="button" class="btn-utility-admin" data-action="open-member-auth" data-mode="login">เข้าสู่ระบบสมาชิก</button>
+        `;
+      }
+    }
+
+    const annBar = document.getElementById("announcement-bar");
+    annBar.hidden = !s.announcementEnabled || !s.announcementText;
+    document.getElementById("announcement-text").textContent = s.announcementText || "";
+
+    document.getElementById("hero-eyebrow").textContent = s.heroEyebrow;
+    document.getElementById("hero-title").textContent = s.heroTitle;
+    document.getElementById("hero-description").textContent = s.heroDescription;
+    document.getElementById("tax-benefit-text").textContent = s.taxBenefitNote;
+    document.getElementById("inhouse-phone-display").textContent = s.inhousePhone;
+
+    document.getElementById("footer-brand-name").textContent = s.brandName;
+    document.getElementById("footer-copyright-brand").textContent = s.brandName;
+    document.getElementById("footer-address").textContent = s.address;
+    document.getElementById("footer-phone-public").textContent = s.primaryPhone;
+    document.getElementById("footer-phone-inhouse").textContent = s.inhousePhone;
+    document.getElementById("footer-phone-irata").textContent = s.irataPhone;
+    document.getElementById("footer-email").textContent = s.email;
+    document.getElementById("footer-line").textContent = s.lineId;
+    document.getElementById("footer-year").textContent = String(new Date().getFullYear() + 543);
+
+    const statsGrid = document.getElementById("hero-stats-grid");
+    statsGrid.innerHTML = (s.stats || [])
+      .map(
+        (st) => `
+        <div class="stat-tile">
+          <strong>${escapeHtml(st.value)}</strong>
+          <span>${escapeHtml(st.label)}</span>
+        </div>`
+      )
+      .join("");
+
+    const upcomingList = document.getElementById("hero-upcoming-list");
+    const openRounds = db.schedules
+      .filter((sch) => sch.status !== "closed")
+      .slice()
+      .sort((a, b) => a.startDate.localeCompare(b.startDate))
+      .slice(0, 3);
+
+    if (openRounds.length === 0) {
+      upcomingList.innerHTML = `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีรอบเปิดรับสมัครในขณะนี้</span></li>`;
+    } else {
+      upcomingList.innerHTML = openRounds
+        .map((sch) => {
+          const course = db.courses.find((c) => c.id === sch.courseId);
+          return `
+            <li class="upcoming-mini-item">
+              <div>
+                <span class="upcoming-mini-date">${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</span>
+                <span class="upcoming-mini-title">${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</span>
+                <span class="upcoming-mini-meta">${escapeHtml(sch.province)} • คงเหลือ ${Number(sch.seatsLeft)} ที่นั่ง</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(sch.courseId)}">จอง</button>
+            </li>`;
+        })
+        .join("");
+    }
+
+    const adminBar = document.getElementById("admin-session-bar");
+    const adminEntryBtn = document.getElementById("admin-entry-btn");
+    adminBar.hidden = !state.isAdmin;
+    adminEntryBtn.innerHTML = state.isAdmin
+      ? `<span>เปิด Admin Console</span>`
+      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>เข้าสู่ระบบ Admin</span>`;
+  }
+
+  function renderCategoryTabs(db, state) {
+    const bar = document.getElementById("category-filter-bar");
+    const visibleCourses = state.isAdmin
+      ? db.courses
+      : db.courses.filter((c) => c.active !== false);
+
+    const sortedCats = db.categories.slice().sort((a, b) => (a.order || 99) - (b.order || 99));
+    const tabs = [
+      `<button type="button" role="tab" aria-selected="${state.selectedCategory === "ALL"}" class="cat-tab ${state.selectedCategory === "ALL" ? "is-active" : ""}" data-category="ALL">ทั้งหมด (${visibleCourses.length})</button>`
+    ];
+
+    sortedCats.forEach((cat) => {
+      const count = visibleCourses.filter((c) => c.categoryId === cat.id).length;
+      const active = state.selectedCategory === cat.id;
+      tabs.push(`
+        <button type="button" role="tab" aria-selected="${active}" class="cat-tab ${active ? "is-active" : ""}" data-category="${escapeHtml(cat.id)}">
+          <span class="cat-dot" style="background:${escapeHtml(cat.color || "#0F2942")}"></span>
+          <span>${escapeHtml(cat.name)} (${count})</span>
+        </button>
+      `);
+    });
+
+    bar.innerHTML = tabs.join("");
+  }
+
+  function renderCourseGrid(db, state) {
+    const grid = document.getElementById("courses-grid");
+    const countEl = document.getElementById("course-result-count");
+    const q = (state.searchQuery || "").trim().toLowerCase();
+
+    const filtered = db.courses.filter((course) => {
+      if (!state.isAdmin && course.active === false) return false;
+      if (state.selectedCategory !== "ALL" && course.categoryId !== state.selectedCategory) return false;
+      if (state.selectedFormat !== "ALL" && !(course.formats || []).includes(state.selectedFormat)) return false;
+      if (q) {
+        const haystack = [
+          course.code,
+          course.title,
+          course.summary,
+          course.legalRef,
+          course.targetAudience
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    countEl.textContent = `พบ ${filtered.length} หลักสูตร`;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <p>ไม่พบหลักสูตรที่ตรงกับเงื่อนไขการค้นหา</p>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-course-filters">ล้างตัวกรองทั้งหมด</button>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered
+      .map((course) => {
+        const cat = db.categories.find((c) => c.id === course.categoryId);
+        const catColor = (cat && cat.color) || "#363C47";
+        const nextRound = db.schedules
+          .filter((s) => s.courseId === course.id && s.status !== "closed" && s.status !== "full")
+          .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+
+        const mediaHtml = course.imageUrl
+          ? `<img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}">`
+          : `<div class="course-card-placeholder" style="background: linear-gradient(135deg, ${escapeHtml(catColor)} 0%, #181A1F 100%)">
+               <span class="course-code-pill">${escapeHtml(course.code)}</span>
+               <span style="font-size:0.86rem;opacity:0.9">${escapeHtml(cat ? cat.name : "หลักสูตรความปลอดภัย")}</span>
+             </div>`;
+
+        const formatBadges = (course.formats || [])
+          .map((fmt) => `<span class="badge ${fmt === "Public" ? "badge-teal" : ""}">${escapeHtml(fmt)}</span>`)
+          .join("");
+
+        const hiddenBadge = course.active === false ? `<span class="badge badge-danger">ซ่อนอยู่</span>` : "";
+
+        return `
+          <article class="course-card">
+            <div class="course-card-media">
+              ${mediaHtml}
+              ${course.featured ? `<span class="course-featured-flag">แนะนำ</span>` : ""}
+            </div>
+            <div class="course-card-body">
+              <div class="course-card-tags">
+                ${formatBadges}
+                ${hiddenBadge}
+              </div>
+              <h3 class="course-card-title">${escapeHtml(course.title)}</h3>
+              <p class="course-card-summary">${escapeHtml(course.summary)}</p>
+
+              ${
+                nextRound
+                  ? `<div class="course-card-next-round">รอบถัดไป: ${escapeHtml(formatThaiDateRange(nextRound.startDate, nextRound.endDate))} (${escapeHtml(nextRound.province)})</div>`
+                  : ""
+              }
+
+              <div class="course-meta-list">
+                <div class="course-meta-row">
+                  <span>ระยะเวลา</span>
+                  <strong>${escapeHtml(course.duration)}</strong>
+                </div>
+                <div class="course-meta-row">
+                  <span>ค่าอบรม Public</span>
+                  <strong>${formatMoney(course.pricePublic)} บาท/ท่าน</strong>
+                </div>
+              </div>
+
+              <div class="course-card-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(course.id)}">รายละเอียด</button>
+                <button type="button" class="btn btn-accent btn-sm" data-action="register-course" data-course-id="${escapeHtml(course.id)}">สมัครอบรม</button>
+              </div>
+
+              ${
+                state.isAdmin
+                  ? `<div class="course-card-admin-strip">
+                       <button type="button" class="btn btn-navy btn-sm" style="flex:1" data-action="admin-edit-course" data-course-id="${escapeHtml(course.id)}">แก้ไขหลักสูตร</button>
+                       <button type="button" class="btn btn-outline btn-sm" data-action="admin-toggle-course" data-course-id="${escapeHtml(course.id)}">${course.active === false ? "เปิดแสดง" : "ซ่อน"}</button>
+                     </div>`
+                  : ""
+              }
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function renderSchedules(db, state) {
+    const monthSelect = document.getElementById("schedule-month-filter");
+    const provinceSelect = document.getElementById("schedule-province-filter");
+    const tbody = document.getElementById("schedule-table-body");
+    const emptyEl = document.getElementById("schedule-empty");
+
+    const months = Array.from(new Set(db.schedules.map((s) => (s.startDate || "").slice(0, 7)).filter(Boolean))).sort();
+    const provinces = Array.from(new Set(db.schedules.map((s) => s.province).filter(Boolean))).sort();
+
+    monthSelect.innerHTML = `<option value="ALL">ทุกเดือน</option>` +
+      months.map((m) => `<option value="${escapeHtml(m)}" ${state.scheduleMonth === m ? "selected" : ""}>${escapeHtml(formatMonthKeyLabel(m))}</option>`).join("");
+
+    provinceSelect.innerHTML = `<option value="ALL">ทุกจังหวัด / รูปแบบ</option>` +
+      provinces.map((p) => `<option value="${escapeHtml(p)}" ${state.scheduleProvince === p ? "selected" : ""}>${escapeHtml(p)}</option>`).join("");
+
+    const filtered = db.schedules
+      .filter((sch) => {
+        if (state.scheduleMonth !== "ALL" && !(sch.startDate || "").startsWith(state.scheduleMonth)) return false;
+        if (state.scheduleProvince !== "ALL" && sch.province !== state.scheduleProvince) return false;
+        return true;
+      })
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = "";
+      emptyEl.hidden = false;
+      return;
+    }
+
+    emptyEl.hidden = true;
+    tbody.innerHTML = filtered
+      .map((sch) => {
+        const course = db.courses.find((c) => c.id === sch.courseId);
+        const statusMeta = getScheduleStatusMeta(sch);
+        const isDisabled = sch.status === "full" || sch.status === "closed" || Number(sch.seatsLeft) <= 0;
+
+        return `
+          <tr>
+            <td data-label="วันที่อบรม">
+              <strong>${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</strong><br>
+              <small style="color:var(--color-muted)">${escapeHtml(sch.timeRange || "09:00 - 16:00 น.")}</small>
+            </td>
+            <td data-label="หลักสูตร">
+              <strong>${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</strong><br>
+              <small style="color:var(--color-muted)">${escapeHtml(course ? course.code : "")} • ${escapeHtml(sch.format || "Public")}</small>
+            </td>
+            <td data-label="สถานที่">
+              ${escapeHtml(sch.location)}<br>
+              <small style="color:var(--color-muted)">${escapeHtml(sch.province)}</small>
+            </td>
+            <td data-label="ราคา/ท่าน">
+              <strong>${course ? `${formatMoney(course.pricePublic)} บ.` : "-"}</strong>
+            </td>
+            <td data-label="ที่นั่งคงเหลือ">
+              <strong>${Number(sch.seatsLeft)}</strong> / ${Number(sch.capacity)}
+            </td>
+            <td data-label="สถานะ">
+              <span class="${statusMeta.cls}">${statusMeta.label}</span>
+            </td>
+            <td data-label="ดำเนินการ">
+              <button type="button" class="btn btn-sm ${isDisabled ? "btn-outline" : "btn-accent"}" ${isDisabled ? "disabled" : ""} data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(sch.courseId)}">
+                ${isDisabled ? "เต็มแล้ว" : "สมัครอบรม"}
+              </button>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  function openCourseDetailModal(db, courseId) {
+    const course = db.courses.find((c) => c.id === courseId);
+    if (!course) return;
+    const cat = db.categories.find((c) => c.id === course.categoryId);
+
+    document.getElementById("detail-course-badge").textContent = `${course.code} • ${cat ? cat.name : ""}`;
+    document.getElementById("detail-course-title").textContent = course.title;
+
+    const matchingSchedules = db.schedules
+      .filter((s) => s.courseId === course.id && s.status !== "closed")
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+    const syllabusHtml = (course.syllabus || [])
+      .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .join("");
+    const deliverablesHtml = (course.deliverables || [])
+      .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .join("");
+
+    const schedulesHtml = matchingSchedules.length
+      ? `<ul class="upcoming-mini-list">
+           ${matchingSchedules
+             .map((sch) => {
+               const st = getScheduleStatusMeta(sch);
+               return `
+                 <li class="upcoming-mini-item">
+                   <div>
+                     <span class="upcoming-mini-date">${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))} (${escapeHtml(sch.timeRange)})</span>
+                     <span class="upcoming-mini-title">${escapeHtml(sch.location)}</span>
+                     <span class="upcoming-mini-meta">คงเหลือ ${Number(sch.seatsLeft)} ที่นั่ง • <span class="${st.cls}">${st.label}</span></span>
+                   </div>
+                   <button type="button" class="btn btn-sm btn-accent" data-action="register-schedule-from-detail" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(course.id)}">จองรอบนี้</button>
+                 </li>`;
+             })
+             .join("")}
+         </ul>`
+      : `<p style="color:var(--color-muted);margin:0">ยังไม่มีรอบ Public ที่เปิดรับสมัครขณะนี้ สามารถสอบถามเพื่อขอจัดอบรม In-House ได้ทันที</p>`;
+
+    document.getElementById("course-detail-body").innerHTML = `
+      <div class="detail-grid">
+        <p style="margin:0">${escapeHtml(course.summary)}</p>
+        <div class="detail-info-cards">
+          <div class="detail-info-box"><span>ระยะเวลาอบรม</span><strong>${escapeHtml(course.duration)}</strong></div>
+          <div class="detail-info-box"><span>ราคา Public</span><strong>${formatMoney(course.pricePublic)} บาท/ท่าน</strong></div>
+          <div class="detail-info-box"><span>รูปแบบ In-House</span><strong>${escapeHtml(course.priceInhouseNote || "สอบถามราคาเหมา")}</strong></div>
+        </div>
+        <div class="detail-section">
+          <h3>กฎหมาย / มาตรฐานอ้างอิง</h3>
+          <p style="margin:0">${escapeHtml(course.legalRef || "-")}</p>
+        </div>
+        <div class="detail-section">
+          <h3>กลุ่มเป้าหมาย / คุณสมบัติผู้เข้าอบรม</h3>
+          <p style="margin:0">${escapeHtml(course.targetAudience || "-")}</p>
+        </div>
+        <div class="detail-section">
+          <h3>หัวข้อการอบรม</h3>
+          <ul class="detail-list">${syllabusHtml || "<li>ตามหลักสูตรมาตรฐานกรมสวัสดิการและคุ้มครองแรงงาน</li>"}</ul>
+        </div>
+        <div class="detail-section">
+          <h3>สิ่งที่ผู้เข้าอบรมจะได้รับ</h3>
+          <ul class="detail-list">${deliverablesHtml || "<li>วุฒิบัตรรับรองการผ่านอบรม</li>"}</ul>
+        </div>
+        <div class="detail-section">
+          <h3>รอบอบรมที่เปิดรับสมัคร</h3>
+          ${schedulesHtml}
+        </div>
+      </div>
+    `;
+
+    const regBtn = document.getElementById("detail-register-btn");
+    regBtn.dataset.courseId = course.id;
+    document.getElementById("course-detail-dialog").showModal();
+  }
+
+  function populateRegistrationForm(db, options) {
+    const opts = options || {};
+    const typeSelect = document.getElementById("reg-type");
+    const courseSelect = document.getElementById("reg-course");
+    const scheduleSelect = document.getElementById("reg-schedule");
+
+    const activeCourses = db.courses.filter((c) => c.active !== false);
+    courseSelect.innerHTML = activeCourses
+      .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+      .join("");
+
+    if (opts.type) typeSelect.value = opts.type;
+    if (opts.courseId && activeCourses.some((c) => c.id === opts.courseId)) {
+      courseSelect.value = opts.courseId;
+    }
+
+    function refreshScheduleOptions() {
+      const selectedCourseId = courseSelect.value;
+      const rounds = db.schedules
+        .filter((s) => s.courseId === selectedCourseId && s.status !== "closed" && s.status !== "full")
+        .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      scheduleSelect.innerHTML =
+        `<option value="">-- ยังไม่ระบุรอบ / ให้เจ้าหน้าที่แนะนำ --</option>` +
+        rounds
+          .map(
+            (s) =>
+              `<option value="${escapeHtml(s.id)}">${escapeHtml(formatThaiDateRange(s.startDate, s.endDate))} — ${escapeHtml(s.province)} (เหลือ ${Number(s.seatsLeft)} ที่นั่ง)</option>`
+          )
+          .join("");
+
+      if (opts.scheduleId && rounds.some((s) => s.id === opts.scheduleId)) {
+        scheduleSelect.value = opts.scheduleId;
+      }
+      document.getElementById("reg-schedule-wrap").hidden = typeSelect.value === "In-House";
+    }
+
+    document.getElementById("reg-notes").value = opts.notes || "";
+    document.getElementById("reg-seats").value = opts.seats ? Number(opts.seats) : 1;
+    if (opts.currentUser) {
+      if (!document.getElementById("reg-fullname").value) document.getElementById("reg-fullname").value = opts.currentUser.fullName || "";
+      if (!document.getElementById("reg-company").value) document.getElementById("reg-company").value = opts.currentUser.company || "";
+      if (!document.getElementById("reg-phone").value) document.getElementById("reg-phone").value = opts.currentUser.phone || "";
+      if (!document.getElementById("reg-email").value) document.getElementById("reg-email").value = opts.currentUser.email || "";
+    }
+
+    courseSelect.onchange = refreshScheduleOptions;
+    typeSelect.onchange = refreshScheduleOptions;
+    refreshScheduleOptions();
+
+    document.getElementById("registration-dialog").showModal();
+  }
+
+  function renderLawsSection(db, state) {
+    const grid = document.getElementById("laws-grid");
+    const countEl = document.getElementById("law-result-count");
+    if (!grid || !countEl) return;
+
+    const laws = db.safetyLaws || [];
+    const q = (state.lawSearchQuery || "").trim().toLowerCase();
+    const catFilter = state.lawCategory || "ALL";
+
+    const filtered = laws.filter((law) => {
+      if (catFilter !== "ALL" && law.category !== catFilter) return false;
+      if (q) {
+        const hay = [
+          law.code,
+          law.title,
+          law.yearBE,
+          law.category,
+          law.summary,
+          law.keywords,
+          ...(law.actions || []),
+          ...(law.inspections || [])
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    countEl.textContent = `พบ ${filtered.length} ฉบับ`;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <p>ไม่พบกฎหมายที่ตรงกับคำค้นหา</p>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-law-filters">แสดงกฎหมายทั้งหมด</button>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered
+      .map((law) => {
+        const linkedCourses = (law.courseIds || [])
+          .map((cid) => db.courses.find((c) => c.id === cid))
+          .filter(Boolean);
+
+        const actionsList = (law.actions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join("");
+        const inspectionsList = (law.inspections || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+        const courseButtons = linkedCourses
+          .map(
+            (c) =>
+              `<button type="button" class="law-course-btn" data-action="view-course" data-course-id="${escapeHtml(c.id)}">อบรม: ${escapeHtml(c.code)} ${escapeHtml(c.title)}</button>`
+          )
+          .join("");
+
+        return `
+          <article class="law-card" id="law-card-${escapeHtml(law.id)}">
+            <div class="law-card-head">
+              <span class="badge badge-teal">${escapeHtml(law.category || "กฎหมายความปลอดภัย")}</span>
+              <span class="badge">${escapeHtml(law.code || law.yearBE || "")}</span>
+            </div>
+            <h3>${escapeHtml(law.title)}</h3>
+            <p class="law-summary">${escapeHtml(law.summary)}</p>
+            <div class="law-details-box">
+              <div>
+                <strong>สิ่งที่สถานประกอบการต้องดำเนินการ:</strong>
+                <ul>${actionsList || "<li>ปฏิบัติตามมาตรฐานความปลอดภัยที่กฎหมายกำหนด</li>"}</ul>
+              </div>
+              <div>
+                <strong>การตรวจสอบความปลอดภัย / ตรวจวัดที่เกี่ยวข้อง:</strong>
+                <ul>${inspectionsList || "<li>จัดเก็บเอกสารการตรวจประเมินให้พร้อมตรวจ</li>"}</ul>
+              </div>
+            </div>
+            ${courseButtons ? `<div class="law-course-chips">${courseButtons}</div>` : ""}
+          </article>`;
+      })
+      .join("");
+  }
+
+  function renderQuizFactors(db, state) {
+    const grid = document.getElementById("quiz-factors-grid");
+    if (!grid) return;
+    const factors = db.complianceFactors || [];
+    const selected = state.quizSelectedFactors || new Set();
+
+    grid.innerHTML = factors
+      .map((f) => {
+        const checked = selected.has(f.id);
+        return `
+          <label class="factor-option ${checked ? "is-checked" : ""}">
+            <input type="checkbox" name="quizFactor" value="${escapeHtml(f.id)}" ${checked ? "checked" : ""}>
+            <div>
+              <strong>${escapeHtml(f.label)}</strong>
+              <span>${escapeHtml(f.description || "")}</span>
+            </div>
+          </label>`;
+      })
+      .join("");
+  }
+
+  function evaluateFactoryAssessment(db, state) {
+    const businessType = String(state.quizBusinessType || "2");
+    const headcount = Number(state.quizHeadcount || 30);
+    const selectedFactors = (db.complianceFactors || []).filter((f) =>
+      (state.quizSelectedFactors || new Set()).has(f.id)
+    );
+
+    const lawsMap = new Map();
+    const actionsSet = new Set();
+    const courseIdsSet = new Set();
+    const extraCoursesSet = new Set();
+    const inspectionsSet = new Set();
+
+    function addLawById(id) {
+      const found = (db.safetyLaws || []).find((l) => l.id === id);
+      if (found) lawsMap.set(found.id, found);
+    }
+
+    // Core JorPor & KPO calculation per Ministerial Regulation B.E. 2565
+    addLawById("law-osh-act-2554");
+    addLawById("law-jorpor-2565");
+
+    const needsPositionalJorPor =
+      (businessType === "1" && headcount >= 2) ||
+      (businessType === "2" && headcount >= 2) ||
+      (businessType === "3" && headcount >= 20);
+
+    if (needsPositionalJorPor) {
+      actionsSet.add("แต่งตั้ง จป.ระดับหัวหน้างาน (ทุกคน) และ จป.ระดับบริหาร (ทุกคน) และส่งอบรมภายใน 120 วันนับแต่วันแต่งตั้ง");
+      courseIdsSet.add("crs-jorpor-sup");
+      courseIdsSet.add("crs-jorpor-mgmt");
+      inspectionsSet.add("ตรวจติดตามรายงานการขึ้นทะเบียน จป. และหลักฐานการแต่งตั้งให้พร้อมแสดงต่อพนักงานตรวจแรงงาน");
+    } else {
+      actionsSet.add("กิจการบัญชี 3 ที่มีลูกจ้างต่ำกว่า 20 คน ยังไม่เข้าเกณฑ์ต้องแต่งตั้ง จป. แต่ต้องดูแลความปลอดภัยตาม พ.ร.บ. 2554");
+    }
+
+    if (businessType === "1" && headcount >= 2) {
+      actionsSet.add("บัญชี 1 (เสี่ยงสูง): ต้องจัดให้มี จป.ระดับวิชาชีพ ประจำสถานประกอบการอย่างน้อย 1 คน (แต่งตั้งภายใน 180 วัน)");
+      extraCoursesSet.add("จัดจ้าง/แต่งตั้ง จป.ระดับวิชาชีพ (วุฒิอาชีวอนามัยและความปลอดภัยตามกฎหมาย)");
+    } else if (businessType === "2") {
+      if (headcount >= 20 && headcount <= 49) {
+        actionsSet.add("บัญชี 2 (20–49 คน): ต้องจัดให้มี จป.ระดับเทคนิค อย่างน้อย 1 คน และส่งอบรมภายใน 180 วัน");
+        extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิค (สำหรับกิจการบัญชี 2 ลูกจ้าง 20–49 คน)");
+      } else if (headcount >= 50 && headcount <= 99) {
+        actionsSet.add("บัญชี 2 (50–99 คน): ต้องจัดให้มี จป.ระดับเทคนิคขั้นสูง อย่างน้อย 1 คน และส่งอบรมภายใน 180 วัน");
+        extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิคขั้นสูง (สำหรับกิจการบัญชี 2 ลูกจ้าง 50–99 คน)");
+      } else if (headcount >= 100) {
+        actionsSet.add("บัญชี 2 (100 คนขึ้นไป): ต้องจัดให้มี จป.ระดับวิชาชีพ อย่างน้อย 1 คน");
+        extraCoursesSet.add("จัดจ้าง/แต่งตั้ง จป.ระดับวิชาชีพ (สำหรับกิจการบัญชี 2 ลูกจ้าง 100 คนขึ้นไป)");
+      }
+    }
+
+    if (headcount >= 50) {
+      const kpoCount = headcount >= 500 ? 11 : (headcount >= 100 ? 7 : 5);
+      actionsSet.add(`จัดตั้งคณะกรรมการ คปอ. ไม่น้อยกว่า ${kpoCount} คน (อบรมภายใน 60 วัน) และจัดประชุมอย่างน้อยเดือนละ 1 ครั้ง`);
+      courseIdsSet.add("crs-kpo");
+      inspectionsSet.add("จัดเก็บรายงานการประชุม คปอ. ประจำเดือน และติดตามการแก้ไขข้อบกพร่องด้านความปลอดภัย");
+    }
+
+    // Selected factory work hazards / equipment factors
+    selectedFactors.forEach((factor) => {
+      (factor.lawIds || []).forEach(addLawById);
+      (factor.actions || []).forEach((a) => actionsSet.add(a));
+      (factor.courseIds || []).forEach((cid) => courseIdsSet.add(cid));
+      (factor.inspections || []).forEach((ins) => inspectionsSet.add(ins));
+    });
+
+    const courses = Array.from(courseIdsSet)
+      .map((cid) => db.courses.find((c) => c.id === cid))
+      .filter(Boolean);
+
+    return {
+      businessType,
+      headcount,
+      selectedFactors,
+      laws: Array.from(lawsMap.values()),
+      actions: Array.from(actionsSet),
+      courses,
+      extraCourses: Array.from(extraCoursesSet),
+      inspections: Array.from(inspectionsSet)
+    };
+  }
+
+  function renderAssessmentResults(db, state) {
+    const panel = document.getElementById("assessment-results-panel");
+    if (!panel) return;
+
+    const res = evaluateFactoryAssessment(db, state);
+    const bizNames = {
+      "1": "บัญชี 1 (ความเสี่ยงสูง)",
+      "2": "บัญชี 2 (ความเสี่ยงปานกลาง)",
+      "3": "บัญชี 3 (กิจการทั่วไป)"
+    };
+    const hcLabels = {
+      "1": "1 คน",
+      "10": "2 – 19 คน",
+      "30": "20 – 49 คน",
+      "70": "50 – 99 คน",
+      "200": "100 – 499 คน",
+      "600": "500 คนขึ้นไป"
+    };
+
+    if (!state.currentUser) {
+      panel.innerHTML = `
+        <div class="assessment-gate-box">
+          <div>
+            <span class="badge badge-amber">กรุณาสมัครสมาชิกก่อนดูผลประเมินฉบับเต็ม</span>
+            <h3 style="margin-top:0.45rem">ระบบวิเคราะห์เบื้องต้นสำหรับ ${escapeHtml(bizNames[res.businessType] || "")} (${escapeHtml(hcLabels[String(res.headcount)] || "")}) เสร็จเรียบร้อยแล้ว</h3>
+            <p style="margin:0.35rem 0 0;color:var(--color-muted)">สมัครสมาชิกฟรีเพียง 30 วินาที เพื่อปลดล็อกรายชื่อกฎหมายที่เข้าข่าย สิ่งที่ต้องทำ หลักสูตรอบรม รายการตรวจความปลอดภัย และบันทึกประวัติให้บริษัทของท่าน</p>
+          </div>
+
+          <div class="assessment-gate-preview">
+            <div class="gate-stat-pill"><strong>${res.laws.length} ฉบับ</strong><span>กฎหมายที่เข้าข่าย</span></div>
+            <div class="gate-stat-pill"><strong>${res.actions.length} ข้อ</strong><span>สิ่งที่ต้องดำเนินการ</span></div>
+            <div class="gate-stat-pill"><strong>${res.courses.length + res.extraCourses.length} หลักสูตร</strong><span>หลักสูตรที่ต้องอบรม</span></div>
+            <div class="gate-stat-pill"><strong>${res.inspections.length} รายการ</strong><span>การตรวจสอบความปลอดภัย</span></div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem">
+            <button type="button" class="btn btn-accent" data-action="open-member-auth" data-mode="register" data-after="unlock-assessment">สมัครสมาชิกฟรีเพื่อดูผลวิเคราะห์ฉบับเต็ม</button>
+            <button type="button" class="btn btn-navy" data-action="open-member-auth" data-mode="login" data-after="unlock-assessment">เข้าสู่ระบบสมาชิก</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const lawsHtml = res.laws
+      .map(
+        (l) => `
+          <li>
+            <strong>${escapeHtml(l.code)}</strong> — ${escapeHtml(l.title)}
+            <a href="#law-card-${escapeHtml(l.id)}" class="link-subtle" style="margin-left:0.35rem;font-size:0.82rem">[ดูรายละเอียด]</a>
+          </li>`
+      )
+      .join("");
+
+    const actionsHtml = res.actions.map((a) => `<li>${escapeHtml(a)}</li>`).join("");
+    const inspectionsHtml = res.inspections.map((i) => `<li>${escapeHtml(i)}</li>`).join("");
+
+    const coursesHtml =
+      res.courses
+        .map(
+          (c) => `
+          <li class="result-course-item">
+            <div>
+              <strong>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</strong>
+              <small>${escapeHtml(c.duration)} • Public ${formatMoney(c.pricePublic)} บ./ท่าน</small>
+            </div>
+            <div style="display:flex;gap:0.35rem;flex-shrink:0" class="no-print">
+              <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(c.id)}">ดูรายละเอียด</button>
+              <button type="button" class="btn btn-accent btn-sm" data-action="register-course" data-course-id="${escapeHtml(c.id)}">สมัคร</button>
+            </div>
+          </li>`
+        )
+        .join("") +
+      res.extraCourses
+        .map(
+          (txt) => `
+          <li class="result-course-item">
+            <div>
+              <strong>${escapeHtml(txt)}</strong>
+              <small>ตำแหน่งเฉพาะตามกฎกระทรวง จป. พ.ศ. 2565</small>
+            </div>
+          </li>`
+        )
+        .join("");
+
+    panel.innerHTML = `
+      <div class="results-header">
+        <div>
+          <h3>สรุปผลการประเมินความสอดคล้องกฎหมายโรงงานของท่าน</h3>
+          <p>${escapeHtml(bizNames[res.businessType] || "")} • จำนวนลูกจ้าง ${escapeHtml(hcLabels[String(res.headcount)] || String(res.headcount))} • เลือกปัจจัยหน้างาน ${res.selectedFactors.length} ข้อ</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem" class="no-print">
+          <button type="button" class="btn btn-outline btn-sm" data-action="print-assessment">พิมพ์ / บันทึก PDF</button>
+          <button type="button" class="btn btn-accent btn-sm" data-action="quote-from-assessment">ขอใบเสนอราคาตามผลประเมินนี้</button>
+        </div>
+      </div>
+
+      <div class="results-four-grid">
+        <div class="result-pillar">
+          <h4>1. เข้าข่ายกฎหมายอะไรบ้าง <span class="badge">${res.laws.length} ฉบับ</span></h4>
+          <ul class="result-list">${lawsHtml}</ul>
+        </div>
+
+        <div class="result-pillar">
+          <h4>2. ต้องดำเนินการอะไรบ้าง <span class="badge">${res.actions.length} รายการ</span></h4>
+          <ul class="result-list">${actionsHtml}</ul>
+        </div>
+
+        <div class="result-pillar">
+          <h4>3. ต้องอบรมหลักสูตรอะไรบ้าง <span class="badge badge-teal">${res.courses.length + res.extraCourses.length} หลักสูตร</span></h4>
+          <ul class="result-course-list">${coursesHtml}</ul>
+        </div>
+
+        <div class="result-pillar">
+          <h4>4. ต้องตรวจสอบความปลอดภัยอะไรบ้าง <span class="badge badge-amber">${res.inspections.length} รายการ</span></h4>
+          <ul class="result-list">${inspectionsHtml}</ul>
+        </div>
+      </div>
+    `;
+  }
+
+  window.SafesiriUI = {
+    escapeHtml,
+    formatMoney,
+    formatThaiDate,
+    formatThaiDateRange,
+    getScheduleStatusMeta,
+    showToast,
+    renderAll(db, state) {
+      renderSiteChrome(db, state);
+      renderCategoryTabs(db, state);
+      renderCourseGrid(db, state);
+      renderSchedules(db, state);
+      renderQuizFactors(db, state);
+      renderAssessmentResults(db, state);
+      renderLawsSection(db, state);
+    },
+    evaluateFactoryAssessment,
+    renderAssessmentResults,
+    renderLawsSection,
+    openCourseDetailModal,
+    populateRegistrationForm,
+    openMemberPortalModal(db, user) {
+      if (!user) return;
+      document.getElementById("member-portal-subtitle").textContent = `${user.fullName} • ${user.company || "-"} (${user.email})`;
+      const myAssessments = (db.assessments || []).filter((a) => user.role === "admin" || a.userId === user.id);
+      const myRegs = (db.registrations || []).filter((r) => user.role === "admin" || r.userId === user.id);
+
+      const asmHtml = myAssessments.length
+        ? myAssessments
+            .map(
+              (a) => `
+              <li class="upcoming-mini-item">
+                <div>
+                  <span class="upcoming-mini-date">${escapeHtml(String(a.createdAt || "").slice(0, 10))} • บัญชี ${escapeHtml(a.businessType)} (ลูกจ้าง ${Number(a.headcount)} คน)</span>
+                  <span class="upcoming-mini-title">${escapeHtml(a.lawsSummary || "ผลการประเมินโรงงาน")}</span>
+                  <span class="upcoming-mini-meta">หลักสูตรที่เกี่ยวข้อง: ${escapeHtml(a.coursesSummary || "-")}</span>
+                </div>
+              </li>`
+            )
+            .join("")
+        : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการทำแบบทดสอบโรงงานที่บันทึกไว้</span></li>`;
+
+      const regHtml = myRegs.length
+        ? myRegs
+            .map(
+              (r) => `
+              <li class="upcoming-mini-item">
+                <div>
+                  <span class="upcoming-mini-date">${escapeHtml(r.type)} • ${Number(r.seats)} ท่าน • สถานะ: ${escapeHtml(r.status)}</span>
+                  <span class="upcoming-mini-title">${escapeHtml(r.courseTitle)}</span>
+                  <span class="upcoming-mini-meta">${escapeHtml(r.scheduleLabel || "-")}</span>
+                </div>
+              </li>`
+            )
+            .join("")
+        : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการสมัครอบรมหรือขอใบเสนอราคา</span></li>`;
+
+      document.getElementById("member-portal-body").innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-section">
+            <h3>ประวัติการประเมินกฎหมายโรงงาน (${myAssessments.length})</h3>
+            <ul class="upcoming-mini-list">${asmHtml}</ul>
+          </div>
+          <div class="detail-section">
+            <h3>ประวัติการสมัครอบรม / ขอใบเสนอราคา (${myRegs.length})</h3>
+            <ul class="upcoming-mini-list">${regHtml}</ul>
+          </div>
+        </div>
+      `;
+      document.getElementById("member-portal-dialog").showModal();
+    }
+  };
+})();

@@ -865,10 +865,14 @@
       if (idx >= 0) nextDb.courses[idx] = courseData;
       else nextDb.courses.unshift(courseData);
 
-      await commitDb(nextDb);
-      editorDialog.close();
-      if (consoleDialog.open) renderAdminConsole(getState().db);
-      showToast(existingId ? "อัปเดตหลักสูตรเรียบร้อยแล้ว" : "เพิ่มหลักสูตรใหม่เรียบร้อยแล้ว");
+      try {
+        await commitDb(nextDb);
+        editorDialog.close();
+        if (consoleDialog.open) renderAdminConsole(getState().db);
+        showToast(existingId ? "อัปเดตหลักสูตรเรียบร้อยแล้ว" : "เพิ่มหลักสูตรใหม่เรียบร้อยแล้ว");
+      } catch (err) {
+        showToast(`บันทึกข้อมูลหลักสูตรไม่สำเร็จ: ${err.message}`, "error");
+      }
     });
 
     body.addEventListener("input", (e) => {
@@ -892,8 +896,12 @@
         const reg = nextDb.registrations.find((r) => r.id === id);
         if (reg) {
           reg.status = e.target.value;
-          await commitDb(nextDb);
-          showToast("อัปเดตสถานะผู้สมัครแล้ว");
+          try {
+            await commitDb(nextDb);
+            showToast("อัปเดตสถานะผู้สมัครแล้ว");
+          } catch (err) {
+            showToast(`อัปเดตสถานะไม่สำเร็จ: ${err.message}`, "error");
+          }
         }
       }
       if (e.target.id === "import-json-input") {
@@ -919,125 +927,125 @@
       const id = btn.dataset.id;
       const { db } = getState();
 
-      if (action === "add-course") {
-        openCourseEditor(db, null);
-      } else if (action === "edit-course") {
-        openCourseEditor(db, id);
-      } else if (action === "toggle-course") {
-        const nextDb = JSON.parse(JSON.stringify(db));
-        const course = nextDb.courses.find((c) => c.id === id);
-        if (course) {
-          course.active = course.active === false;
+      try {
+        if (action === "add-course") {
+          openCourseEditor(db, null);
+        } else if (action === "edit-course") {
+          openCourseEditor(db, id);
+        } else if (action === "toggle-course") {
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const course = nextDb.courses.find((c) => c.id === id);
+          if (course) {
+            course.active = course.active === false;
+            await commitDb(nextDb);
+            renderAdminConsole(getState().db);
+            showToast(course.active ? "เปิดแสดงหลักสูตรแล้ว" : "ซ่อนหลักสูตรจากหน้าเว็บแล้ว");
+          }
+        } else if (action === "delete-course") {
+          if (!window.confirm("ต้องการลบหลักสูตรนี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.courses = nextDb.courses.filter((c) => c.id !== id);
+          nextDb.schedules = nextDb.schedules.filter((s) => s.courseId !== id);
           await commitDb(nextDb);
           renderAdminConsole(getState().db);
-          showToast(course.active ? "เปิดแสดงหลักสูตรแล้ว" : "ซ่อนหลักสูตรจากหน้าเว็บแล้ว");
-        }
-      } else if (action === "delete-course") {
-        if (!window.confirm("ต้องการลบหลักสูตรนี้ใช่หรือไม่?")) return;
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.courses = nextDb.courses.filter((c) => c.id !== id);
-        nextDb.schedules = nextDb.schedules.filter((s) => s.courseId !== id);
-        await commitDb(nextDb);
-        renderAdminConsole(getState().db);
-        showToast("ลบหลักสูตรเรียบร้อยแล้ว");
-      } else if (action === "edit-schedule") {
-        editingScheduleId = id;
-        renderAdminConsole(db);
-      } else if (action === "cancel-edit-schedule") {
-        editingScheduleId = null;
-        renderAdminConsole(db);
-      } else if (action === "delete-schedule") {
-        if (!window.confirm("ต้องการลบรอบอบรมนี้ใช่หรือไม่?")) return;
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.schedules = nextDb.schedules.filter((s) => s.id !== id);
-        await commitDb(nextDb);
-        if (editingScheduleId === id) editingScheduleId = null;
-        renderAdminConsole(getState().db);
-        showToast("ลบรอบอบรมแล้ว");
-      } else if (action === "edit-category") {
-        editingCategoryId = id;
-        renderAdminConsole(db);
-      } else if (action === "cancel-edit-category") {
-        editingCategoryId = null;
-        renderAdminConsole(db);
-      } else if (action === "delete-category") {
-        if (db.courses.some((c) => c.categoryId === id)) {
-          showToast("ไม่สามารถลบหมวดหมู่ที่มีหลักสูตรอยู่ได้ กรุณาย้ายหลักสูตรก่อน", "error");
-          return;
-        }
-        if (!window.confirm("ต้องการลบหมวดหมู่นี้ใช่หรือไม่?")) return;
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.categories = nextDb.categories.filter((c) => c.id !== id);
-        await commitDb(nextDb);
-        if (editingCategoryId === id) editingCategoryId = null;
-        renderAdminConsole(getState().db);
-        showToast("ลบหมวดหมู่เรียบร้อยแล้ว");
-      } else if (action === "edit-law") {
-        editingLawId = id;
-        renderAdminConsole(db);
-      } else if (action === "cancel-edit-law") {
-        editingLawId = null;
-        renderAdminConsole(db);
-      } else if (action === "delete-law") {
-        if (!window.confirm("ต้องการลบข้อมูลกฎหมายนี้ใช่หรือไม่?")) return;
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.safetyLaws = (nextDb.safetyLaws || []).filter((l) => l.id !== id);
-        await commitDb(nextDb);
-        if (editingLawId === id) editingLawId = null;
-        renderAdminConsole(getState().db);
-        showToast("ลบข้อมูลกฎหมายแล้ว");
-      } else if (action === "edit-factor") {
-        editingFactorId = id;
-        renderAdminConsole(db);
-      } else if (action === "cancel-edit-factor") {
-        editingFactorId = null;
-        renderAdminConsole(db);
-      } else if (action === "delete-factor") {
-        if (!window.confirm("ต้องการลบตัวเลือกประเมินโรงงานนี้ใช่หรือไม่?")) return;
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.complianceFactors = (nextDb.complianceFactors || []).filter((f) => f.id !== id);
-        await commitDb(nextDb);
-        if (editingFactorId === id) editingFactorId = null;
-        renderAdminConsole(getState().db);
-        showToast("ลบตัวเลือกแบบประเมินแล้ว");
-      } else if (action === "delete-reg") {
-        if (!window.confirm("ลบรายการลงทะเบียนนี้?")) return;
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.registrations = nextDb.registrations.filter((r) => r.id !== id);
-        await commitDb(nextDb);
-        renderAdminConsole(getState().db);
-        showToast("ลบรายการลงทะเบียนแล้ว");
-      } else if (action === "export-reg-csv") {
-        const header = ["ID", "วันที่ส่ง", "รูปแบบ", "หลักสูตร", "รอบอบรม", "จำนวนท่าน", "ชื่อผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หมายเหตุ", "สถานะ"];
-        const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
-        const lines = [header.map(csvCell).join(",")];
-        db.registrations.forEach((r) => {
-          lines.push([
-            r.id, r.createdAt, r.type, r.courseTitle, r.scheduleLabel,
-            r.seats, r.fullName, r.company, r.phone, r.email, r.notes,
-            REG_STATUS_LABELS[r.status] || r.status
-          ].map(csvCell).join(","));
-        });
-        downloadFile("safesiri-registrations.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
-      } else if (action === "sync-to-gas") {
-        if (!window.SafesiriStorage.getGasUrl()) {
-          showToast("กรุณากรอกและบันทึก Google Apps Script Web App URL ก่อน", "error");
-          return;
-        }
-        try {
+          showToast("ลบหลักสูตรเรียบร้อยแล้ว");
+        } else if (action === "edit-schedule") {
+          editingScheduleId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-schedule") {
+          editingScheduleId = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-schedule") {
+          if (!window.confirm("ต้องการลบรอบอบรมนี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.schedules = nextDb.schedules.filter((s) => s.id !== id);
+          await commitDb(nextDb);
+          if (editingScheduleId === id) editingScheduleId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบรอบอบรมแล้ว");
+        } else if (action === "edit-category") {
+          editingCategoryId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-category") {
+          editingCategoryId = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-category") {
+          if (db.courses.some((c) => c.categoryId === id)) {
+            showToast("ไม่สามารถลบหมวดหมู่ที่มีหลักสูตรอยู่ได้ กรุณาย้ายหลักสูตรก่อน", "error");
+            return;
+          }
+          if (!window.confirm("ต้องการลบหมวดหมู่นี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.categories = nextDb.categories.filter((c) => c.id !== id);
+          await commitDb(nextDb);
+          if (editingCategoryId === id) editingCategoryId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบหมวดหมู่เรียบร้อยแล้ว");
+        } else if (action === "edit-law") {
+          editingLawId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-law") {
+          editingLawId = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-law") {
+          if (!window.confirm("ต้องการลบข้อมูลกฎหมายนี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.safetyLaws = (nextDb.safetyLaws || []).filter((l) => l.id !== id);
+          await commitDb(nextDb);
+          if (editingLawId === id) editingLawId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบข้อมูลกฎหมายแล้ว");
+        } else if (action === "edit-factor") {
+          editingFactorId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-factor") {
+          editingFactorId = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-factor") {
+          if (!window.confirm("ต้องการลบตัวเลือกประเมินโรงงานนี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.complianceFactors = (nextDb.complianceFactors || []).filter((f) => f.id !== id);
+          await commitDb(nextDb);
+          if (editingFactorId === id) editingFactorId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบตัวเลือกแบบประเมินแล้ว");
+        } else if (action === "delete-reg") {
+          if (!window.confirm("ลบรายการลงทะเบียนนี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.registrations = nextDb.registrations.filter((r) => r.id !== id);
+          await commitDb(nextDb);
+          renderAdminConsole(getState().db);
+          showToast("ลบรายการลงทะเบียนแล้ว");
+        } else if (action === "export-reg-csv") {
+          const header = ["ID", "วันที่ส่ง", "รูปแบบ", "หลักสูตร", "รอบอบรม", "จำนวนท่าน", "ชื่อผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หมายเหตุ", "สถานะ"];
+          const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
+          const lines = [header.map(csvCell).join(",")];
+          db.registrations.forEach((r) => {
+            lines.push([
+              r.id, r.createdAt, r.type, r.courseTitle, r.scheduleLabel,
+              r.seats, r.fullName, r.company, r.phone, r.email, r.notes,
+              REG_STATUS_LABELS[r.status] || r.status
+            ].map(csvCell).join(","));
+          });
+          downloadFile("safesiri-registrations.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+        } else if (action === "sync-to-gas") {
+          if (!window.SafesiriStorage.getGasUrl()) {
+            showToast("กรุณากรอกและบันทึก Google Apps Script Web App URL ก่อน", "error");
+            return;
+          }
           await window.SafesiriStorage.syncToGas(db);
           showToast("ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อยแล้ว");
-        } catch (err) {
-          showToast(`ซิงก์ไม่สำเร็จ: ${err.message}`, "error");
+        } else if (action === "export-json") {
+          downloadFile("safesiri-backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
+        } else if (action === "reset-default") {
+          if (!window.confirm("รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น?")) return;
+          const resetDb = await window.SafesiriStorage.resetToDefault();
+          await commitDb(resetDb, true);
+          renderAdminConsole(getState().db);
+          showToast("รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว");
         }
-      } else if (action === "export-json") {
-        downloadFile("safesiri-backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
-      } else if (action === "reset-default") {
-        if (!window.confirm("รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น?")) return;
-        const resetDb = await window.SafesiriStorage.resetToDefault();
-        await commitDb(resetDb, true);
-        renderAdminConsole(getState().db);
-        showToast("รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว");
+      } catch (err) {
+        showToast(`ดำเนินการไม่สำเร็จ: ${err.message}`, "error");
       }
     });
 
@@ -1045,148 +1053,155 @@
       e.preventDefault();
       const { db } = getState();
 
-      if (e.target.id === "admin-schedule-form") {
-        const fd = new FormData(e.target);
-        const existingId = String(fd.get("id") || "");
-        const item = {
-          id: existingId || window.SafesiriStorage.generateId("sch"),
-          courseId: String(fd.get("courseId")),
-          format: String(fd.get("format") || "Public"),
-          startDate: String(fd.get("startDate")),
-          endDate: String(fd.get("endDate")),
-          timeRange: String(fd.get("timeRange") || "09:00 - 16:00 น.").trim(),
-          province: String(fd.get("province") || "").trim(),
-          location: String(fd.get("location") || "").trim(),
-          capacity: Number(fd.get("capacity") || 30),
-          seatsLeft: Number(fd.get("seatsLeft") || 0),
-          status: String(fd.get("status") || "open")
-        };
-        const nextDb = JSON.parse(JSON.stringify(db));
-        const idx = nextDb.schedules.findIndex((s) => s.id === item.id);
-        if (idx >= 0) nextDb.schedules[idx] = item;
-        else nextDb.schedules.push(item);
-        editingScheduleId = null;
-        await commitDb(nextDb);
-        renderAdminConsole(getState().db);
-        showToast("บันทึกตารางอบรมเรียบร้อยแล้ว");
-      } else if (e.target.id === "admin-category-form") {
-        const fd = new FormData(e.target);
-        const existingId = String(fd.get("id") || "");
-        const name = String(fd.get("name") || "").trim();
-        const item = {
-          id: existingId || window.SafesiriStorage.generateId("cat"),
-          name,
-          slug: name.toLowerCase().replace(/\s+/g, "-"),
-          order: Number(fd.get("order") || 99),
-          description: String(fd.get("description") || "").trim(),
-          color: String(fd.get("color") || "#273142")
-        };
-        const nextDb = JSON.parse(JSON.stringify(db));
-        const idx = nextDb.categories.findIndex((c) => c.id === item.id);
-        if (idx >= 0) nextDb.categories[idx] = item;
-        else nextDb.categories.push(item);
-        editingCategoryId = null;
-        await commitDb(nextDb);
-        renderAdminConsole(getState().db);
-        showToast("บันทึกหมวดหมู่เรียบร้อยแล้ว");
-      } else if (e.target.id === "admin-settings-form") {
-        const fd = new FormData(e.target);
-        const nextDb = JSON.parse(JSON.stringify(db));
-        const s = nextDb.siteSettings;
-        s.brandName = String(fd.get("brandName") || "").trim();
-        s.brandSubtitle = String(fd.get("brandSubtitle") || "").trim();
-        s.logoUrl = String(fd.get("logoUrl") || "assets/the-one-logo.jpg").trim();
-        s.announcementEnabled = fd.get("announcementEnabled") === "on";
-        s.announcementText = String(fd.get("announcementText") || "").trim();
-        s.heroEyebrow = String(fd.get("heroEyebrow") || "").trim();
-        s.heroTitle = String(fd.get("heroTitle") || "").trim();
-        s.heroDescription = String(fd.get("heroDescription") || "").trim();
-        s.primaryPhone = String(fd.get("primaryPhone") || "").trim();
-        s.inhousePhone = String(fd.get("inhousePhone") || "").trim();
-        s.irataPhone = String(fd.get("irataPhone") || "").trim();
-        s.email = String(fd.get("email") || "").trim();
-        s.lineId = String(fd.get("lineId") || "").trim();
-        s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
-        s.address = String(fd.get("address") || "").trim();
-        s.stats = [0, 1, 2, 3].map((idx) => ({
-          label: String(fd.get(`statLabel${idx}`) || "").trim(),
-          value: String(fd.get(`statValue${idx}`) || "").trim()
-        }));
-        await commitDb(nextDb);
-        renderAdminConsole(getState().db);
-        showToast("อัปเดตข้อมูลหน้าเว็บไซต์เรียบร้อยแล้ว");
-      } else if (e.target.id === "admin-password-form") {
-        const fd = new FormData(e.target);
-        const currentPw = String(fd.get("currentPassword") || "");
-        const newPw = String(fd.get("newPassword") || "");
-        const ok = await window.SafesiriStorage.verifyPassword(currentPw, db.adminAuth);
-        if (!ok) {
-          showToast("รหัสผ่านปัจจุบันไม่ถูกต้อง", "error");
-          return;
+      try {
+        if (e.target.id === "admin-schedule-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const startDate = String(fd.get("startDate") || "");
+          const endDate = String(fd.get("endDate") || "");
+          if (startDate && endDate && endDate < startDate) {
+            showToast("วันที่สิ้นสุดต้องไม่น้อยกว่าวันที่เริ่มอบรม", "error");
+            return;
+          }
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("sch"),
+            courseId: String(fd.get("courseId")),
+            format: String(fd.get("format") || "Public"),
+            startDate,
+            endDate,
+            timeRange: String(fd.get("timeRange") || "09:00 - 16:00 น.").trim(),
+            province: String(fd.get("province") || "").trim(),
+            location: String(fd.get("location") || "").trim(),
+            capacity: Number(fd.get("capacity") || 30),
+            seatsLeft: Number(fd.get("seatsLeft") || 0),
+            status: String(fd.get("status") || "open")
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const idx = nextDb.schedules.findIndex((s) => s.id === item.id);
+          if (idx >= 0) nextDb.schedules[idx] = item;
+          else nextDb.schedules.push(item);
+          await commitDb(nextDb);
+          editingScheduleId = null;
+          renderAdminConsole(getState().db);
+          showToast("บันทึกตารางอบรมเรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-category-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const name = String(fd.get("name") || "").trim();
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("cat"),
+            name,
+            slug: name.toLowerCase().replace(/\s+/g, "-"),
+            order: Number(fd.get("order") || 99),
+            description: String(fd.get("description") || "").trim(),
+            color: String(fd.get("color") || "#273142")
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const idx = nextDb.categories.findIndex((c) => c.id === item.id);
+          if (idx >= 0) nextDb.categories[idx] = item;
+          else nextDb.categories.push(item);
+          await commitDb(nextDb);
+          editingCategoryId = null;
+          renderAdminConsole(getState().db);
+          showToast("บันทึกหมวดหมู่เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-settings-form") {
+          const fd = new FormData(e.target);
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const s = nextDb.siteSettings;
+          s.brandName = String(fd.get("brandName") || "").trim();
+          s.brandSubtitle = String(fd.get("brandSubtitle") || "").trim();
+          s.logoUrl = String(fd.get("logoUrl") || "assets/the-one-logo.jpg").trim();
+          s.announcementEnabled = fd.get("announcementEnabled") === "on";
+          s.announcementText = String(fd.get("announcementText") || "").trim();
+          s.heroEyebrow = String(fd.get("heroEyebrow") || "").trim();
+          s.heroTitle = String(fd.get("heroTitle") || "").trim();
+          s.heroDescription = String(fd.get("heroDescription") || "").trim();
+          s.primaryPhone = String(fd.get("primaryPhone") || "").trim();
+          s.inhousePhone = String(fd.get("inhousePhone") || "").trim();
+          s.irataPhone = String(fd.get("irataPhone") || "").trim();
+          s.email = String(fd.get("email") || "").trim();
+          s.lineId = String(fd.get("lineId") || "").trim();
+          s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
+          s.address = String(fd.get("address") || "").trim();
+          s.stats = [0, 1, 2, 3].map((idx) => ({
+            label: String(fd.get(`statLabel${idx}`) || "").trim(),
+            value: String(fd.get(`statValue${idx}`) || "").trim()
+          }));
+          await commitDb(nextDb);
+          renderAdminConsole(getState().db);
+          showToast("อัปเดตข้อมูลหน้าเว็บไซต์เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-password-form") {
+          const fd = new FormData(e.target);
+          const currentPw = String(fd.get("currentPassword") || "");
+          const newPw = String(fd.get("newPassword") || "");
+          const updatedDb = await window.SafesiriStorage.changeAdminPassword(db, currentPw, newPw);
+          await commitDb(updatedDb, true);
+          e.target.reset();
+          showToast("เปลี่ยนรหัสผ่าน Admin เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-law-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const courseIds = Array.from(e.target.querySelectorAll('input[name="lawCourseIds"]:checked')).map((el) => el.value);
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("law"),
+            code: String(fd.get("code") || "").trim(),
+            category: String(fd.get("category") || "งานอันตรายเฉพาะทาง"),
+            title: String(fd.get("title") || "").trim(),
+            yearBE: String(fd.get("yearBE") || "").trim(),
+            summary: String(fd.get("summary") || "").trim(),
+            actions: String(fd.get("actions") || "").split("\n").map((s) => s.trim()).filter(Boolean),
+            inspections: String(fd.get("inspections") || "").split("\n").map((s) => s.trim()).filter(Boolean),
+            keywords: String(fd.get("keywords") || "").trim(),
+            courseIds
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.safetyLaws = nextDb.safetyLaws || [];
+          const idx = nextDb.safetyLaws.findIndex((l) => l.id === item.id);
+          if (idx >= 0) nextDb.safetyLaws[idx] = item;
+          else nextDb.safetyLaws.unshift(item);
+          await commitDb(nextDb);
+          editingLawId = null;
+          renderAdminConsole(getState().db);
+          showToast("บันทึกข้อมูลกฎหมายเรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-factor-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const lawIds = Array.from(e.target.querySelectorAll('input[name="facLawIds"]:checked')).map((el) => el.value);
+          const courseIds = Array.from(e.target.querySelectorAll('input[name="facCourseIds"]:checked')).map((el) => el.value);
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("fac"),
+            label: String(fd.get("label") || "").trim(),
+            description: String(fd.get("description") || "").trim(),
+            defaultChecked: fd.get("defaultChecked") === "on",
+            actions: String(fd.get("actions") || "").split("\n").map((s) => s.trim()).filter(Boolean),
+            inspections: String(fd.get("inspections") || "").split("\n").map((s) => s.trim()).filter(Boolean),
+            lawIds,
+            courseIds
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.complianceFactors = nextDb.complianceFactors || [];
+          const idx = nextDb.complianceFactors.findIndex((f) => f.id === item.id);
+          if (idx >= 0) nextDb.complianceFactors[idx] = item;
+          else nextDb.complianceFactors.push(item);
+          await commitDb(nextDb);
+          editingFactorId = null;
+          renderAdminConsole(getState().db);
+          showToast("บันทึกเกณฑ์ประเมินโรงงานเรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-gas-form") {
+          const fd = new FormData(e.target);
+          const url = String(fd.get("gasUrl") || "").trim();
+          window.SafesiriStorage.setGasUrl(url);
+          const reloaded = await window.SafesiriStorage.load();
+          await commitDb(reloaded, true);
+          renderAdminConsole(getState().db);
+          if (url && window.SafesiriStorage.mode !== "gas") {
+            showToast("ไม่สามารถเชื่อมต่อ Google Sheets URL ที่ระบุได้ (ระบบกลับไปใช้โหมดเดิม)", "error");
+          } else {
+            showToast(url ? "บันทึก GAS URL และเชื่อมต่อ Google Sheets แล้ว" : "สลับกลับไปใช้ฐานข้อมูลในเครื่องแล้ว");
+          }
         }
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.adminAuth.passwordHash = await window.SafesiriStorage.hashPassword(newPw);
-        delete nextDb.adminAuth.plainFallback;
-        await commitDb(nextDb);
-        e.target.reset();
-        showToast("เปลี่ยนรหัสผ่าน Admin เรียบร้อยแล้ว");
-      } else if (e.target.id === "admin-law-form") {
-        const fd = new FormData(e.target);
-        const existingId = String(fd.get("id") || "");
-        const courseIds = Array.from(e.target.querySelectorAll('input[name="lawCourseIds"]:checked')).map((el) => el.value);
-        const item = {
-          id: existingId || window.SafesiriStorage.generateId("law"),
-          code: String(fd.get("code") || "").trim(),
-          category: String(fd.get("category") || "งานอันตรายเฉพาะทาง"),
-          title: String(fd.get("title") || "").trim(),
-          yearBE: String(fd.get("yearBE") || "").trim(),
-          summary: String(fd.get("summary") || "").trim(),
-          actions: String(fd.get("actions") || "").split("\n").map((s) => s.trim()).filter(Boolean),
-          inspections: String(fd.get("inspections") || "").split("\n").map((s) => s.trim()).filter(Boolean),
-          keywords: String(fd.get("keywords") || "").trim(),
-          courseIds
-        };
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.safetyLaws = nextDb.safetyLaws || [];
-        const idx = nextDb.safetyLaws.findIndex((l) => l.id === item.id);
-        if (idx >= 0) nextDb.safetyLaws[idx] = item;
-        else nextDb.safetyLaws.unshift(item);
-        editingLawId = null;
-        await commitDb(nextDb);
-        renderAdminConsole(getState().db);
-        showToast("บันทึกข้อมูลกฎหมายเรียบร้อยแล้ว");
-      } else if (e.target.id === "admin-factor-form") {
-        const fd = new FormData(e.target);
-        const existingId = String(fd.get("id") || "");
-        const lawIds = Array.from(e.target.querySelectorAll('input[name="facLawIds"]:checked')).map((el) => el.value);
-        const courseIds = Array.from(e.target.querySelectorAll('input[name="facCourseIds"]:checked')).map((el) => el.value);
-        const item = {
-          id: existingId || window.SafesiriStorage.generateId("fac"),
-          label: String(fd.get("label") || "").trim(),
-          description: String(fd.get("description") || "").trim(),
-          defaultChecked: fd.get("defaultChecked") === "on",
-          actions: String(fd.get("actions") || "").split("\n").map((s) => s.trim()).filter(Boolean),
-          inspections: String(fd.get("inspections") || "").split("\n").map((s) => s.trim()).filter(Boolean),
-          lawIds,
-          courseIds
-        };
-        const nextDb = JSON.parse(JSON.stringify(db));
-        nextDb.complianceFactors = nextDb.complianceFactors || [];
-        const idx = nextDb.complianceFactors.findIndex((f) => f.id === item.id);
-        if (idx >= 0) nextDb.complianceFactors[idx] = item;
-        else nextDb.complianceFactors.push(item);
-        editingFactorId = null;
-        await commitDb(nextDb);
-        renderAdminConsole(getState().db);
-        showToast("บันทึกเกณฑ์ประเมินโรงงานเรียบร้อยแล้ว");
-      } else if (e.target.id === "admin-gas-form") {
-        const fd = new FormData(e.target);
-        const url = String(fd.get("gasUrl") || "").trim();
-        window.SafesiriStorage.setGasUrl(url);
-        const reloaded = await window.SafesiriStorage.load();
-        await commitDb(reloaded, true);
-        renderAdminConsole(getState().db);
-        showToast(url ? "บันทึก GAS URL และเชื่อมต่อ Google Sheets แล้ว" : "สลับกลับไปใช้ฐานข้อมูลในเครื่องแล้ว");
+      } catch (err) {
+        showToast(err.message || "บันทึกข้อมูลไม่สำเร็จ", "error");
       }
     });
   }

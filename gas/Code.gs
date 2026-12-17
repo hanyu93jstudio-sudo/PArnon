@@ -407,21 +407,25 @@ function doPost(e) {
     }
 
     if (action === "submit_registration") {
-      if (!currentUser) return jsonOutput_({ ok: false, error: "กรุณาเข้าสู่ระบบก่อนส่งข้อมูลลงทะเบียน" });
+      var reqFullName = String(payload.fullName || (currentUser ? currentUser.fullName : "")).trim();
+      var reqPhone = String(payload.phone || (currentUser ? currentUser.phone : "")).trim();
+      if (!reqFullName || !reqPhone) {
+        return jsonOutput_({ ok: false, error: "กรุณากรอกชื่อ-นามสกุล และเบอร์โทรศัพท์ติดต่อ" });
+      }
       var regs = readSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS);
       var regEntry = {
         id: makeId_("reg"),
-        userId: currentUser.id,
+        userId: currentUser ? currentUser.id : "",
         createdAt: new Date().toISOString(),
         type: String(payload.type || "Public"),
         courseId: String(payload.courseId || ""),
         courseTitle: String(payload.courseTitle || ""),
         scheduleId: String(payload.scheduleId || ""),
         scheduleLabel: String(payload.scheduleLabel || ""),
-        fullName: String(payload.fullName || currentUser.fullName),
-        company: String(payload.company || currentUser.company || ""),
-        phone: String(payload.phone || currentUser.phone || ""),
-        email: String(payload.email || currentUser.email || ""),
+        fullName: reqFullName,
+        company: String(payload.company || (currentUser ? currentUser.company : "") || ""),
+        phone: reqPhone,
+        email: String(payload.email || (currentUser ? currentUser.email : "") || ""),
         seats: Math.max(1, Number(payload.seats || 1)),
         notes: String(payload.notes || ""),
         status: "pending"

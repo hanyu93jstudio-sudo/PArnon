@@ -189,10 +189,14 @@
         showToast("กรุณาสมัครสมาชิกหรือเข้าสู่ระบบเพื่อดูผลประเมินฉบับเต็ม");
         return;
       }
-      await saveCurrentAssessmentForUser();
-      renderAssessmentResults(state.db, state);
-      document.getElementById("assessment-results-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast("วิเคราะห์ผลและบันทึกประวัติให้บริษัทของท่านเรียบร้อยแล้ว");
+      try {
+        await saveCurrentAssessmentForUser();
+        renderAssessmentResults(state.db, state);
+        document.getElementById("assessment-results-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        showToast("วิเคราะห์ผลและบันทึกประวัติให้บริษัทของท่านเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast(err.message || "บันทึกผลประเมินไม่สำเร็จ", "error");
+      }
     });
     document.getElementById("quiz-reset-btn").addEventListener("click", () => {
       state.quizBusinessType = "2";
@@ -289,12 +293,16 @@
       } else if (action === "admin-edit-course" && state.isAdmin) {
         window.SafesiriAdmin.openCourseEditor(state.db, trigger.dataset.courseId);
       } else if (action === "admin-toggle-course" && state.isAdmin) {
-        const nextDb = JSON.parse(JSON.stringify(state.db));
-        const course = nextDb.courses.find((c) => c.id === trigger.dataset.courseId);
-        if (course) {
-          course.active = course.active === false;
-          await commitDb(nextDb);
-          showToast(course.active ? "เปิดแสดงหลักสูตรแล้ว" : "ซ่อนหลักสูตรแล้ว");
+        try {
+          const nextDb = JSON.parse(JSON.stringify(state.db));
+          const course = nextDb.courses.find((c) => c.id === trigger.dataset.courseId);
+          if (course) {
+            course.active = course.active === false;
+            await commitDb(nextDb);
+            showToast(course.active ? "เปิดแสดงหลักสูตรแล้ว" : "ซ่อนหลักสูตรแล้ว");
+          }
+        } catch (err) {
+          showToast(err.message || "บันทึกการเปลี่ยนแปลงไม่สำเร็จ", "error");
         }
       }
     });
@@ -401,11 +409,15 @@
         status: "pending"
       };
 
-      state.db = await window.SafesiriStorage.addRegistration(state.db, entry);
-      renderAll(state.db, state);
-      e.target.reset();
-      document.getElementById("registration-dialog").close();
-      showToast("ส่งข้อมูลการลงทะเบียนเรียบร้อยแล้ว เจ้าหน้าที่จะติดต่อกลับโดยเร็ว");
+      try {
+        state.db = await window.SafesiriStorage.addRegistration(state.db, entry);
+        renderAll(state.db, state);
+        e.target.reset();
+        document.getElementById("registration-dialog").close();
+        showToast("ส่งข้อมูลการลงทะเบียนเรียบร้อยแล้ว เจ้าหน้าที่จะติดต่อกลับโดยเร็ว");
+      } catch (err) {
+        showToast(err.message || "ส่งข้อมูลการลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
+      }
     });
 
     // Admin Entry & Login

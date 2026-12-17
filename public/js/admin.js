@@ -40,7 +40,7 @@
             <td><strong>${escapeHtml(c.code)}</strong></td>
             <td>
               <strong>${escapeHtml(c.title)}</strong><br>
-              <small style="color:var(--color-muted)">${escapeHtml(cat ? cat.name : "-")} • ${escapeHtml(c.duration)}</small>
+              <small class="muted-sub">${escapeHtml(cat ? cat.name : "-")} • ${escapeHtml(c.duration)}</small>
             </td>
             <td>${formatMoney(c.pricePublic)} บ.</td>
             <td>${(c.formats || []).map((f) => `<span class="badge">${escapeHtml(f)}</span>`).join(" ")}</td>
@@ -61,7 +61,7 @@
 
     return `
       <div class="admin-toolbar">
-        <div class="search-box" style="max-width:360px">
+        <div class="search-box search-box-compact">
           <input id="admin-course-search" type="search" value="${escapeHtml(adminCourseFilter)}" placeholder="ค้นหาหลักสูตรในระบบ...">
         </div>
         <button type="button" class="btn btn-accent btn-sm" data-admin-action="add-course">+ เพิ่มหลักสูตรใหม่</button>
@@ -78,7 +78,7 @@
               <th>จัดการ</th>
             </tr>
           </thead>
-          <tbody>${rows || `<tr><td colspan="6" style="text-align:center">ไม่พบหลักสูตร</td></tr>`}</tbody>
+          <tbody>${rows || `<tr><td colspan="6" class="table-empty-cell">ไม่พบหลักสูตร</td></tr>`}</tbody>
         </table>
       </div>
     `;
@@ -100,10 +100,10 @@
           <tr>
             <td>
               <strong>${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</strong><br>
-              <small style="color:var(--color-muted)">${escapeHtml(sch.timeRange)}</small>
+              <small class="muted-sub">${escapeHtml(sch.timeRange)}</small>
             </td>
             <td>${escapeHtml(course ? course.title : sch.courseId)}</td>
-            <td>${escapeHtml(sch.location)}<br><small style="color:var(--color-muted)">${escapeHtml(sch.province)} • ${escapeHtml(sch.format)}</small></td>
+            <td>${escapeHtml(sch.location)}<br><small class="muted-sub">${escapeHtml(sch.province)} • ${escapeHtml(sch.format)}</small></td>
             <td>${Number(sch.seatsLeft)} / ${Number(sch.capacity)}</td>
             <td><span class="${st.cls}">${st.label}</span></td>
             <td>
@@ -178,7 +178,7 @@
                 <option value="closed" ${editingSch && editingSch.status === "closed" ? "selected" : ""}>ปิดรับสมัคร</option>
               </select>
             </div>
-            <div class="form-group" style="align-self:end;display:flex;gap:0.5rem">
+            <div class="form-group form-group-end">
               <button type="submit" class="btn btn-accent btn-sm">${editingSch ? "บันทึกการแก้ไขรอบ" : "+ เพิ่มรอบอบรม"}</button>
               ${editingSch ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-schedule">ยกเลิก</button>` : ""}
             </div>
@@ -198,7 +198,7 @@
               <th>จัดการ</th>
             </tr>
           </thead>
-          <tbody>${rows || `<tr><td colspan="6" style="text-align:center">ยังไม่มีรอบอบรม</td></tr>`}</tbody>
+          <tbody>${rows || `<tr><td colspan="6" class="table-empty-cell">ยังไม่มีรอบอบรม</td></tr>`}</tbody>
         </table>
       </div>
     `;
@@ -214,7 +214,7 @@
         return `
           <tr>
             <td>${Number(cat.order || 0)}</td>
-            <td><span class="cat-dot" style="display:inline-block;background:${escapeHtml(cat.color || "#0F2942")}"></span> <strong>${escapeHtml(cat.name)}</strong></td>
+            <td><span class="cat-dot inline-cat-dot" style="background:${escapeHtml(cat.color || "#273142")}"></span><strong>${escapeHtml(cat.name)}</strong></td>
             <td>${escapeHtml(cat.description || "-")}</td>
             <td>${count} หลักสูตร</td>
             <td>
@@ -249,10 +249,10 @@
             </div>
             <div class="form-group">
               <label for="cat-color">สีประจำหมวด</label>
-              <input id="cat-color" name="color" type="color" value="${escapeHtml(editingCat ? editingCat.color : "#0F2942")}" style="height:40px;padding:2px">
+              <input id="cat-color" name="color" type="color" class="color-picker-input" value="${escapeHtml(editingCat ? editingCat.color : "#273142")}">
             </div>
           </div>
-          <div style="display:flex;gap:0.5rem">
+          <div class="inline-actions">
             <button type="submit" class="btn btn-accent btn-sm">${editingCat ? "บันทึกหมวดหมู่" : "+ เพิ่มหมวดหมู่"}</button>
             ${editingCat ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-category">ยกเลิก</button>` : ""}
           </div>
@@ -286,13 +286,13 @@
           <tr>
             <td>
               <strong>${escapeHtml(reg.fullName)}</strong><br>
-              <small style="color:var(--color-muted)">${escapeHtml(reg.company || "-")}</small><br>
+              <small class="muted-sub">${escapeHtml(reg.company || "-")}</small><br>
               <small>${escapeHtml(reg.phone)} ${reg.email ? "• " + escapeHtml(reg.email) : ""}</small>
             </td>
             <td>
               <span class="badge">${escapeHtml(reg.type)}</span> <strong>${Number(reg.seats)} ท่าน</strong><br>
               <span>${escapeHtml(reg.courseTitle)}</span><br>
-              <small style="color:var(--color-muted)">${escapeHtml(reg.scheduleLabel || "-")}</small>
+              <small class="muted-sub">${escapeHtml(reg.scheduleLabel || "-")}</small>
             </td>
             <td>${escapeHtml(reg.notes || "-")}</td>
             <td>
@@ -323,7 +323,7 @@
               <th>ลบ</th>
             </tr>
           </thead>
-          <tbody>${rows || `<tr><td colspan="5" style="text-align:center">ยังไม่มีรายการลงทะเบียน</td></tr>`}</tbody>
+          <tbody>${rows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีรายการลงทะเบียน</td></tr>`}</tbody>
         </table>
       </div>
     `;
@@ -454,7 +454,7 @@
 
       <div class="admin-card">
         <h3>เชื่อมต่อ Google Sheets เป็น Database (Google Apps Script Web App)</h3>
-        <p style="margin:0 0 0.75rem;font-size:0.88rem;color:var(--color-muted)">
+        <p class="admin-sync-note">
           โหมดปัจจุบัน: <strong>${escapeHtml(window.SafesiriStorage.mode === "gas" ? "Google Sheets API" : (window.SafesiriStorage.mode === "server" ? "Local Server (db.json)" : "Local Browser"))}</strong>
           • คู่มือติดตั้งดูได้ที่ไฟล์ <code>gas/README-GOOGLE-SHEETS.md</code> และสคริปต์ <code>gas/Code.gs</code>
         </p>
@@ -463,7 +463,7 @@
             <label for="gas-url-input">Google Apps Script Web App URL (เว้นว่างเพื่อใช้ระบบในเครื่อง)</label>
             <input id="gas-url-input" name="gasUrl" type="url" value="${escapeHtml(window.SafesiriStorage.getGasUrl())}" placeholder="https://script.google.com/macros/s/.../exec">
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+          <div class="inline-actions">
             <button type="submit" class="btn btn-navy btn-sm">บันทึกการเชื่อมต่อและโหลดข้อมูลใหม่</button>
             <button type="button" class="btn btn-accent btn-sm" data-admin-action="sync-to-gas">ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets</button>
           </div>
@@ -472,9 +472,9 @@
 
       <div class="admin-card">
         <h3>สำรองและกู้คืนข้อมูล (JSON Backup / Reset)</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center">
+        <div class="inline-actions">
           <button type="button" class="btn btn-outline btn-sm" data-admin-action="export-json">ดาวน์โหลดไฟล์ Backup (.json)</button>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer">
+          <label class="btn btn-outline btn-sm">
             นำเข้าไฟล์ Backup (.json)
             <input id="import-json-input" type="file" accept="application/json" hidden>
           </label>
@@ -500,8 +500,8 @@
       .map(
         (l) => `
           <tr>
-            <td><strong>${escapeHtml(l.code)}</strong><br><small style="color:var(--color-muted)">${escapeHtml(l.category)}</small></td>
-            <td><strong>${escapeHtml(l.title)}</strong><br><small style="color:var(--color-muted)">${escapeHtml(l.summary)}</small></td>
+            <td><strong>${escapeHtml(l.code)}</strong><br><small class="muted-sub">${escapeHtml(l.category)}</small></td>
+            <td><strong>${escapeHtml(l.title)}</strong><br><small class="muted-sub">${escapeHtml(l.summary)}</small></td>
             <td>${(l.actions || []).length} ข้อ / ตรวจ ${(l.inspections || []).length} รายการ</td>
             <td>
               <div class="admin-actions-cell">
@@ -560,9 +560,9 @@
           </div>
           <div class="form-group">
             <label>หลักสูตรอบรมที่เกี่ยวข้อง</label>
-            <div class="checkbox-row" style="max-height:140px;overflow-y:auto;border:1px solid var(--color-border);padding:0.6rem;border-radius:6px">${courseCheckboxes}</div>
+            <div class="checkbox-row checkbox-scroll-box">${courseCheckboxes}</div>
           </div>
-          <div style="display:flex;gap:0.5rem">
+          <div class="inline-actions">
             <button type="submit" class="btn btn-accent btn-sm">${editingLaw ? "บันทึกกฎหมาย" : "+ เพิ่มกฎหมาย"}</button>
             ${editingLaw ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-law">ยกเลิก</button>` : ""}
           </div>
@@ -579,7 +579,7 @@
               <th>จัดการ</th>
             </tr>
           </thead>
-          <tbody>${rows || `<tr><td colspan="4" style="text-align:center">ยังไม่มีข้อมูลกฎหมาย</td></tr>`}</tbody>
+          <tbody>${rows || `<tr><td colspan="4" class="table-empty-cell">ยังไม่มีข้อมูลกฎหมาย</td></tr>`}</tbody>
         </table>
       </div>
     `;
@@ -607,7 +607,7 @@
       .map(
         (f) => `
           <tr>
-            <td><strong>${escapeHtml(f.label)}</strong><br><small style="color:var(--color-muted)">${escapeHtml(f.description || "")}</small></td>
+            <td><strong>${escapeHtml(f.label)}</strong><br><small class="muted-sub">${escapeHtml(f.description || "")}</small></td>
             <td>${(f.lawIds || []).length} กฎหมาย / ${(f.courseIds || []).length} หลักสูตร</td>
             <td>${(f.inspections || []).length} รายการตรวจ</td>
             <td>
@@ -654,9 +654,9 @@
           </div>
           <div class="form-group">
             <label>หลักสูตรที่แนะนำให้เข้าอบรม</label>
-            <div class="checkbox-row" style="max-height:140px;overflow-y:auto;border:1px solid var(--color-border);padding:0.6rem;border-radius:6px">${courseCheckboxes}</div>
+            <div class="checkbox-row checkbox-scroll-box">${courseCheckboxes}</div>
           </div>
-          <div style="display:flex;gap:0.5rem">
+          <div class="inline-actions">
             <button type="submit" class="btn btn-accent btn-sm">${editingFactor ? "บันทึกตัวเลือก" : "+ เพิ่มตัวเลือกแบบประเมิน"}</button>
             ${editingFactor ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-factor">ยกเลิก</button>` : ""}
           </div>
@@ -687,7 +687,7 @@
       .map(
         (m) => `
           <tr>
-            <td><strong>${escapeHtml(m.fullName)}</strong><br><small style="color:var(--color-muted)">${escapeHtml(m.company || "-")}</small></td>
+            <td><strong>${escapeHtml(m.fullName)}</strong><br><small class="muted-sub">${escapeHtml(m.company || "-")}</small></td>
             <td>${escapeHtml(m.email)}</td>
             <td>${escapeHtml(m.phone)}</td>
             <td>${escapeHtml(String(m.createdAt || "").slice(0, 10))}</td>
@@ -699,7 +699,7 @@
       .map(
         (a) => `
           <tr>
-            <td><strong>${escapeHtml(a.company || "-")}</strong><br><small style="color:var(--color-muted)">${escapeHtml(a.fullName)} (${escapeHtml(a.phone || "-")})</small></td>
+            <td><strong>${escapeHtml(a.company || "-")}</strong><br><small class="muted-sub">${escapeHtml(a.fullName)} (${escapeHtml(a.phone || "-")})</small></td>
             <td>บัญชี ${escapeHtml(a.businessType)} • ${Number(a.headcount)} คน</td>
             <td>${escapeHtml(a.lawsSummary || "-")}</td>
             <td>${escapeHtml(a.coursesSummary || "-")}</td>
@@ -721,7 +721,7 @@
                 <th>วันที่สมัคร</th>
               </tr>
             </thead>
-            <tbody>${memberRows || `<tr><td colspan="4" style="text-align:center">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`}</tbody>
+            <tbody>${memberRows || `<tr><td colspan="4" class="table-empty-cell">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`}</tbody>
           </table>
         </div>
       </div>
@@ -739,7 +739,7 @@
                 <th>วันที่ประเมิน</th>
               </tr>
             </thead>
-            <tbody>${assessmentRows || `<tr><td colspan="5" style="text-align:center">ยังไม่มีประวัติการประเมิน</td></tr>`}</tbody>
+            <tbody>${assessmentRows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีประวัติการประเมิน</td></tr>`}</tbody>
           </table>
         </div>
       </div>
@@ -1079,7 +1079,7 @@
           slug: name.toLowerCase().replace(/\s+/g, "-"),
           order: Number(fd.get("order") || 99),
           description: String(fd.get("description") || "").trim(),
-          color: String(fd.get("color") || "#0F2942")
+          color: String(fd.get("color") || "#273142")
         };
         const nextDb = JSON.parse(JSON.stringify(db));
         const idx = nextDb.categories.findIndex((c) => c.id === item.id);

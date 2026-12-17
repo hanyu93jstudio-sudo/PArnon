@@ -30,12 +30,12 @@
       ]
     },
     categories: [
-      { id: "cat-jorpor", name: "จป. และ คปอ. ตามกฎหมาย", slug: "jorpor", color: "#0F2942", description: "เจ้าหน้าที่ความปลอดภัยในการทำงานทุกระดับ และคณะกรรมการความปลอดภัยฯ", order: 1 },
-      { id: "cat-height", name: "ทำงานบนที่สูง & IRATA", slug: "work-at-height", color: "#EA580C", description: "การทำงานบนที่สูง การโรยตัว กู้ภัยบนที่สูง และมาตรฐานสากล IRATA", order: 2 },
-      { id: "cat-confined", name: "ที่อับอากาศ & ดับเพลิง", slug: "confined-fire", color: "#DC2626", description: "หลักสูตร 4 ผู้ในที่อับอากาศ การดับเพลิงขั้นต้น และผู้เฝ้าระวังไฟ", order: 3 },
-      { id: "cat-electrical", name: "ไฟฟ้า & ปั้นจั่น & เครื่องจักร", slug: "electrical-crane", color: "#0284C7", description: "ความปลอดภัยงานไฟฟ้า ปั้นจั่น 4 ผู้ รถโฟล์คลิฟท์ และนั่งร้าน", order: 4 },
-      { id: "cat-chemical", name: "สารเคมี & ปฐมพยาบาล", slug: "chemical-firstaid", color: "#0D9488", description: "การจัดการสารเคมีอันตราย เหตุฉุกเฉิน และปฐมพยาบาล CPR", order: 5 },
-      { id: "cat-general", name: "พนักงานใหม่ & ออนไลน์", slug: "general-online", color: "#475569", description: "อบรมลูกจ้างเข้าทำงานใหม่ 6 ชม. และหลักสูตรพัฒนาทักษะ Online/Zoom", order: 6 }
+      { id: "cat-jorpor", name: "จป. และ คปอ. ตามกฎหมาย", slug: "jorpor", color: "#273142", description: "เจ้าหน้าที่ความปลอดภัยในการทำงานทุกระดับ และคณะกรรมการความปลอดภัยฯ", order: 1 },
+      { id: "cat-height", name: "ทำงานบนที่สูง & IRATA", slug: "work-at-height", color: "#8F6428", description: "การทำงานบนที่สูง การโรยตัว กู้ภัยบนที่สูง และมาตรฐานสากล IRATA", order: 2 },
+      { id: "cat-confined", name: "ที่อับอากาศ & ดับเพลิง", slug: "confined-fire", color: "#8B3D38", description: "หลักสูตร 4 ผู้ในที่อับอากาศ การดับเพลิงขั้นต้น และผู้เฝ้าระวังไฟ", order: 3 },
+      { id: "cat-electrical", name: "ไฟฟ้า & ปั้นจั่น & เครื่องจักร", slug: "electrical-crane", color: "#3A5670", description: "ความปลอดภัยงานไฟฟ้า ปั้นจั่น 4 ผู้ รถโฟล์คลิฟท์ และนั่งร้าน", order: 4 },
+      { id: "cat-chemical", name: "สารเคมี & ปฐมพยาบาล", slug: "chemical-firstaid", color: "#286053", description: "การจัดการสารเคมีอันตราย เหตุฉุกเฉิน และปฐมพยาบาล CPR", order: 5 },
+      { id: "cat-general", name: "พนักงานใหม่ & ออนไลน์", slug: "general-online", color: "#57606E", description: "อบรมลูกจ้างเข้าทำงานใหม่ 6 ชม. และหลักสูตรพัฒนาทักษะ Online/Zoom", order: 6 }
     ],
     courses: [
       {

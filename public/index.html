@@ -24,7 +24,6 @@
         <span id="utility-line">LINE: @safesiri</span>
       </div>
       <div class="utility-actions">
-        <span id="storage-mode-badge" class="mode-pill" title="สถานะการจัดเก็บข้อมูล">กำลังเชื่อมต่อ...</span>
         <div id="member-utility-slot" class="member-utility-slot"></div>
         <button id="admin-entry-btn" type="button" class="btn-utility-admin">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -98,8 +97,8 @@
     <section id="top" class="hero-section">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="hero-brand-lockup">
-            <img id="hero-logo-img" src="assets/the-one-logo.jpg" alt="">
+          <div class="hero-credential-line">
+            <span class="hero-credential-dot" aria-hidden="true"></span>
             <p id="hero-eyebrow" class="hero-eyebrow"></p>
           </div>
           <h1 id="hero-title" class="hero-title"></h1>
@@ -112,9 +111,9 @@
           </form>
 
           <div class="hero-cta-row">
-            <a href="#courses-section" class="btn btn-navy">ดูหลักสูตรทั้งหมด</a>
-            <a href="#assessment-section" class="btn btn-outline">แบบทดสอบประเมินกฎหมายโรงงาน</a>
-            <a href="#laws-section" class="btn btn-outline">ค้นหากฎหมายความปลอดภัย</a>
+            <a href="#assessment-section" class="btn btn-navy">ประเมินกฎหมายโรงงาน</a>
+            <a href="#courses-section" class="hero-text-link">ดูหลักสูตรทั้งหมด</a>
+            <a href="#laws-section" class="hero-text-link">คลังกฎหมายความปลอดภัย</a>
           </div>
         </div>
 
@@ -217,8 +216,8 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="badge badge-teal">เครื่องมือประเมินความสอดคล้องกฎหมายเบื้องต้น</span>
-            <h2 style="margin-top:0.35rem">แบบทดสอบประเมินโรงงาน: เข้าข่ายกฎหมายใด? ต้องทำและอบรมอะไรบ้าง?</h2>
+            <span class="section-eyebrow">เครื่องมือประเมินความสอดคล้องกฎหมายเบื้องต้น</span>
+            <h2>แบบทดสอบประเมินโรงงาน: เข้าข่ายกฎหมายใด? ต้องทำและอบรมอะไรบ้าง?</h2>
             <p class="section-subtitle">ระบุประเภทกิจการ จำนวนพนักงาน และเครื่องจักร/หน้างานที่มีในโรงงาน เพื่อดูสรุปกฎหมาย สิ่งที่ต้องดำเนินการ หลักสูตรอบรม และการตรวจรับรองความปลอดภัย</p>
           </div>
         </div>
@@ -307,7 +306,7 @@
       <div class="container">
         <div class="inhouse-banner">
           <div class="inhouse-copy">
-            <span class="badge badge-teal">บริการจัดอบรมภายในองค์กร (In-House Training)</span>
+            <span class="inhouse-eyebrow">บริการจัดอบรมภายในองค์กร (In-House Training)</span>
             <h2>จัดอบรมเฉพาะองค์กรของท่าน ประหยัดงบและปรับเนื้อหาให้ตรงหน้างาน</h2>
             <p id="tax-benefit-text"></p>
             <ul class="inhouse-highlights">
@@ -351,7 +350,10 @@
     </div>
     <div class="container footer-bottom">
       <small>© <span id="footer-year"></span> <span id="footer-copyright-brand">SAFESIRI</span>. ระบบจัดการหลักสูตรอบรมความปลอดภัยในการทำงาน</small>
-      <button id="footer-admin-link" type="button" class="footer-admin-link">สำหรับผู้ดูแลระบบ (Admin)</button>
+      <div class="footer-meta-actions">
+        <span id="storage-mode-badge" class="mode-pill" title="สถานะการจัดเก็บข้อมูล">กำลังเชื่อมต่อ...</span>
+        <button id="footer-admin-link" type="button" class="footer-admin-link">สำหรับผู้ดูแลระบบ (Admin)</button>
+      </div>
     </div>
   </footer>
 
@@ -362,7 +364,9 @@
         <span id="detail-course-badge" class="badge"></span>
         <h2 id="detail-course-title" class="modal-title"></h2>
       </div>
-      <button type="button" class="icon-close-btn" data-close-dialog="course-detail-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+      <button type="button" class="icon-close-btn" data-close-dialog="course-detail-dialog" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     </div>
     <div id="course-detail-body" class="modal-body"></div>
     <div class="modal-footer">
@@ -375,7 +379,9 @@
   <dialog id="registration-dialog" class="modal" aria-labelledby="reg-dialog-title">
     <div class="modal-header">
       <h2 id="reg-dialog-title" class="modal-title">สมัครอบรม / ขอใบเสนอราคา</h2>
-      <button type="button" class="icon-close-btn" data-close-dialog="registration-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+      <button type="button" class="icon-close-btn" data-close-dialog="registration-dialog" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     </div>
     <form id="registration-form" class="modal-body form-stack">
       <div class="form-row">
@@ -443,7 +449,9 @@
   <dialog id="admin-login-dialog" class="modal modal-sm" aria-labelledby="login-dialog-title">
     <div class="modal-header">
       <h2 id="login-dialog-title" class="modal-title">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
-      <button type="button" class="icon-close-btn" data-close-dialog="admin-login-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+      <button type="button" class="icon-close-btn" data-close-dialog="admin-login-dialog" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     </div>
     <form id="admin-login-form" class="modal-body form-stack">
       <p class="helper-box">ค่าเริ่มต้นสำหรับทดสอบ: ชื่อผู้ใช้ <code>admin</code> / รหัสผ่าน <code>admin123</code> (เปลี่ยนรหัสได้ในแท็บตั้งค่า)</p>
@@ -470,7 +478,9 @@
         <h2 id="admin-console-title" class="modal-title">ระบบจัดการหลังบ้านผ่านหน้าเว็บ (Admin Console)</h2>
         <p class="modal-subtitle">ทุกการแก้ไขจะอัปเดตหน้าเว็บไซต์ทันทีและบันทึกลงฐานข้อมูล</p>
       </div>
-      <button type="button" class="icon-close-btn" data-close-dialog="admin-console-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+      <button type="button" class="icon-close-btn" data-close-dialog="admin-console-dialog" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     </div>
 
     <div class="admin-tabs" role="tablist" aria-label="เมนูจัดการข้อมูล">
@@ -491,7 +501,9 @@
   <dialog id="course-editor-dialog" class="modal modal-lg" aria-labelledby="course-editor-title">
     <div class="modal-header">
       <h2 id="course-editor-title" class="modal-title">เพิ่ม / แก้ไขหลักสูตร</h2>
-      <button type="button" class="icon-close-btn" data-close-dialog="course-editor-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+      <button type="button" class="icon-close-btn" data-close-dialog="course-editor-dialog" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     </div>
     <form id="course-editor-form" class="modal-body form-stack">
       <input type="hidden" id="edit-course-id">
@@ -594,9 +606,11 @@
     <div class="modal-header">
       <div>
         <h2 id="member-auth-title" class="modal-title">บัญชีสมาชิกสถานประกอบการ</h2>
-        <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--color-muted)">สมัครสมาชิกฟรีเพื่อดูผลประเมินกฎหมายฉบับเต็มและบันทึกประวัติของบริษัท</p>
+        <p class="muted-note">สมัครสมาชิกฟรีเพื่อดูผลประเมินกฎหมายฉบับเต็มและบันทึกประวัติของบริษัท</p>
       </div>
-      <button type="button" class="icon-close-btn" data-close-dialog="member-auth-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+      <button type="button" class="icon-close-btn" data-close-dialog="member-auth-dialog" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     </div>
 
     <div class="auth-mode-tabs" role="tablist">
@@ -656,9 +670,11 @@
     <div class="modal-header">
       <div>
         <h2 id="member-portal-title" class="modal-title">ประวัติสมาชิกและการประเมินโรงงาน</h2>
-        <p id="member-portal-subtitle" style="margin:0.2rem 0 0;font-size:0.85rem;color:var(--color-muted)"></p>
+        <p id="member-portal-subtitle" class="muted-note"></p>
       </div>
-      <button type="button" class="icon-close-btn" data-close-dialog="member-portal-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+      <button type="button" class="icon-close-btn" data-close-dialog="member-portal-dialog" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     </div>
     <div id="member-portal-body" class="modal-body"></div>
   </dialog>

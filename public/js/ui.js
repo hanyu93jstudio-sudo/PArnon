@@ -88,8 +88,6 @@
     document.getElementById("brand-subtitle").textContent = s.brandSubtitle;
     const brandLogoImg = document.getElementById("brand-logo-img");
     if (brandLogoImg) brandLogoImg.src = logoSrc;
-    const heroLogoImg = document.getElementById("hero-logo-img");
-    if (heroLogoImg) heroLogoImg.src = logoSrc;
     document.getElementById("utility-license").textContent = s.heroEyebrow;
     const phoneLink = document.getElementById("utility-phone");
     phoneLink.textContent = `โทร: ${s.primaryPhone}`;
@@ -205,7 +203,7 @@
       const active = state.selectedCategory === cat.id;
       tabs.push(`
         <button type="button" role="tab" aria-selected="${active}" class="cat-tab ${active ? "is-active" : ""}" data-category="${escapeHtml(cat.id)}">
-          <span class="cat-dot" style="background:${escapeHtml(cat.color || "#0F2942")}"></span>
+          <span class="cat-dot" style="background:${escapeHtml(cat.color || "#273142")}"></span>
           <span>${escapeHtml(cat.name)} (${count})</span>
         </button>
       `);
@@ -253,30 +251,34 @@
     grid.innerHTML = filtered
       .map((course) => {
         const cat = db.categories.find((c) => c.id === course.categoryId);
-        const catColor = (cat && cat.color) || "#363C47";
+        const catColor = (cat && cat.color) || "#273142";
         const nextRound = db.schedules
           .filter((s) => s.courseId === course.id && s.status !== "closed" && s.status !== "full")
           .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
 
         const mediaHtml = course.imageUrl
-          ? `<img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}">`
-          : `<div class="course-card-placeholder" style="background: linear-gradient(135deg, ${escapeHtml(catColor)} 0%, #181A1F 100%)">
-               <span class="course-code-pill">${escapeHtml(course.code)}</span>
-               <span style="font-size:0.86rem;opacity:0.9">${escapeHtml(cat ? cat.name : "หลักสูตรความปลอดภัย")}</span>
+          ? `<div class="course-card-media course-card-media--photo">
+               <img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" loading="lazy">
+               ${course.featured ? `<span class="course-featured-flag course-featured-flag--overlay">แนะนำ</span>` : ""}
+             </div>`
+          : `<div class="course-card-media course-card-headband" style="--cat-color:${escapeHtml(catColor)}">
+               <div class="course-headband-left">
+                 <span class="course-code-pill">${escapeHtml(course.code)}</span>
+                 <span class="cat-dot" style="background:${escapeHtml(catColor)}" aria-hidden="true"></span>
+                 <span class="course-cat-label">${escapeHtml(cat ? cat.name : "หลักสูตรความปลอดภัย")}</span>
+               </div>
+               ${course.featured ? `<span class="course-featured-flag">แนะนำ</span>` : ""}
              </div>`;
 
         const formatBadges = (course.formats || [])
-          .map((fmt) => `<span class="badge ${fmt === "Public" ? "badge-teal" : ""}">${escapeHtml(fmt)}</span>`)
+          .map((fmt) => `<span class="badge badge-subtle">${escapeHtml(fmt)}</span>`)
           .join("");
 
         const hiddenBadge = course.active === false ? `<span class="badge badge-danger">ซ่อนอยู่</span>` : "";
 
         return `
           <article class="course-card">
-            <div class="course-card-media">
-              ${mediaHtml}
-              ${course.featured ? `<span class="course-featured-flag">แนะนำ</span>` : ""}
-            </div>
+            ${mediaHtml}
             <div class="course-card-body">
               <div class="course-card-tags">
                 ${formatBadges}
@@ -287,7 +289,15 @@
 
               ${
                 nextRound
-                  ? `<div class="course-card-next-round">รอบถัดไป: ${escapeHtml(formatThaiDateRange(nextRound.startDate, nextRound.endDate))} (${escapeHtml(nextRound.province)})</div>`
+                  ? `<div class="course-card-next-round">
+                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                         <line x1="16" y1="2" x2="16" y2="6"></line>
+                         <line x1="8" y1="2" x2="8" y2="6"></line>
+                         <line x1="3" y1="10" x2="21" y2="10"></line>
+                       </svg>
+                       <span>รอบถัดไป: ${escapeHtml(formatThaiDateRange(nextRound.startDate, nextRound.endDate))} (${escapeHtml(nextRound.province)})</span>
+                     </div>`
                   : ""
               }
 
@@ -310,7 +320,7 @@
               ${
                 state.isAdmin
                   ? `<div class="course-card-admin-strip">
-                       <button type="button" class="btn btn-navy btn-sm" style="flex:1" data-action="admin-edit-course" data-course-id="${escapeHtml(course.id)}">แก้ไขหลักสูตร</button>
+                       <button type="button" class="btn btn-navy btn-sm flex-1" data-action="admin-edit-course" data-course-id="${escapeHtml(course.id)}">แก้ไขหลักสูตร</button>
                        <button type="button" class="btn btn-outline btn-sm" data-action="admin-toggle-course" data-course-id="${escapeHtml(course.id)}">${course.active === false ? "เปิดแสดง" : "ซ่อน"}</button>
                      </div>`
                   : ""
@@ -362,15 +372,15 @@
           <tr>
             <td data-label="วันที่อบรม">
               <strong>${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</strong><br>
-              <small style="color:var(--color-muted)">${escapeHtml(sch.timeRange || "09:00 - 16:00 น.")}</small>
+              <small class="muted-sub">${escapeHtml(sch.timeRange || "09:00 - 16:00 น.")}</small>
             </td>
             <td data-label="หลักสูตร">
               <strong>${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</strong><br>
-              <small style="color:var(--color-muted)">${escapeHtml(course ? course.code : "")} • ${escapeHtml(sch.format || "Public")}</small>
+              <small class="muted-sub">${escapeHtml(course ? course.code : "")} • ${escapeHtml(sch.format || "Public")}</small>
             </td>
             <td data-label="สถานที่">
               ${escapeHtml(sch.location)}<br>
-              <small style="color:var(--color-muted)">${escapeHtml(sch.province)}</small>
+              <small class="muted-sub">${escapeHtml(sch.province)}</small>
             </td>
             <td data-label="ราคา/ท่าน">
               <strong>${course ? `${formatMoney(course.pricePublic)} บ.` : "-"}</strong>
@@ -428,11 +438,11 @@
              })
              .join("")}
          </ul>`
-      : `<p style="color:var(--color-muted);margin:0">ยังไม่มีรอบ Public ที่เปิดรับสมัครขณะนี้ สามารถสอบถามเพื่อขอจัดอบรม In-House ได้ทันที</p>`;
+      : `<p class="muted-sub no-margin">ยังไม่มีรอบ Public ที่เปิดรับสมัครขณะนี้ สามารถสอบถามเพื่อขอจัดอบรม In-House ได้ทันที</p>`;
 
     document.getElementById("course-detail-body").innerHTML = `
       <div class="detail-grid">
-        <p style="margin:0">${escapeHtml(course.summary)}</p>
+        <p class="no-margin">${escapeHtml(course.summary)}</p>
         <div class="detail-info-cards">
           <div class="detail-info-box"><span>ระยะเวลาอบรม</span><strong>${escapeHtml(course.duration)}</strong></div>
           <div class="detail-info-box"><span>ราคา Public</span><strong>${formatMoney(course.pricePublic)} บาท/ท่าน</strong></div>
@@ -440,11 +450,11 @@
         </div>
         <div class="detail-section">
           <h3>กฎหมาย / มาตรฐานอ้างอิง</h3>
-          <p style="margin:0">${escapeHtml(course.legalRef || "-")}</p>
+          <p class="no-margin">${escapeHtml(course.legalRef || "-")}</p>
         </div>
         <div class="detail-section">
           <h3>กลุ่มเป้าหมาย / คุณสมบัติผู้เข้าอบรม</h3>
-          <p style="margin:0">${escapeHtml(course.targetAudience || "-")}</p>
+          <p class="no-margin">${escapeHtml(course.targetAudience || "-")}</p>
         </div>
         <div class="detail-section">
           <h3>หัวข้อการอบรม</h3>
@@ -577,8 +587,8 @@
         return `
           <article class="law-card" id="law-card-${escapeHtml(law.id)}">
             <div class="law-card-head">
-              <span class="badge badge-teal">${escapeHtml(law.category || "กฎหมายความปลอดภัย")}</span>
-              <span class="badge">${escapeHtml(law.code || law.yearBE || "")}</span>
+              <span class="badge">${escapeHtml(law.category || "กฎหมายความปลอดภัย")}</span>
+              <span class="badge badge-subtle">${escapeHtml(law.code || law.yearBE || "")}</span>
             </div>
             <h3>${escapeHtml(law.title)}</h3>
             <p class="law-summary">${escapeHtml(law.summary)}</p>
@@ -726,8 +736,8 @@
         <div class="assessment-gate-box">
           <div>
             <span class="badge badge-amber">กรุณาสมัครสมาชิกก่อนดูผลประเมินฉบับเต็ม</span>
-            <h3 style="margin-top:0.45rem">ระบบวิเคราะห์เบื้องต้นสำหรับ ${escapeHtml(bizNames[res.businessType] || "")} (${escapeHtml(hcLabels[String(res.headcount)] || "")}) เสร็จเรียบร้อยแล้ว</h3>
-            <p style="margin:0.35rem 0 0;color:var(--color-muted)">สมัครสมาชิกฟรีเพียง 30 วินาที เพื่อปลดล็อกรายชื่อกฎหมายที่เข้าข่าย สิ่งที่ต้องทำ หลักสูตรอบรม รายการตรวจความปลอดภัย และบันทึกประวัติให้บริษัทของท่าน</p>
+            <h3>ระบบวิเคราะห์เบื้องต้นสำหรับ ${escapeHtml(bizNames[res.businessType] || "")} (${escapeHtml(hcLabels[String(res.headcount)] || "")}) เสร็จเรียบร้อยแล้ว</h3>
+            <p class="assessment-gate-desc">สมัครสมาชิกฟรีเพียง 30 วินาที เพื่อปลดล็อกรายชื่อกฎหมายที่เข้าข่าย สิ่งที่ต้องทำ หลักสูตรอบรม รายการตรวจความปลอดภัย และบันทึกประวัติให้บริษัทของท่าน</p>
           </div>
 
           <div class="assessment-gate-preview">
@@ -737,7 +747,7 @@
             <div class="gate-stat-pill"><strong>${res.inspections.length} รายการ</strong><span>การตรวจสอบความปลอดภัย</span></div>
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;gap:0.65rem">
+          <div class="inline-actions">
             <button type="button" class="btn btn-accent" data-action="open-member-auth" data-mode="register" data-after="unlock-assessment">สมัครสมาชิกฟรีเพื่อดูผลวิเคราะห์ฉบับเต็ม</button>
             <button type="button" class="btn btn-navy" data-action="open-member-auth" data-mode="login" data-after="unlock-assessment">เข้าสู่ระบบสมาชิก</button>
           </div>
@@ -751,7 +761,7 @@
         (l) => `
           <li>
             <strong>${escapeHtml(l.code)}</strong> — ${escapeHtml(l.title)}
-            <a href="#law-card-${escapeHtml(l.id)}" class="link-subtle" style="margin-left:0.35rem;font-size:0.82rem">[ดูรายละเอียด]</a>
+            <a href="#law-card-${escapeHtml(l.id)}" class="link-subtle result-law-link">[ดูรายละเอียด]</a>
           </li>`
       )
       .join("");
@@ -768,7 +778,7 @@
               <strong>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</strong>
               <small>${escapeHtml(c.duration)} • Public ${formatMoney(c.pricePublic)} บ./ท่าน</small>
             </div>
-            <div style="display:flex;gap:0.35rem;flex-shrink:0" class="no-print">
+            <div class="inline-actions-compact no-print">
               <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(c.id)}">ดูรายละเอียด</button>
               <button type="button" class="btn btn-accent btn-sm" data-action="register-course" data-course-id="${escapeHtml(c.id)}">สมัคร</button>
             </div>
@@ -793,7 +803,7 @@
           <h3>สรุปผลการประเมินความสอดคล้องกฎหมายโรงงานของท่าน</h3>
           <p>${escapeHtml(bizNames[res.businessType] || "")} • จำนวนลูกจ้าง ${escapeHtml(hcLabels[String(res.headcount)] || String(res.headcount))} • เลือกปัจจัยหน้างาน ${res.selectedFactors.length} ข้อ</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.5rem" class="no-print">
+        <div class="inline-actions no-print">
           <button type="button" class="btn btn-outline btn-sm" data-action="print-assessment">พิมพ์ / บันทึก PDF</button>
           <button type="button" class="btn btn-accent btn-sm" data-action="quote-from-assessment">ขอใบเสนอราคาตามผลประเมินนี้</button>
         </div>

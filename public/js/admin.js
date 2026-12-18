@@ -1,5 +1,5 @@
 (function () {
-  const { escapeHtml, formatMoney, formatThaiDateRange, getScheduleStatusMeta, showToast } = window.SafesiriUI;
+  const { escapeHtml, formatMoney, formatThaiDateRange, getScheduleStatusMeta, openDialog, closeDialog, showToast } = window.SafesiriUI;
 
   const REG_STATUS_LABELS = {
     pending: "รอดำเนินการ",
@@ -1018,7 +1018,7 @@
       cb.checked = formats.includes(cb.value);
     });
 
-    document.getElementById("course-editor-dialog").showModal();
+    openDialog("course-editor-dialog");
   }
 
   function downloadFile(filename, content, mimeType) {
@@ -1103,7 +1103,7 @@
 
       try {
         await commitDb(nextDb);
-        editorDialog.close();
+        closeDialog(editorDialog);
         if (consoleDialog.open) renderAdminConsole(getState().db);
         showToast(existingId ? "อัปเดตหลักสูตรเรียบร้อยแล้ว" : "เพิ่มหลักสูตรใหม่เรียบร้อยแล้ว");
       } catch (err) {
@@ -1612,7 +1612,7 @@
   window.SafesiriAdmin = {
     openConsole(db) {
       renderAdminConsole(db);
-      document.getElementById("admin-console-dialog").showModal();
+      openDialog("admin-console-dialog");
     },
     openCourseEditor,
     initAdminHandlers

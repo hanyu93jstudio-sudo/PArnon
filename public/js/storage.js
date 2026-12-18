@@ -131,20 +131,34 @@
       else localStorage.removeItem(GAS_URL_OVERRIDE_KEY);
     },
 
+    normalizeUser(user) {
+      if (!user) return null;
+      if (user.role === "admin") {
+        const legacyName = !user.fullName || String(user.fullName).toUpperCase().includes("SAFESIRI") || user.fullName === "ผู้ดูแลระบบ (Admin)";
+        const legacyCompany = String(user.company || "").toUpperCase() === "SAFESIRI";
+        return Object.assign({}, user, {
+          fullName: legacyName ? "Admin The One safety" : user.fullName,
+          company: legacyCompany ? "" : (user.company || "")
+        });
+      }
+      return user;
+    },
+
     getCurrentUser() {
       try {
         const raw = sessionStorage.getItem(USER_SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
+        return raw ? this.normalizeUser(JSON.parse(raw)) : null;
       } catch (_e) {
         return null;
       }
     },
 
     setSession(user, token) {
-      if (user) {
-        sessionStorage.setItem(USER_SESSION_KEY, JSON.stringify(user));
+      const normalized = this.normalizeUser(user);
+      if (normalized) {
+        sessionStorage.setItem(USER_SESSION_KEY, JSON.stringify(normalized));
         if (token) sessionStorage.setItem(TOKEN_KEY, token);
-        if (user.role === "admin") sessionStorage.setItem(SESSION_KEY, "1");
+        if (normalized.role === "admin") sessionStorage.setItem(SESSION_KEY, "1");
         else sessionStorage.removeItem(SESSION_KEY);
       } else {
         sessionStorage.removeItem(USER_SESSION_KEY);
@@ -295,7 +309,7 @@
       if (this.mode === "gas") {
         const res = await gasPost("login", { identifier: idNorm, password });
         this.setSession(res.user, res.token);
-        return { user: res.user, db: await this.load() };
+        return { user: this.normalizeUser(res.user), db: await this.load() };
       }
 
       // Check Admin first
@@ -307,8 +321,8 @@
             username: db.adminAuth.username,
             email: db.siteSettings.email || "admin@safesiri.com",
             phone: db.siteSettings.primaryPhone || "",
-            fullName: "ผู้ดูแลระบบ (Admin)",
-            company: db.siteSettings.brandName || "SAFESIRI",
+            fullName: "Admin The One safety",
+            company: "",
             role: "admin"
           };
           this.setSession(adminUser, "local-admin");

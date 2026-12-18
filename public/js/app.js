@@ -9,6 +9,8 @@
     renderAssessmentResults,
     renderLawsSection,
     formatThaiDateRange,
+    openDialog,
+    closeDialog,
     showToast
   } = window.SafesiriUI;
 
@@ -47,13 +49,13 @@
     document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const dlg = document.getElementById(btn.dataset.closeDialog);
-        if (dlg && dlg.open) dlg.close();
+        if (dlg && dlg.open) closeDialog(dlg);
       });
     });
 
     document.querySelectorAll("dialog.modal").forEach((dlg) => {
       dlg.addEventListener("click", (e) => {
-        if (e.target === dlg) dlg.close();
+        if (e.target === dlg) closeDialog(dlg);
       });
     });
   }
@@ -64,7 +66,7 @@
     } else {
       document.getElementById("login-error").hidden = true;
       document.getElementById("login-password").value = "";
-      document.getElementById("admin-login-dialog").showModal();
+      openDialog("admin-login-dialog");
       document.getElementById("login-password").focus();
     }
   }
@@ -104,7 +106,7 @@
   function openMemberAuthModal(mode, afterAction) {
     pendingAfterAuth = afterAction || null;
     setAuthModalMode(mode || "register");
-    document.getElementById("member-auth-dialog").showModal();
+    openDialog("member-auth-dialog");
   }
 
   async function saveCurrentAssessmentForUser() {
@@ -277,7 +279,7 @@
           state.quizSelectedFactors = new Set(factorIds);
           document.getElementById("quiz-business-type").value = state.quizBusinessType;
           document.getElementById("quiz-headcount").value = String(state.quizHeadcount);
-          document.getElementById("member-portal-dialog").close();
+          closeDialog("member-portal-dialog");
           renderAll(state.db, state);
           document.getElementById("assessment-results-panel").scrollIntoView({ behavior: "smooth", block: "start" });
           showToast("โหลดผลประเมินย้อนหลังเรียบร้อยแล้ว");
@@ -301,7 +303,7 @@
             `หลักสูตรที่เข้าข่าย: ${courseSummary || "-"}`,
             `การตรวจรับรองความปลอดภัย: ${inspectSummary || "-"}`
           ].join("\n");
-          document.getElementById("member-portal-dialog").close();
+          closeDialog("member-portal-dialog");
           populateRegistrationForm(state.db, {
             type: "In-House",
             courseId: res.courses[0] ? res.courses[0].id : undefined,
@@ -333,7 +335,7 @@
           currentUser: state.currentUser
         });
       } else if (action === "register-schedule-from-detail") {
-        document.getElementById("course-detail-dialog").close();
+        closeDialog("course-detail-dialog");
         populateRegistrationForm(state.db, {
           courseId: trigger.dataset.courseId,
           scheduleId: trigger.dataset.scheduleId,
@@ -392,7 +394,7 @@
 
     document.getElementById("detail-register-btn").addEventListener("click", (e) => {
       const courseId = e.currentTarget.dataset.courseId;
-      document.getElementById("course-detail-dialog").close();
+      closeDialog("course-detail-dialog");
       populateRegistrationForm(state.db, { courseId, currentUser: state.currentUser });
     });
 
@@ -413,7 +415,7 @@
       state.currentUser = result.user;
       state.db = result.db;
       state.isAdmin = result.user.role === "admin";
-      document.getElementById("member-auth-dialog").close();
+      closeDialog("member-auth-dialog");
       if (pendingAfterAuth === "unlock-assessment") {
         pendingAfterAuth = null;
         await saveCurrentAssessmentForUser();
@@ -637,7 +639,7 @@
         state.db = result.db;
         renderAll(state.db, state);
         e.target.reset();
-        document.getElementById("registration-dialog").close();
+        closeDialog("registration-dialog");
         openBookingReceiptModal(state.db, result.entry || entry, result.notifications);
         showToast("ส่งข้อมูลการลงทะเบียนเรียบร้อยแล้ว");
       } catch (err) {
@@ -659,7 +661,7 @@
       state.isAdmin = false;
       state.currentUser = null;
       renderAll(state.db, state);
-      showToast("ออกจากโหมด Admin แล้ว");
+      showToast("ออกจากโหมด Admin The One safety แล้ว");
     });
 
     document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
@@ -671,16 +673,16 @@
       try {
         const res = await window.SafesiriStorage.loginUser(state.db, username, password);
         if (!res.user || res.user.role !== "admin") {
-          throw new Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ (Admin)");
+          throw new Error("บัญชีนี้ไม่มีสิทธิ์ Admin The One safety");
         }
         errEl.hidden = true;
         state.currentUser = res.user;
         state.db = res.db;
         state.isAdmin = true;
-        document.getElementById("admin-login-dialog").close();
+        closeDialog("admin-login-dialog");
         renderAll(state.db, state);
         window.SafesiriAdmin.openConsole(state.db);
-        showToast("เข้าสู่ระบบ Admin สำเร็จ");
+        showToast("เข้าสู่ระบบ Admin The One safety สำเร็จ");
       } catch (err) {
         errEl.textContent = err.message || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
         errEl.hidden = false;

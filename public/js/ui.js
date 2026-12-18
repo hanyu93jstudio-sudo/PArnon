@@ -92,16 +92,158 @@
     absent: { label: "ขาดอบรม", cls: "badge badge-danger" }
   };
 
+  let lastPointerAnchor = null;
+  document.addEventListener("pointerdown", (e) => {
+    lastPointerAnchor = { x: e.clientX, y: e.clientY, time: performance.now() };
+  }, { passive: true });
+
+  const dialogCloseTimers = new WeakMap();
+  const dialogSwipeWired = new WeakSet();
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function rubberband(overshoot, dimension, constant) {
+    const k = constant == null ? 0.45 : constant;
+    return (overshoot * dimension * k) / (dimension + k * Math.abs(overshoot));
+  }
+
+  function wireDialogGestures(dlg) {
+    if (!dlg || dialogSwipeWired.has(dlg)) return;
+    dialogSwipeWired.add(dlg);
+
+    dlg.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeDialog(dlg);
+    });
+
+    const handleTargets = dlg.querySelectorAll(".modal-sheet-grabber, .modal-header");
+    handleTargets.forEach((handle) => {
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        if (e.target.closest("button, a, input, select, textarea, label")) return;
+        if (prefersReducedMotion()) return;
+
+        const startY = e.clientY;
+        let currentDy = 0;
+        const samples = [{ y: startY, t: performance.now() }];
+        dlg.classList.add("is-dragging");
+        try { handle.setPointerCapture(e.pointerId); } catch (_err) {}
+
+        function onMove(ev) {
+          const rawDy = ev.clientY - startY;
+          currentDy = rawDy >= 0 ? rawDy : rubberband(rawDy, 160, 0.35);
+          const scale = rawDy > 0 ? Math.max(0.965, 1 - currentDy / 2400) : 1;
+          dlg.style.transform = `translate3d(0, ${currentDy.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+          const now = performance.now();
+          samples.push({ y: ev.clientY, t: now });
+          if (samples.length > 5) samples.shift();
+        }
+
+        function onEnd() {
+          handle.removeEventListener("pointermove", onMove);
+          handle.removeEventListener("pointerup", onEnd);
+          handle.removeEventListener("pointercancel", onEnd);
+          dlg.classList.remove("is-dragging");
+
+          const last = samples[samples.length - 1];
+          const first = samples[0];
+          const dt = Math.max(1, last.t - first.t);
+          const velocity = ((last.y - first.y) / dt) * 1000; // px/s
+          const projected = currentDy + (velocity / 1000) * 0.992 / (1 - 0.992) * 0.25;
+
+          if (currentDy > 110 || (currentDy > 24 && projected > 140)) {
+            closeDialog(dlg);
+          } else {
+            dlg.style.transform = "";
+          }
+        }
+
+        handle.addEventListener("pointermove", onMove);
+        handle.addEventListener("pointerup", onEnd);
+        handle.addEventListener("pointercancel", onEnd);
+      });
+    });
+  }
+
+  function openDialog(target, triggerEl) {
+    const dlg = typeof target === "string" ? document.getElementById(target) : target;
+    if (!dlg) return;
+
+    const pendingTimer = dialogCloseTimers.get(dlg);
+    if (pendingTimer) {
+      clearTimeout(pendingTimer);
+      dialogCloseTimers.delete(dlg);
+    }
+
+    wireDialogGestures(dlg);
+    dlg.classList.remove("is-closing");
+    dlg.style.transform = "";
+
+    let originX = "50%";
+    let originY = "46%";
+    const anchorRect = triggerEl && triggerEl.getBoundingClientRect ? triggerEl.getBoundingClientRect() : null;
+    const ax = anchorRect ? anchorRect.left + anchorRect.width / 2 : (lastPointerAnchor && performance.now() - lastPointerAnchor.time < 500 ? lastPointerAnchor.x : null);
+    const ay = anchorRect ? anchorRect.top + anchorRect.height / 2 : (lastPointerAnchor && performance.now() - lastPointerAnchor.time < 500 ? lastPointerAnchor.y : null);
+    if (ax != null && ay != null) {
+      const oxPct = Math.max(18, Math.min(82, (ax / Math.max(1, window.innerWidth)) * 100));
+      const oyPct = Math.max(14, Math.min(86, (ay / Math.max(1, window.innerHeight)) * 100));
+      originX = `${oxPct.toFixed(1)}%`;
+      originY = `${oyPct.toFixed(1)}%`;
+    }
+    dlg.style.transformOrigin = `${originX} ${originY}`;
+
+    if (!dlg.open) {
+      dlg.showModal();
+    }
+  }
+
+  function closeDialog(target) {
+    const dlg = typeof target === "string" ? document.getElementById(target) : target;
+    if (!dlg || !dlg.open) return;
+
+    if (prefersReducedMotion()) {
+      dlg.style.transform = "";
+      dlg.classList.remove("is-closing");
+      dlg.close();
+      return;
+    }
+
+    if (dlg.classList.contains("is-closing")) return;
+    dlg.classList.add("is-closing");
+    dlg.style.transform = "";
+
+    const finish = () => {
+      const tid = dialogCloseTimers.get(dlg);
+      if (tid) {
+        clearTimeout(tid);
+        dialogCloseTimers.delete(dlg);
+      }
+      dlg.classList.remove("is-closing");
+      dlg.style.transform = "";
+      if (dlg.open) dlg.close();
+    };
+
+    const timer = setTimeout(finish, 230);
+    dialogCloseTimers.set(dlg, timer);
+  }
+
   function showToast(message, variant) {
     const container = document.getElementById("toast-container");
     if (!container) return;
+    const isErr = variant === "error";
     const el = document.createElement("div");
-    el.className = `toast ${variant === "error" ? "toast-error" : "toast-success"}`;
-    el.textContent = message;
+    el.className = `toast ${isErr ? "toast-error" : "toast-success"}`;
+    const iconSvg = isErr
+      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`
+      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="8.5 12.5 11 15 15.8 9.5"></polyline></svg>`;
+    el.innerHTML = `<span class="toast-icon" aria-hidden="true">${iconSvg}</span><span class="toast-msg">${escapeHtml(message)}</span>`;
     container.appendChild(el);
     setTimeout(() => {
-      el.remove();
-    }, 3600);
+      el.classList.add("is-leaving");
+      setTimeout(() => el.remove(), 220);
+    }, 3400);
   }
 
   function renderSiteChrome(db, state) {
@@ -112,7 +254,8 @@
     document.getElementById("brand-subtitle").textContent = s.brandSubtitle;
     const brandLogoImg = document.getElementById("brand-logo-img");
     if (brandLogoImg) brandLogoImg.src = logoSrc;
-    document.getElementById("utility-license").textContent = s.heroEyebrow;
+    const shortUtilityLicense = String(s.heroEyebrow || "").replace(/^ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน\s*[•|-]\s*/i, "");
+    document.getElementById("utility-license").textContent = shortUtilityLicense;
     const phoneLink = document.getElementById("utility-phone");
     phoneLink.textContent = `โทร: ${s.primaryPhone}`;
     phoneLink.href = `tel:${s.primaryPhone.replace(/[^0-9+]/g, "")}`;
@@ -135,8 +278,11 @@
     const memberSlot = document.getElementById("member-utility-slot");
     if (memberSlot) {
       if (state.currentUser) {
+        const isAdminUser = state.currentUser.role === "admin";
+        const displayName = isAdminUser ? "Admin The One safety" : state.currentUser.fullName;
+        const displayCompany = !isAdminUser && state.currentUser.company ? ` (${escapeHtml(state.currentUser.company)})` : "";
         memberSlot.innerHTML = `
-          <span class="member-greeting">สวัสดี, <strong>${escapeHtml(state.currentUser.fullName)}</strong>${state.currentUser.company ? ` (${escapeHtml(state.currentUser.company)})` : ""}</span>
+          <span class="member-greeting">สวัสดี, <strong>${escapeHtml(displayName)}</strong>${displayCompany}</span>
           <button type="button" class="btn-utility-admin" data-action="open-member-portal">ประวัติของฉัน</button>
           <button type="button" class="btn-utility-admin" data-action="member-logout">ออกจากระบบ</button>
         `;
@@ -209,8 +355,8 @@
     const adminEntryBtn = document.getElementById("admin-entry-btn");
     adminBar.hidden = !state.isAdmin;
     adminEntryBtn.innerHTML = state.isAdmin
-      ? `<span>เปิด Admin Console</span>`
-      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>เข้าสู่ระบบ Admin</span>`;
+      ? `<span>เปิด Admin The One safety</span>`
+      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>เข้าสู่ระบบ Admin The One safety</span>`;
   }
 
   function renderCategoryTabs(db, state) {
@@ -504,7 +650,7 @@
 
     const regBtn = document.getElementById("detail-register-btn");
     regBtn.dataset.courseId = course.id;
-    document.getElementById("course-detail-dialog").showModal();
+    openDialog("course-detail-dialog");
   }
 
   function populateRegistrationForm(db, options) {
@@ -557,7 +703,7 @@
     typeSelect.onchange = refreshScheduleOptions;
     refreshScheduleOptions();
 
-    document.getElementById("registration-dialog").showModal();
+    openDialog("registration-dialog");
   }
 
   function renderLawsSection(db, state) {
@@ -918,7 +1064,7 @@
         </div>
       </div>
     `;
-    document.getElementById("booking-receipt-dialog").showModal();
+    openDialog("booking-receipt-dialog");
   }
 
   window.SafesiriUI = {
@@ -929,6 +1075,8 @@
     getScheduleStatusMeta,
     getRosterExpiryMeta,
     ATTENDANCE_LABELS,
+    openDialog,
+    closeDialog,
     showToast,
     renderAll(db, state) {
       renderSiteChrome(db, state);
@@ -1165,7 +1313,7 @@
       }
 
       if (!document.getElementById("member-portal-dialog").open) {
-        document.getElementById("member-portal-dialog").showModal();
+        openDialog("member-portal-dialog");
       }
     }
   };

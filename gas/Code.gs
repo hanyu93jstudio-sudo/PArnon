@@ -1,5 +1,5 @@
 /**
- * SAFESIRI Safety Course & Factory Compliance Assessment
+ * THE ONE SAFETY — Safety Course & Factory Compliance Assessment
  * Google Apps Script Backend API (Google Sheets Database)
  *
  * วิธีใช้งาน:
@@ -199,11 +199,23 @@ function setupDatabase() {
       phone: "091-887-5136",
       password_hash: hash,
       salt: salt,
-      fullName: "ผู้ดูแลระบบ SAFESIRI",
-      company: "SAFESIRI",
+      fullName: "Admin The One safety",
+      company: "",
       role: "admin",
       createdAt: new Date().toISOString()
     }]);
+  } else {
+    var migratedAdmin = false;
+    users.forEach(function (u) {
+      if (u.role === "admin" && (u.fullName === "ผู้ดูแลระบบ SAFESIRI" || u.company === "SAFESIRI")) {
+        u.fullName = "Admin The One safety";
+        if (u.company === "SAFESIRI") u.company = "";
+        migratedAdmin = true;
+      }
+    });
+    if (migratedAdmin) {
+      writeSheetObjects_(ss, SHEET_NAMES.USERS, HEADERS.Users, users);
+    }
   }
 
   // Seed default SiteSettings if empty
@@ -291,13 +303,14 @@ function getSessionUser_(ss, token) {
 }
 
 function sanitizeUser_(u) {
+  var isLegacyAdmin = u.role === "admin" && (u.fullName === "ผู้ดูแลระบบ SAFESIRI" || u.company === "SAFESIRI");
   return {
     id: u.id,
     username: u.username,
     email: u.email,
     phone: u.phone,
-    fullName: u.fullName,
-    company: u.company,
+    fullName: isLegacyAdmin ? "Admin The One safety" : u.fullName,
+    company: isLegacyAdmin ? "" : u.company,
     role: u.role,
     createdAt: u.createdAt
   };
@@ -337,7 +350,7 @@ function doGet(e) {
   var ss = getSpreadsheet_();
 
   if (action === "health") {
-    return jsonOutput_({ ok: true, mode: "gas", service: "SAFESIRI Google Sheets API" });
+    return jsonOutput_({ ok: true, mode: "gas", service: "THE ONE SAFETY Google Sheets API" });
   }
 
   if (action === "public_data") {
@@ -713,9 +726,9 @@ function doPost(e) {
         bookingRef: "SS-TEST-" + Math.floor(1000 + Math.random() * 9000),
         type: "Public",
         seats: 2,
-        courseTitle: "ทดสอบระบบแจ้งเตือน SAFESIRI",
+        courseTitle: "ทดสอบระบบแจ้งเตือน THE ONE SAFETY",
         scheduleLabel: "ทดสอบการเชื่อมต่อ Google Sheets Backend",
-        fullName: currentUser.fullName || "ผู้ดูแลระบบ",
+        fullName: currentUser.fullName || "Admin The One safety",
         company: currentUser.company || "THE ONE SAFETY TRAINING",
         phone: currentUser.phone || "-",
         email: "",

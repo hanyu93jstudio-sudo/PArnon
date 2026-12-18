@@ -31,10 +31,22 @@
     "notifyLineToken": "",
     "notifyLineTargetId": "",
     "stats": [
-      { "label": "ใบอนุญาตกรมสวัสดิการฯ", "value": "จป. 13-66-043" },
-      { "label": "ระบบคุณภาพสากล", "value": "ISO 9001:2015" },
-      { "label": "ศูนย์ฝึกอบรมทั่วประเทศ", "value": "7+ จังหวัด" },
-      { "label": "หลักสูตรมาตรฐาน", "value": "30+ หลักสูตร" }
+      {
+        "label": "ใบอนุญาตกรมสวัสดิการฯ",
+        "value": "จป. 13-66-043"
+      },
+      {
+        "label": "ระบบคุณภาพสากล",
+        "value": "ISO 9001:2015"
+      },
+      {
+        "label": "ศูนย์ฝึกอบรมทั่วประเทศ",
+        "value": "7+ จังหวัด"
+      },
+      {
+        "label": "หลักสูตรมาตรฐาน",
+        "value": "30+ หลักสูตร"
+      }
     ]
   },
   "categories": [
@@ -93,7 +105,10 @@
       "code": "SS-JP01",
       "title": "เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับหัวหน้างาน (จป.หัวหน้างาน)",
       "categoryId": "cat-jorpor",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "2 วัน (12 ชั่วโมง)",
       "pricePublic": 2200,
       "priceInhouseNote": "เริ่มต้น 18,500 บาท / รุ่น (ไม่เกิน 30 ท่าน)",
@@ -120,7 +135,10 @@
       "code": "SS-JP02",
       "title": "เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับบริหาร (จป.บริหาร)",
       "categoryId": "cat-jorpor",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "2 วัน (12 ชั่วโมง)",
       "pricePublic": 2900,
       "priceInhouseNote": "เริ่มต้น 22,000 บาท / รุ่น (ไม่เกิน 30 ท่าน)",
@@ -147,7 +165,10 @@
       "code": "SS-KP01",
       "title": "คณะกรรมการความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (คปอ.)",
       "categoryId": "cat-jorpor",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "2 วัน (12 ชั่วโมง)",
       "pricePublic": 2200,
       "priceInhouseNote": "เริ่มต้น 18,500 บาท / รุ่น",
@@ -173,7 +194,10 @@
       "code": "SS-JP03",
       "title": "เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับเทคนิค (จป.เทคนิค)",
       "categoryId": "cat-jorpor",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "3 วัน (18 ชั่วโมง)",
       "pricePublic": 3800,
       "priceInhouseNote": "เริ่มต้น 32,000 บาท / รุ่น (ไม่เกิน 30 ท่าน)",
@@ -199,7 +223,10 @@
       "code": "SS-JP04",
       "title": "เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับเทคนิคขั้นสูง (จป.เทคนิคขั้นสูง)",
       "categoryId": "cat-jorpor",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "5 วัน (30 ชั่วโมง)",
       "pricePublic": 6500,
       "priceInhouseNote": "สอบถามราคาพิเศษสำหรับองค์กร",
@@ -225,7 +252,10 @@
       "code": "SS-WH01",
       "title": "ความปลอดภัยในการทำงานบนที่สูง (Working at Height)",
       "categoryId": "cat-height",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "1 วัน (6 ชั่วโมง)",
       "pricePublic": 1900,
       "priceInhouseNote": "เริ่มต้น 16,000 บาท / รุ่น (พร้อมอุปกรณ์ฝึกภาคปฏิบัติ)",
@@ -251,7 +281,9 @@
       "code": "SS-IR01",
       "title": "IRATA Rope Access Training (Level 1 / 2 / 3)",
       "categoryId": "cat-height",
-      "formats": ["Public"],
+      "formats": [
+        "Public"
+      ],
       "duration": "5 วัน (ฝึก 4 วัน + สอบประเมิน 1 วัน)",
       "pricePublic": 29500,
       "priceInhouseNote": "อบรม ณ ศูนย์ฝึก IRATA มาตรฐานสากล รังสิต",
@@ -277,7 +309,10 @@
       "code": "SS-SC01",
       "title": "ความปลอดภัยในการติดตั้ง ตรวจสอบ และใช้งานนั่งร้าน (Scaffolding Safety)",
       "categoryId": "cat-height",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "1 วัน (6 ชั่วโมง)",
       "pricePublic": 2100,
       "priceInhouseNote": "เริ่มต้น 17,500 บาท / รุ่น",
@@ -303,7 +338,10 @@
       "code": "SS-CS01",
       "title": "ความปลอดภัยในการทำงานในที่อับอากาศ (ครบ 4 ผู้)",
       "categoryId": "cat-confined",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "1-2 วัน (6-12 ชั่วโมง)",
       "pricePublic": 2500,
       "priceInhouseNote": "เริ่มต้น 24,000 บาท / รุ่น (พร้อมเครื่องวัดก๊าซและอุปกรณ์กู้ภัย)",
@@ -329,7 +367,10 @@
       "code": "SS-FR01",
       "title": "การดับเพลิงขั้นต้น และการฝึกซ้อมอพยพหนีไฟ",
       "categoryId": "cat-confined",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "1 วัน (6 ชั่วโมง)",
       "pricePublic": 1500,
       "priceInhouseNote": "เริ่มต้น 14,500 บาท / รุ่น (ไม่เกิน 40 ท่าน)",
@@ -355,7 +396,10 @@
       "code": "SS-EL01",
       "title": "ความปลอดภัยในการทำงานเกี่ยวกับไฟฟ้า (สำหรับลูกจ้าง)",
       "categoryId": "cat-electrical",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "1 วัน (6 ชั่วโมง)",
       "pricePublic": 1800,
       "priceInhouseNote": "เริ่มต้น 15,500 บาท / รุ่น",
@@ -381,7 +425,10 @@
       "code": "SS-CR01",
       "title": "ความปลอดภัยในการทำงานปั้นจั่น (ผู้บังคับ ผู้ให้สัญญาณ ผู้ยึดเกาะวัสดุ และผู้ควบคุม)",
       "categoryId": "cat-electrical",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "2 วัน (12 ชั่วโมง)",
       "pricePublic": 2600,
       "priceInhouseNote": "เริ่มต้น 20,000 บาท / รุ่น",
@@ -407,7 +454,10 @@
       "code": "SS-FK01",
       "title": "การขับรถโฟล์คลิฟท์ (Forklift) อย่างปลอดภัยและถูกวิธี",
       "categoryId": "cat-electrical",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "1 วัน (6 ชั่วโมง)",
       "pricePublic": 1800,
       "priceInhouseNote": "เริ่มต้น 15,000 บาท / รุ่น",
@@ -433,7 +483,10 @@
       "code": "SS-BL01",
       "title": "ผู้ควบคุมประจำหม้อไอน้ำ หรือหม้อต้มที่ใช้ของเหลวเป็นสื่อนำความร้อน (Boiler)",
       "categoryId": "cat-electrical",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "2 วัน (12 ชั่วโมง)",
       "pricePublic": 3500,
       "priceInhouseNote": "เริ่มต้น 26,000 บาท / รุ่น",
@@ -459,7 +512,10 @@
       "code": "SS-CH01",
       "title": "ความปลอดภัยในการทำงานกับสารเคมีอันตราย & ปฐมพยาบาลเบื้องต้น",
       "categoryId": "cat-chemical",
-      "formats": ["Public", "In-House"],
+      "formats": [
+        "Public",
+        "In-House"
+      ],
       "duration": "1 วัน (6 ชั่วโมง)",
       "pricePublic": 1700,
       "priceInhouseNote": "เริ่มต้น 15,000 บาท / รุ่น",
@@ -485,7 +541,11 @@
       "code": "SS-GN01",
       "title": "ความปลอดภัยในการทำงานสำหรับลูกจ้างทั่วไปและลูกจ้างเข้าทำงานใหม่ (6 ชั่วโมง)",
       "categoryId": "cat-general",
-      "formats": ["Public", "In-House", "Online"],
+      "formats": [
+        "Public",
+        "In-House",
+        "Online"
+      ],
       "duration": "1 วัน (6 ชั่วโมง)",
       "pricePublic": 950,
       "priceInhouseNote": "เริ่มต้น 11,500 บาท / รุ่น (รองรับทั้ง On-site และ Zoom)",
@@ -653,7 +713,9 @@
         "ตรวจประเมินความเสี่ยงและสภาพแวดล้อมการทำงานเบื้องต้น",
         "บันทึกการตรวจสอบความปลอดภัยและรายงานอุบัติเหตุร้ายแรงตามกำหนดเวลา"
       ],
-      "courseIds": ["crs-newemp"],
+      "courseIds": [
+        "crs-newemp"
+      ],
       "keywords": "พ.ร.บ. ความปลอดภัย 2554 แม่บท พนักงานใหม่ 6 ชั่วโมง ข้อบังคับ PPE"
     },
     {
@@ -673,7 +735,13 @@
         "ตรวจติดตามการประชุม คปอ. ประจำเดือน และบันทึกข้อเสนอแนะแก้ไขจุดเสี่ยง",
         "ตรวจเช็กใบขึ้นทะเบียน จป. และชั่วโมงพัฒนาความรู้ จป. 12 ชั่วโมงตามรอบ"
       ],
-      "courseIds": ["crs-jorpor-sup", "crs-jorpor-mgmt", "crs-jorpor-tech", "crs-jorpor-tech-adv", "crs-kpo"],
+      "courseIds": [
+        "crs-jorpor-sup",
+        "crs-jorpor-mgmt",
+        "crs-jorpor-tech",
+        "crs-jorpor-tech-adv",
+        "crs-kpo"
+      ],
       "keywords": "จป หัวหน้างาน บริหาร เทคนิค วิชาชีพ คปอ 2565 บัญชี 1 บัญชี 2 บัญชี 3 50 คน 100 คน"
     },
     {
@@ -692,7 +760,9 @@
         "ตรวจสอบสภาพเครื่องดับเพลิงแบบมือถืออย่างน้อยเดือนละ 1 ครั้ง",
         "ตรวจสอบระบบแจ้งเหตุเพลิงไหม้ (Fire Alarm) ระบบน้ำดับเพลิง/Fire Pump และระบบสปริงเกลอร์ประจำปี"
       ],
-      "courseIds": ["crs-fire"],
+      "courseIds": [
+        "crs-fire"
+      ],
       "keywords": "ดับเพลิง อพยพหนีไฟ อัคคีภัย ร้อยละ 40 Fire Alarm Fire Pump ถังดับเพลิง"
     },
     {
@@ -710,7 +780,9 @@
       "inspections": [
         "ตรวจสอบและบำรุงรักษาระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าอย่างน้อยปีละ 1 ครั้ง โดยวิศวกรไฟฟ้า (กว.) และยื่นแบบแจ้งผลต่อพนักงานตรวจแรงงาน"
       ],
-      "courseIds": ["crs-electric"],
+      "courseIds": [
+        "crs-electric"
+      ],
       "keywords": "ไฟฟ้า ตู้ MDB กราวด์ สายดิน LOTO Lockout Tagout วิศวกรไฟฟ้า ประจำปี"
     },
     {
@@ -729,7 +801,11 @@
         "ตรวจสอบสภาพอุปกรณ์กันตก สายรัดนิรภัย เชือก และจุดยึด Anchor Point ก่อนใช้งานทุกครั้งและตรวจตามรอบ",
         "ตรวจสอบความมั่นคงแข็งแรงของนั่งร้านโดยผู้ควบคุมงานก่อนเปิดใช้งาน"
       ],
-      "courseIds": ["crs-wah-basic", "crs-irata", "crs-scaffold"],
+      "courseIds": [
+        "crs-wah-basic",
+        "crs-irata",
+        "crs-scaffold"
+      ],
       "keywords": "ที่สูง 2 เมตร นั่งร้าน โรยตัว Harness IRATA Anchor Point กันตก"
     },
     {
@@ -748,7 +824,9 @@
         "ตรวจวัดปริมาณออกซิเจน (19.5%-23.5%) ก๊าซไวไฟ และก๊าซพิษก่อนเข้าและตลอดเวลาที่ปฏิบัติงาน",
         "สอบเทียบ (Calibrate) เครื่องตรวจวัดก๊าซและตรวจสอบชุดช่วยหายใจ SCBA ตามกำหนด"
       ],
-      "courseIds": ["crs-confined"],
+      "courseIds": [
+        "crs-confined"
+      ],
       "keywords": "ที่อับอากาศ 4 ผู้ ถัง บ่อ ท่อ ไซโล วัดก๊าซ O2 Permit SCBA"
     },
     {
@@ -768,7 +846,11 @@
         "ตรวจสอบและทดสอบความดันหม้อไอน้ำ (Boiler) ประจำปีโดยวิศวกรเครื่องกล กว.",
         "ตรวจเช็กสภาพรถโฟล์คลิฟท์ ลวดสลิง และอุปกรณ์ช่วยยกก่อนใช้งานประจำวัน"
       ],
-      "courseIds": ["crs-crane", "crs-forklift", "crs-boiler"],
+      "courseIds": [
+        "crs-crane",
+        "crs-forklift",
+        "crs-boiler"
+      ],
       "keywords": "ปั้นจั่น เครน ปจ.1 ปจ.2 หม้อน้ำ Boiler โฟล์คลิฟท์ เครื่องจักร Load Test"
     },
     {
@@ -787,7 +869,9 @@
         "ตรวจวัดความเข้มข้นของสารเคมีอันตรายในบรรยากาศการทำงานอย่างน้อยปีละ 1 ครั้ง",
         "จัดตรวจสุขภาพตามปัจจัยเสี่ยง (อาชีวเวชศาสตร์) ให้พนักงานที่สัมผัสสารเคมีประจำปี"
       ],
-      "courseIds": ["crs-chem-firstaid"],
+      "courseIds": [
+        "crs-chem-firstaid"
+      ],
       "keywords": "สารเคมี SDS GHS สอ.1 รั่วไหล Spill Kit ล้างตาฉุกเฉิน ตรวจสุขภาพ"
     },
     {
@@ -806,7 +890,9 @@
         "ตรวจวัดและวิเคราะห์สภาวะการทำงาน (ความร้อน แสงสว่าง และเสียง) อย่างน้อยปีละ 1 ครั้ง โดยผู้ขึ้นทะเบียนและส่งรายงานผลตามแบบกำหนด",
         "ตรวจสมรรถภาพการได้ยินพนักงานในพื้นที่เสียงดังประจำปี"
       ],
-      "courseIds": ["crs-newemp"],
+      "courseIds": [
+        "crs-newemp"
+      ],
       "keywords": "ตรวจวัดสภาพแวดล้อม แสงสว่าง เสียงดัง ความร้อน Lux dBA WBGT อนุรักษ์การได้ยิน"
     }
   ],
@@ -816,13 +902,19 @@
       "label": "มีอาคารโรงงาน/สำนักงาน และมีการรับพนักงานใหม่",
       "description": "เกณฑ์พื้นฐานที่สถานประกอบการเกือบทุกแห่งต้องดำเนินการตาม พ.ร.บ. 2554 และกฎกระทรวงอัคคีภัย",
       "defaultChecked": true,
-      "lawIds": ["law-osh-act-2554", "law-fire-2555"],
+      "lawIds": [
+        "law-osh-act-2554",
+        "law-fire-2555"
+      ],
       "actions": [
         "อบรมพนักงานเข้าใหม่ 6 ชั่วโมง และจัดทำคู่มือความปลอดภัยประจำองค์กร",
         "ส่งพนักงานอบรมดับเพลิงขั้นต้นอย่างน้อย 40% ของพนักงานในแต่ละหน่วยงาน",
         "จัดฝึกซ้อมอพยพหนีไฟประจำปี อย่างน้อยปีละ 1 ครั้ง พร้อมส่งรายงานภายใน 30 วัน"
       ],
-      "courseIds": ["crs-newemp", "crs-fire"],
+      "courseIds": [
+        "crs-newemp",
+        "crs-fire"
+      ],
       "inspections": [
         "ตรวจเช็กถังดับเพลิงแบบมือถือประจำเดือน และตรวจระบบ Fire Alarm / Fire Pump ประจำปี"
       ]
@@ -832,12 +924,16 @@
       "label": "มีระบบไฟฟ้า ตู้ MDB หรือช่างซ่อมบำรุงไฟฟ้า",
       "description": "โรงงานที่ใช้ไฟฟ้า อาคารสำนักงานที่มีตู้ควบคุมไฟฟ้าหลัก หรือมีงานซ่อมบำรุงระบบไฟฟ้า",
       "defaultChecked": true,
-      "lawIds": ["law-electric-2558"],
+      "lawIds": [
+        "law-electric-2558"
+      ],
       "actions": [
         "อบรมความปลอดภัยในการทำงานเกี่ยวกับไฟฟ้าให้ผู้ปฏิบัติงานและช่างซ่อมบำรุง",
         "จัดทำระบบตัดตอน Lockout/Tagout (LOTO) และแผนผังไฟฟ้า Single Line Diagram"
       ],
-      "courseIds": ["crs-electric"],
+      "courseIds": [
+        "crs-electric"
+      ],
       "inspections": [
         "ตรวจสอบและรับรองระบบไฟฟ้าและบริภัณฑ์ไฟฟ้าประจำปี (ปีละ 1 ครั้ง โดยวิศวกรไฟฟ้า กว.)"
       ]
@@ -847,7 +943,9 @@
       "label": "มีพื้นที่ผลิต เสียงเครื่องจักร ความร้อน หรือพื้นที่ทำงานที่ต้องคุมแสงสว่าง",
       "description": "พื้นที่สายการผลิต คลังสินค้า หรือสำนักงานที่ต้องตรวจวัดสภาพแวดล้อมประจำปี",
       "defaultChecked": true,
-      "lawIds": ["law-env-2559"],
+      "lawIds": [
+        "law-env-2559"
+      ],
       "actions": [
         "จัดทำโครงการอนุรักษ์การได้ยินหากมีจุดเสียงดังเกิน 85 dBA เฉลี่ย 8 ชั่วโมง",
         "จัดเตรียมอุปกรณ์ลดเสียง (Earplug/Earmuff) และปรับปรุงแสงสว่างให้ได้ตามเกณฑ์"
@@ -862,12 +960,18 @@
       "label": "มีงานบนที่สูง (ตั้งแต่ 2 เมตรขึ้นไป) นั่งร้าน หรือโรยตัว",
       "description": "งานซ่อมบำรุงหลังคา โครงสร้างเหล็ก ชั้นวางสินค้าสูง งานก่อสร้าง หรืองานโรยตัว",
       "defaultChecked": false,
-      "lawIds": ["law-height-2564"],
+      "lawIds": [
+        "law-height-2564"
+      ],
       "actions": [
         "อบรมผู้ปฏิบัติงานบนที่สูง (หรือ IRATA กรณีทำงานด้วยระบบเชือกโรยตัว)",
         "จัดให้มี Full Body Harness, Anchor Point และระบบใบอนุญาตทำงานบนที่สูง"
       ],
-      "courseIds": ["crs-wah-basic", "crs-irata", "crs-scaffold"],
+      "courseIds": [
+        "crs-wah-basic",
+        "crs-irata",
+        "crs-scaffold"
+      ],
       "inspections": [
         "ตรวจเช็กอุปกรณ์กันตก Harness / เชือก / จุดยึดก่อนใช้งาน และตรวจรับรองนั่งร้านก่อนเปิดใช้"
       ]
@@ -877,12 +981,16 @@
       "label": "มีพื้นที่อับอากาศ (ถัง บ่อ ท่อ ไซโล บ่อบำบัดน้ำเสีย)",
       "description": "พื้นที่มีทางเข้าออกจำกัด ระบายอากาศไม่เพียงพอ หรืออาจมีก๊าซพิษ/ขาดออกซิเจน",
       "defaultChecked": false,
-      "lawIds": ["law-confined-2562"],
+      "lawIds": [
+        "law-confined-2562"
+      ],
       "actions": [
         "อบรมหลักสูตรที่อับอากาศครบ 4 ผู้ (ผู้อนุญาต ผู้ควบคุมงาน ผู้ช่วยเหลือ ผู้ปฏิบัติงาน)",
         "จัดทำใบอนุญาตเข้าที่อับอากาศ (Entry Permit) และแผนกู้ภัยฉุกเฉินทุกครั้งที่เข้าปฏิบัติงาน"
       ],
-      "courseIds": ["crs-confined"],
+      "courseIds": [
+        "crs-confined"
+      ],
       "inspections": [
         "ตรวจวัดก๊าซก่อนและระหว่างทำงานทุกครั้ง พร้อมสอบเทียบเครื่องวัดก๊าซและตรวจชุด SCBA ตามกำหนด"
       ]
@@ -892,12 +1000,16 @@
       "label": "มีปั้นจั่น / เครน (Overhead Crane, รอกไฟฟ้า หรือ Mobile Crane)",
       "description": "มีการใช้เครนยกเคลื่อนย้ายวัสดุในโรงงานหรือพื้นที่ก่อสร้าง",
       "defaultChecked": false,
-      "lawIds": ["law-machinery-2564"],
+      "lawIds": [
+        "law-machinery-2564"
+      ],
       "actions": [
         "อบรมหลักสูตรปั้นจั่น 4 ผู้ (ผู้บังคับ ผู้ให้สัญญาณ ผู้ยึดเกาะวัสดุ และผู้ควบคุม)",
         "ติดป้ายพิกัดน้ำหนักยกปลอดภัย (SWL) และจัดทำ Check Sheet ตรวจสลิงประจำวัน"
       ],
-      "courseIds": ["crs-crane"],
+      "courseIds": [
+        "crs-crane"
+      ],
       "inspections": [
         "ตรวจทดสอบน้ำหนักและออกใบรับรอง ปจ.1 / ปจ.2 โดยวิศวกรเครื่องกล (ทุก 3, 6 หรือ 12 เดือน ตามพิกัด)"
       ]
@@ -907,12 +1019,16 @@
       "label": "มีรถโฟล์คลิฟท์ (Forklift) หรือรถยกในโรงงาน/คลังสินค้า",
       "description": "การใช้รถยกเคลื่อนย้ายพาเลทและสินค้าภายในโรงงานหรือคลัง",
       "defaultChecked": false,
-      "lawIds": ["law-machinery-2564"],
+      "lawIds": [
+        "law-machinery-2564"
+      ],
       "actions": [
         "อบรมผู้ขับขี่รถโฟล์คลิฟท์ให้มีใบรับรองความสามารถและกำหนดเขตทางเดิน-ทางรถยก",
         "ติดตั้งสัญญาณไฟเตือนและเสียงเตือนถอยหลังบนรถยกทุกคัน"
       ],
-      "courseIds": ["crs-forklift"],
+      "courseIds": [
+        "crs-forklift"
+      ],
       "inspections": [
         "ตรวจสภาพรถโฟล์คลิฟท์ก่อนใช้งานประจำวัน (เบรก งา ยาง ไฮดรอลิก) และบำรุงรักษาตามรอบ"
       ]
@@ -922,12 +1038,16 @@
       "label": "มีหม้อไอน้ำ (Boiler) หรือหม้อต้มใช้ของเหลวสื่อความร้อน",
       "description": "โรงงานที่มีการใช้ไอน้ำหรือแรงดันความร้อนในกระบวนการผลิต",
       "defaultChecked": false,
-      "lawIds": ["law-machinery-2564"],
+      "lawIds": [
+        "law-machinery-2564"
+      ],
       "actions": [
         "จัดให้มีผู้ควบคุมประจำหม้อไอน้ำที่ผ่านการอบรมและขึ้นทะเบียนตามกฎหมาย",
         "ติดคู่มือการใช้งานและขั้นตอนกรณีฉุกเฉินไว้ประจำห้องหม้อไอน้ำ"
       ],
-      "courseIds": ["crs-boiler"],
+      "courseIds": [
+        "crs-boiler"
+      ],
       "inspections": [
         "ตรวจสอบและทดสอบความดันหม้อไอน้ำ (Hydrostatic Test / Safety Valve) ประจำปีโดยวิศวกรเครื่องกล กว."
       ]
@@ -937,12 +1057,16 @@
       "label": "มีการใช้ จัดเก็บ หรือขนย้ายสารเคมีอันตราย / วัตถุอันตราย",
       "description": "ใช้สารเคมีในไลน์ผลิต ห้องแล็บ คลังสารเคมี หรือกระบวนการล้าง/พ่นสี",
       "defaultChecked": false,
-      "lawIds": ["law-chemical-2556"],
+      "lawIds": [
+        "law-chemical-2556"
+      ],
       "actions": [
         "จัดทำบัญชีสารเคมีอันตราย (สอ.1), แฟ้ม SDS ภาษาไทย และติดฉลาก GHS ครบทุกภาชนะ",
         "จัดเตรียมอ่างล้างตา/ฝักบัวฉุกเฉิน และชุดระงับเหตุสารเคมีรั่วไหล (Spill Kit)"
       ],
-      "courseIds": ["crs-chem-firstaid"],
+      "courseIds": [
+        "crs-chem-firstaid"
+      ],
       "inspections": [
         "ตรวจวัดความเข้มข้นสารเคมีอันตรายในบรรยากาศการทำงานอย่างน้อยปีละ 1 ครั้ง และตรวจสุขภาพตามปัจจัยเสี่ยง"
       ]
@@ -1023,7 +1147,23 @@
         "วุฒิบัตร จป.ระดับวิชาชีพ (อาชีวอนามัยและความปลอดภัย)",
         "ISO 45001 Lead Auditor"
       ],
-      "courseIds": ["crs-jorpor-sup", "crs-jorpor-mgmt", "crs-kpo", "crs-jorpor-tech", "crs-newemp"],
+      "courseIds": [
+        "crs-jorpor-sup",
+        "crs-jorpor-mgmt",
+        "crs-kpo",
+        "crs-jorpor-tech",
+        "crs-newemp"
+      ],
+      "customSections": [
+        {
+          "title": "ประวัติการศึกษา",
+          "content": "ปริญญาโท วท.ม. อาชีวอนามัยและความปลอดภัย มหาวิทยาลัยมหิดล\nปริญญาตรี วท.บ. อาชีวอนามัยและความปลอดภัย"
+        },
+        {
+          "title": "ผลงานและองค์กรที่เคยบรรยาย",
+          "content": "ที่ปรึกษาระบบความปลอดภัยและวิทยากรบรรยายให้โรงงานปิโตรเคมี นิคมอุตสาหกรรมมาบตาพุด และอมตะซิตี้ กว่า 200 แห่ง"
+        }
+      ],
       "photoUrl": "",
       "active": true,
       "order": 1
@@ -1041,7 +1181,21 @@
         "Working at Height & Rescue Instructor",
         "Scaffolding Inspector & Safety Supervisor"
       ],
-      "courseIds": ["crs-wah-basic", "crs-irata", "crs-scaffold"],
+      "courseIds": [
+        "crs-wah-basic",
+        "crs-irata",
+        "crs-scaffold"
+      ],
+      "customSections": [
+        {
+          "title": "ประวัติการศึกษาและวุฒิบัตรสากล",
+          "content": "ปริญญาตรี วิศวกรรมศาสตร์\nIRATA Rope Access Level 3 Supervisor (ผู้ควบคุมงานเชือกระดับสากล)"
+        },
+        {
+          "title": "ประสบการณ์ภาคสนาม",
+          "content": "ออกแบบแผนกู้ภัยบนที่สูงและตรวจสอบโครงสร้างนั่งร้านในโรงกลั่นน้ำมันและโรงไฟฟ้าทั่วประเทศ"
+        }
+      ],
       "photoUrl": "",
       "active": true,
       "order": 2
@@ -1059,7 +1213,20 @@
         "ครูฝึกดับเพลิงขั้นต้นและการอพยพหนีไฟตามกฎหมาย",
         "Electrical Safety (LOTO) & Hazardous Material Response Trainer"
       ],
-      "courseIds": ["crs-confined", "crs-fire", "crs-electric", "crs-crane", "crs-forklift", "crs-chem-firstaid"],
+      "courseIds": [
+        "crs-confined",
+        "crs-fire",
+        "crs-electric",
+        "crs-crane",
+        "crs-forklift",
+        "crs-chem-firstaid"
+      ],
+      "customSections": [
+        {
+          "title": "ความเชี่ยวชาญภาคสนามและอุปกรณ์ฝึก",
+          "content": "ออกแบบสถานีฝึกจำลองที่อับอากาศ (4 ผู้) แผนซ้อมดับเพลิงและอพยพหนีไฟประจำปี และระบบ Lockout/Tagout (LOTO) สำหรับงานซ่อมบำรุง"
+        }
+      ],
       "photoUrl": "",
       "active": true,
       "order": 3

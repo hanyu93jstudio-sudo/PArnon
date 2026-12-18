@@ -31,7 +31,7 @@ var SESSION_TTL_HOURS = 72;
 var DATE_ONLY_FIELDS = { startDate: true, endDate: true, trainingDate: true, issuedDate: true, expiryDate: true };
 var JSON_ARRAY_FIELDS = {
   formats: true, deliverables: true, syllabus: true, actions: true,
-  inspections: true, courseIds: true, lawIds: true, stats: true, certifications: true
+  inspections: true, courseIds: true, lawIds: true, stats: true, certifications: true, customSections: true
 };
 var IMAGE_FOLDER_NAME = "The One safety Course Images";
 
@@ -179,7 +179,7 @@ var HEADERS = {
   Assessments: ["id", "userId", "fullName", "company", "phone", "businessType", "headcount", "selectedFactorIds_json", "lawsSummary", "coursesSummary", "createdAt"],
   Registrations: ["id", "bookingRef", "userId", "createdAt", "type", "courseId", "courseTitle", "scheduleId", "scheduleLabel", "fullName", "company", "phone", "email", "seats", "notes", "status"],
   TrainingRoster: ["id", "registrationId", "userId", "company", "employeeCode", "fullName", "phone", "email", "courseId", "courseTitle", "scheduleId", "trainingDate", "attendance", "certificateNo", "issuedDate", "expiryDate", "notes"],
-  Instructors: ["id", "name", "title", "specialty", "licenseNo", "experienceYears", "bio", "certifications", "courseIds", "photoUrl", "active", "order"],
+  Instructors: ["id", "name", "title", "specialty", "licenseNo", "experienceYears", "bio", "certifications", "courseIds", "customSections", "photoUrl", "active", "order"],
   SiteSettings: ["key", "value"]
 };
 

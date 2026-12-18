@@ -895,21 +895,32 @@
         title: "Lead Safety Officer & OSH Law Specialist (Professional Safety Officer)",
         specialty: "Supervisory / Management Safety Officer / Safety Committee / OSH Law",
         licenseNo: "DLPW Registered Instructor • Professional Safety Officer",
-        bio: "Former HSE Manager in petrochemical and automotive manufacturing. Advises on statutory safety audits and has designed Safety Officer & Committee programs for over 200 leading enterprises."
+        bio: "Former HSE Manager in petrochemical and automotive manufacturing. Advises on statutory safety audits and has designed Safety Officer & Committee programs for over 200 leading enterprises.",
+        customSections: [
+          { title: "Education", content: "M.Sc. in Occupational Health and Safety, Mahidol University\nB.Sc. in Occupational Health and Safety" },
+          { title: "Notable Engagements", content: "HSE advisor and lead trainer for 200+ petrochemical and manufacturing plants across Map Ta Phut and Amata City industrial estates" }
+        ]
       },
       "ins-02": {
         name: "Ajarn Thanakorn Wattanapaisarn",
         title: "Head of Practical Training — Working at Height & IRATA Level 3",
         specialty: "Working at Height / IRATA Rope Access / Scaffolding & Rescue",
         licenseNo: "IRATA Level 3 • Height & Scaffolding Instructor",
-        bio: "Specialist in fall arrest systems, industrial rope rescue, and scaffolding safety inspection across oil refineries, power plants, and high-rise construction."
+        bio: "Specialist in fall arrest systems, industrial rope rescue, and scaffolding safety inspection across oil refineries, power plants, and high-rise construction.",
+        customSections: [
+          { title: "Education & International Credentials", content: "B.Eng. Engineering\nIRATA Rope Access Level 3 Supervisor" },
+          { title: "Field Experience", content: "Engineered high-angle rescue plans and certified scaffolding safety across refineries and power plants nationwide" }
+        ]
       },
       "ins-03": {
         name: "Ajarn Piyapong Charoenkit",
         title: "High-Risk Work Specialist — Confined Space, Fire & Machinery",
         specialty: "4-Role Confined Space / Firefighting / Electrical LOTO / Crane / Chemicals",
         licenseNo: "Registered Confined Space & Fire Safety Instructor",
-        bio: "Hands-on emergency response and high-risk operations instructor specializing in confined space drills, basic firefighting, LOTO electrical safety, and lifting operations."
+        bio: "Hands-on emergency response and high-risk operations instructor specializing in confined space drills, basic firefighting, LOTO electrical safety, and lifting operations.",
+        customSections: [
+          { title: "Field Specialization & Drills", content: "Designs 4-role confined space drill stations, annual fire evacuation exercises, and Lockout/Tagout (LOTO) maintenance protocols" }
+        ]
       }
     },
     zh: {
@@ -918,29 +929,54 @@
         title: "首席安全员与劳工安全法规专家（高级专业安全官）",
         specialty: "主管级/管理级安全员 / 安全委员会 / 泰国安全法规",
         licenseNo: "泰国劳工部注册讲师 • 专业级安全官",
-        bio: "曾任大型石化及汽车制造企业 HSE 经理，长期为 200 余家企业提供职业安全合规审计及安全员、安全委员会体系培训。"
+        bio: "曾任大型石化及汽车制造企业 HSE 经理，长期为 200 余家企业提供职业安全合规审计及安全员、安全委员会体系培训。",
+        customSections: [
+          { title: "学历背景", content: "玛希隆大学 职业卫生与安全理学硕士\n职业卫生与安全理学学士" },
+          { title: "服务企业与成果", content: "担任马达普与阿玛塔工业园区 200 余家石化及汽车制造企业 HSE 顾问与首席讲师" }
+        ]
       },
       "ins-02": {
         name: "塔纳空·瓦塔纳派讪 老师（Thanakorn Wattanapaisarn）",
         title: "高空作业与 IRATA Level 3 实操总教官",
         specialty: "高空作业 / IRATA 绳索技术 / 脚手架验收与高空救援",
         licenseNo: "IRATA Level 3 国际监督员 • 高空及脚手架注册讲师",
-        bio: "专注炼油厂、发电厂及高层建筑的防坠落系统、工业绳索救援与脚手架安全验收实操教学。"
+        bio: "专注炼油厂、发电厂及高层建筑的防坠落系统、工业绳索救援与脚手架安全验收实操教学。",
+        customSections: [
+          { title: "学历与国际资质", content: "工程学士学位\nIRATA Level 3 国际高空绳索监督员" },
+          { title: "现场实操经验", content: "为全国多家炼油厂与发电厂设计高空救援方案并负责脚手架安全检查" }
+        ]
       },
       "ins-03": {
         name: "皮亚蓬·乍伦吉 老师（Piyapong Charoenkit）",
         title: "高危特种作业讲师（受限空间 / 消防 / 机械电气）",
         specialty: "受限空间四角色 / 初级消防 / 电气 LOTO / 起重机 / 危化品",
         licenseNo: "劳工部注册受限空间与消防安全教官",
-        bio: "擅长工厂应急救援与高危作业实训，涵盖受限空间实战演练、初级灭火、电气断电挂牌及吊装安全。"
+        bio: "擅长工厂应急救援与高危作业实训，涵盖受限空间实战演练、初级灭火、电气断电挂牌及吊装安全。",
+        customSections: [
+          { title: "实战演练与专项能力", content: "主导搭建受限空间四角色实训台、年度消防疏散演习策划及电气 LOTO 断电挂牌标准流程" }
+        ]
       }
     }
+  };
+
+  const DEFAULT_CUSTOM_TITLES = {
+    "ins-01": ["ประวัติการศึกษา", "ผลงานและองค์กรที่เคยบรรยาย"],
+    "ins-02": ["ประวัติการศึกษาและวุฒิบัตรสากล", "ประสบการณ์ภาคสนาม"],
+    "ins-03": ["ความเชี่ยวชาญภาคสนามและอุปกรณ์ฝึก"]
   };
 
   function localizeInstructor(ins) {
     if (!ins || currentLang === "th") return ins;
     const tr = INSTRUCTOR_TRANSLATIONS[currentLang] && INSTRUCTOR_TRANSLATIONS[currentLang][ins.id];
-    return tr ? Object.assign({}, ins, tr) : ins;
+    if (!tr) return ins;
+    const merged = Object.assign({}, ins, tr);
+    const seedTitles = DEFAULT_CUSTOM_TITLES[ins.id];
+    const currentTitles = Array.isArray(ins.customSections) ? ins.customSections.map((s) => String(s && s.title || "")) : [];
+    const matchesSeed = seedTitles && currentTitles.length === seedTitles.length && seedTitles.every((t, i) => currentTitles[i] === t);
+    if (!matchesSeed) {
+      merged.customSections = ins.customSections || [];
+    }
+    return merged;
   }
 
   function localizeSiteSettings(s) {

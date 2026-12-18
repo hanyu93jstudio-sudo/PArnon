@@ -32,7 +32,16 @@
     merged.members = Array.isArray(raw && raw.members) ? raw.members : [];
     merged.assessments = Array.isArray(raw && raw.assessments) ? raw.assessments : [];
     merged.roster = Array.isArray(raw && raw.roster) ? raw.roster : (Array.isArray(base.roster) ? base.roster : []);
-    merged.instructors = Array.isArray(raw && raw.instructors) ? raw.instructors : (Array.isArray(base.instructors) ? base.instructors : []);
+    merged.instructors = (Array.isArray(raw && raw.instructors) ? raw.instructors : (Array.isArray(base.instructors) ? base.instructors : [])).map((ins) => {
+      if (!ins || typeof ins !== "object") return ins;
+      return Object.assign({}, ins, {
+        certifications: Array.isArray(ins.certifications) ? ins.certifications : [],
+        courseIds: Array.isArray(ins.courseIds) ? ins.courseIds : [],
+        customSections: Array.isArray(ins.customSections)
+          ? ins.customSections.filter((s) => s && (String(s.title || "").trim() || String(s.content || "").trim()))
+          : []
+      });
+    });
     return merged;
   }
 

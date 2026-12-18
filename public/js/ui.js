@@ -891,6 +891,10 @@
             return `${rc.code} ${rc.title} ${lc.title}`;
           })
           .join(" ");
+        const customSearch = [
+          ...(rawIns.customSections || []).map((s) => `${s.title || ""} ${s.content || ""}`),
+          ...(ins.customSections || []).map((s) => `${s.title || ""} ${s.content || ""}`)
+        ].join(" ");
         const hay = [
           rawIns.name,
           rawIns.title,
@@ -903,6 +907,7 @@
           ins.specialty,
           ins.bio,
           ...(rawIns.certifications || []),
+          customSearch,
           linkedTitles
         ]
           .join(" ")
@@ -930,6 +935,11 @@
           .slice(0, 3)
           .map((cert) => `<span class="instructor-cert-pill">${escapeHtml(cert)}</span>`)
           .join("");
+        const topicsPreview = (ins.customSections || [])
+          .filter((s) => s && s.title)
+          .slice(0, 3)
+          .map((s) => `<span class="instructor-topic-pill">+ ${escapeHtml(s.title)}</span>`)
+          .join("");
         const courseCount = (rawIns.courseIds || []).filter((cid) => db.courses.some((c) => c.id === cid)).length;
         const expText = rawIns.experienceYears ? t("instructors.expYears", { n: rawIns.experienceYears }) : "";
         const hiddenBadge = rawIns.active === false ? `<span class="badge badge-danger">${escapeHtml(t("instructors.hidden"))}</span>` : "";
@@ -951,7 +961,7 @@
             </div>
             ${ins.specialty ? `<p class="instructor-specialty">${escapeHtml(ins.specialty)}</p>` : ""}
             ${ins.bio ? `<p class="instructor-bio-snippet">${escapeHtml(ins.bio)}</p>` : ""}
-            ${certsPreview ? `<div class="instructor-certs-preview">${certsPreview}</div>` : ""}
+            ${(certsPreview || topicsPreview) ? `<div class="instructor-certs-preview">${topicsPreview}${certsPreview}</div>` : ""}
             <div class="instructor-card-actions">
               <button type="button" class="btn btn-navy btn-sm" data-action="view-instructor" data-instructor-id="${escapeHtml(ins.id)}">${escapeHtml(t("instructors.detailBtn"))}</button>
               ${state.isAdmin ? `<button type="button" class="btn btn-outline btn-sm" data-action="admin-edit-instructor" data-instructor-id="${escapeHtml(ins.id)}">${escapeHtml(t("instructors.adminEdit"))}</button>` : ""}
@@ -990,6 +1000,30 @@
       ? `<span class="badge badge-gold">${escapeHtml(t("instructors.expYears", { n: rawIns.experienceYears }))}</span>`
       : "";
 
+    const renderCustomSectionContent = (rawContent) => {
+      const lines = String(rawContent || "")
+        .split("\n")
+        .map((line) => line.replace(/^[\-\*•]\s*/, "").trim())
+        .filter(Boolean);
+      if (lines.length > 1) {
+        return `<ul class="instructor-cert-list">${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`;
+      }
+      return `<p style="margin:0;line-height:1.65;color:var(--color-navy)">${escapeHtml(lines[0] || "-")}</p>`;
+    };
+
+    const customSectionsList = (ins.customSections || []).filter((s) => s && (s.title || s.content));
+    const customSectionsHtml = customSectionsList.length
+      ? `<div class="detail-grid" style="margin-top:1rem">${customSectionsList
+          .map(
+            (sec) => `
+              <div class="detail-section">
+                <h3>${escapeHtml(sec.title || "-")}</h3>
+                ${renderCustomSectionContent(sec.content)}
+              </div>`
+          )
+          .join("")}</div>`
+      : "";
+
     document.getElementById("instructor-detail-body").innerHTML = `
       <div class="instructor-detail-hero">
         <div class="instructor-avatar">${renderInstructorAvatarMarkup(rawIns, ins.name)}</div>
@@ -1013,6 +1047,8 @@
           ${certsHtml}
         </div>
       </div>
+
+      ${customSectionsHtml}
 
       <div class="detail-section" style="margin-top:1rem">
         <h3>${escapeHtml(t("instructors.coursesHeading"))}</h3>

@@ -773,6 +773,23 @@
     }
   }
 
+  function renderCustomSectionRow(sec) {
+    const title = sec && sec.title ? sec.title : "";
+    const content = sec && sec.content ? sec.content : "";
+    return `
+      <div class="custom-section-row">
+        <div class="custom-section-row-head">
+          <input name="customSectionTitle" type="text" placeholder="ชื่อหัวข้อ เช่น ประวัติการศึกษา, รางวัล, องค์กรที่เคยบรรยาย" value="${escapeHtml(title)}">
+          <div class="custom-section-row-controls">
+            <button type="button" class="btn btn-sm btn-outline" data-admin-action="move-custom-section-up" title="เลื่อนขึ้น">↑</button>
+            <button type="button" class="btn btn-sm btn-outline" data-admin-action="move-custom-section-down" title="เลื่อนลง">↓</button>
+            <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="remove-custom-section">ลบหัวข้อ</button>
+          </div>
+        </div>
+        <textarea name="customSectionContent" rows="2" placeholder="รายละเอียด (พิมพ์เป็นย่อหน้า หรือขึ้นบรรทัดใหม่ทีละข้อก็ได้)">${escapeHtml(content)}</textarea>
+      </div>`;
+  }
+
   function renderInstructorsTab(db) {
     const instructors = [...(db.instructors || [])].sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
     const editingIns = editingInstructorId ? instructors.find((item) => item.id === editingInstructorId) : null;
@@ -806,7 +823,10 @@
               <span>${escapeHtml(ins.licenseNo || "-")}</span><br>
               <small class="muted-sub">ลำดับ ${Number(ins.order || 1)} • ${Number(ins.experienceYears || 0)}+ ปี</small>
             </td>
-            <td>${(ins.courseIds || []).length} หลักสูตร</td>
+            <td>
+              <span>${(ins.courseIds || []).length} หลักสูตร</span><br>
+              <small class="muted-sub">${(ins.customSections || []).length} หัวข้อเพิ่มเติม</small>
+            </td>
             <td><span class="badge ${isActive ? "badge-success" : "badge-danger"}">${isActive ? "แสดง" : "ซ่อน"}</span></td>
             <td>
               <div class="admin-actions-cell">
@@ -820,6 +840,10 @@
       .join("");
 
     const currentPhoto = editingIns ? editingIns.photoUrl || "" : "";
+    const editingCustomSections = editingIns && Array.isArray(editingIns.customSections) ? editingIns.customSections : [];
+    const customSectionRowsHtml = editingCustomSections.length
+      ? editingCustomSections.map((sec) => renderCustomSectionRow(sec)).join("")
+      : `<p class="custom-sections-empty muted-sub">ยังไม่มีหัวข้อเพิ่มเติม กดปุ่มด้านบนเพื่อเพิ่มหัวข้อใหม่ได้ตามต้องการ</p>`;
 
     return `
       <div class="admin-card">
@@ -865,6 +889,22 @@
               <label for="ins-certs">วุฒิบัตร / ใบรับรอง (แยกบรรทัดละ 1 รายการ)</label>
               <textarea id="ins-certs" name="certifications" rows="3">${escapeHtml(editingIns ? (editingIns.certifications || []).join("\n") : "")}</textarea>
             </div>
+          </div>
+          <div class="form-group custom-sections-builder">
+            <div class="custom-sections-top">
+              <div>
+                <label>หัวข้อประวัติเพิ่มเติม (Admin กำหนดชื่อหัวข้อและเนื้อหาเองได้ไม่จำกัด)</label>
+                <small class="muted-sub">เลือกตัวอย่างหัวข้อด่วน หรือกด "+ เพิ่มหัวข้อใหม่" เพื่อตั้งชื่อหัวข้อเองตามที่ต้องการ</small>
+              </div>
+              <button type="button" class="btn btn-accent btn-sm" data-admin-action="add-custom-section" data-preset="">+ เพิ่มหัวข้อใหม่</button>
+            </div>
+            <div class="custom-preset-bar">
+              <button type="button" class="custom-preset-btn" data-admin-action="add-custom-section" data-preset="ประวัติการศึกษา">+ ประวัติการศึกษา</button>
+              <button type="button" class="custom-preset-btn" data-admin-action="add-custom-section" data-preset="ผลงานและองค์กรที่เคยบรรยาย">+ องค์กรที่เคยบรรยาย</button>
+              <button type="button" class="custom-preset-btn" data-admin-action="add-custom-section" data-preset="รางวัลและการรับรอง">+ รางวัล / ผลงานเด่น</button>
+              <button type="button" class="custom-preset-btn" data-admin-action="add-custom-section" data-preset="ภาษาที่ใช้บรรยาย">+ ภาษาที่ใช้บรรยาย</button>
+            </div>
+            <div id="ins-custom-sections-list" class="custom-sections-list">${customSectionRowsHtml}</div>
           </div>
           <div class="form-group">
             <label for="ins-photo-url">รูปถ่ายผู้สอน (อัปโหลดจากเครื่อง หรือวาง URL)</label>
@@ -1774,6 +1814,39 @@
         } else if (action === "cancel-edit-instructor") {
           editingInstructorId = null;
           renderAdminConsole(db);
+        } else if (action === "add-custom-section") {
+          const listEl = document.getElementById("ins-custom-sections-list");
+          if (!listEl) return;
+          const emptyNote = listEl.querySelector(".custom-sections-empty");
+          if (emptyNote) emptyNote.remove();
+          const presetTitle = String(btn.dataset.preset || "");
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = renderCustomSectionRow({ title: presetTitle, content: "" }).trim();
+          const newRow = wrapper.firstElementChild;
+          if (newRow) {
+            listEl.appendChild(newRow);
+            const focusTarget = presetTitle
+              ? newRow.querySelector('textarea[name="customSectionContent"]')
+              : newRow.querySelector('input[name="customSectionTitle"]');
+            if (focusTarget) focusTarget.focus();
+          }
+        } else if (action === "remove-custom-section") {
+          const row = btn.closest(".custom-section-row");
+          const listEl = document.getElementById("ins-custom-sections-list");
+          if (row) row.remove();
+          if (listEl && !listEl.querySelector(".custom-section-row")) {
+            listEl.innerHTML = `<p class="custom-sections-empty muted-sub">ยังไม่มีหัวข้อเพิ่มเติม กดปุ่มด้านบนเพื่อเพิ่มหัวข้อใหม่ได้ตามต้องการ</p>`;
+          }
+        } else if (action === "move-custom-section-up") {
+          const row = btn.closest(".custom-section-row");
+          if (row && row.previousElementSibling && row.previousElementSibling.classList.contains("custom-section-row")) {
+            row.parentNode.insertBefore(row, row.previousElementSibling);
+          }
+        } else if (action === "move-custom-section-down") {
+          const row = btn.closest(".custom-section-row");
+          if (row && row.nextElementSibling && row.nextElementSibling.classList.contains("custom-section-row")) {
+            row.parentNode.insertBefore(row.nextElementSibling, row);
+          }
         } else if (action === "clear-instructor-photo") {
           const urlInput = document.getElementById("ins-photo-url");
           const fileInput = document.getElementById("ins-photo-file");
@@ -2288,6 +2361,12 @@
           const fd = new FormData(e.target);
           const existingId = String(fd.get("id") || "");
           const courseIds = Array.from(e.target.querySelectorAll('input[name="insCourseIds"]:checked')).map((el) => el.value);
+          const customSections = Array.from(e.target.querySelectorAll(".custom-section-row"))
+            .map((row) => ({
+              title: String((row.querySelector('input[name="customSectionTitle"]') || {}).value || "").trim(),
+              content: String((row.querySelector('textarea[name="customSectionContent"]') || {}).value || "").trim()
+            }))
+            .filter((s) => s.title || s.content);
           const item = {
             id: existingId || window.SafesiriStorage.generateId("ins"),
             name: String(fd.get("name") || "").trim(),
@@ -2299,6 +2378,7 @@
             bio: String(fd.get("bio") || "").trim(),
             certifications: String(fd.get("certifications") || "").split("\n").map((s) => s.trim()).filter(Boolean),
             courseIds,
+            customSections,
             photoUrl: String(fd.get("photoUrl") || "").trim(),
             active: fd.get("active") === "on"
           };

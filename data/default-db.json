@@ -1023,6 +1023,16 @@
         "ISO 45001 Lead Auditor"
       ],
       "courseIds": ["crs-jorpor-sup", "crs-jorpor-mgmt", "crs-kpo", "crs-jorpor-tech", "crs-newemp"],
+      "customSections": [
+        {
+          "title": "ประวัติการศึกษา",
+          "content": "ปริญญาโท วท.ม. อาชีวอนามัยและความปลอดภัย มหาวิทยาลัยมหิดล\nปริญญาตรี วท.บ. อาชีวอนามัยและความปลอดภัย"
+        },
+        {
+          "title": "ผลงานและองค์กรที่เคยบรรยาย",
+          "content": "ที่ปรึกษาระบบความปลอดภัยและวิทยากรบรรยายให้โรงงานปิโตรเคมี นิคมอุตสาหกรรมมาบตาพุด และอมตะซิตี้ กว่า 200 แห่ง"
+        }
+      ],
       "photoUrl": "",
       "active": true,
       "order": 1
@@ -1041,6 +1051,16 @@
         "Scaffolding Inspector & Safety Supervisor"
       ],
       "courseIds": ["crs-wah-basic", "crs-irata", "crs-scaffold"],
+      "customSections": [
+        {
+          "title": "ประวัติการศึกษาและวุฒิบัตรสากล",
+          "content": "ปริญญาตรี วิศวกรรมศาสตร์\nIRATA Rope Access Level 3 Supervisor (ผู้ควบคุมงานเชือกระดับสากล)"
+        },
+        {
+          "title": "ประสบการณ์ภาคสนาม",
+          "content": "ออกแบบแผนกู้ภัยบนที่สูงและตรวจสอบโครงสร้างนั่งร้านในโรงกลั่นน้ำมันและโรงไฟฟ้าทั่วประเทศ"
+        }
+      ],
       "photoUrl": "",
       "active": true,
       "order": 2
@@ -1059,6 +1079,12 @@
         "Electrical Safety (LOTO) & Hazardous Material Response Trainer"
       ],
       "courseIds": ["crs-confined", "crs-fire", "crs-electric", "crs-crane", "crs-forklift", "crs-chem-firstaid"],
+      "customSections": [
+        {
+          "title": "ความเชี่ยวชาญภาคสนามและอุปกรณ์ฝึก",
+          "content": "ออกแบบสถานีฝึกจำลองที่อับอากาศ (4 ผู้) แผนซ้อมดับเพลิงและอพยพหนีไฟประจำปี และระบบ Lockout/Tagout (LOTO) สำหรับงานซ่อมบำรุง"
+        }
+      ],
       "photoUrl": "",
       "active": true,
       "order": 3

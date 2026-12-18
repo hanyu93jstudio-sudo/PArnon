@@ -22,10 +22,17 @@ var SHEET_NAMES = {
   FACTORS: "ComplianceFactors",
   ASSESSMENTS: "Assessments",
   REGISTRATIONS: "Registrations",
+  ROSTER: "TrainingRoster",
   SETTINGS: "SiteSettings"
 };
 
 var SESSION_TTL_HOURS = 72;
+var DATE_ONLY_FIELDS = { startDate: true, endDate: true, trainingDate: true, issuedDate: true, expiryDate: true };
+var JSON_ARRAY_FIELDS = {
+  formats: true, deliverables: true, syllabus: true, actions: true,
+  inspections: true, courseIds: true, lawIds: true, stats: true
+};
+var IMAGE_FOLDER_NAME = "SAFESIRI Course Images";
 
 function getSpreadsheet_() {
   return SpreadsheetApp.getActiveSpreadsheet();
@@ -59,9 +66,38 @@ function ensureSheet_(ss, name, headers) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#0F2942").setFontColor("#FFFFFF");
-  } else if (sheet.getLastRow() === 0) {
+    return sheet;
+  }
+  if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#0F2942").setFontColor("#FFFFFF");
+    return sheet;
+  }
+  // Auto-migrate existing sheet headers without losing existing row data
+  var existingHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(function (h) {
+    return String(h || "").trim();
+  });
+  var same = existingHeaders.length === headers.length && headers.every(function (h, idx) {
+    return existingHeaders[idx] === h;
+  });
+  if (!same) {
+    var existingRows = readSheetObjects_(ss, name);
+    sheet.clearContents();
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#0F2942").setFontColor("#FFFFFF");
+    if (existingRows.length > 0) {
+      var migratedMatrix = existingRows.map(function (item) {
+        return headers.map(function (h) {
+          var v = item[h];
+          if (v === undefined || v === null) return "";
+          if (typeof v === "object") return JSON.stringify(v);
+          return v;
+        });
+      });
+      sheet.getRange(2, 1, migratedMatrix.length, headers.length).setValues(migratedMatrix);
+    }
   }
   return sheet;
 }
@@ -71,6 +107,7 @@ function readSheetObjects_(ss, name) {
   if (!sheet || sheet.getLastRow() < 2) return [];
   var values = sheet.getDataRange().getValues();
   var headers = values[0];
+  var tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone() || "Asia/Bangkok";
   var rows = [];
   for (var r = 1; r < values.length; r++) {
     var row = values[r];
@@ -78,8 +115,13 @@ function readSheetObjects_(ss, name) {
     var obj = {};
     for (var c = 0; c < headers.length; c++) {
       var key = String(headers[c]).trim();
+      if (!key) continue;
       var val = row[c];
-      if (key.endsWith("_json") || key === "formats" || key === "deliverables" || key === "syllabus" || key === "actions" || key === "inspections" || key === "courseIds" || key === "lawIds" || key === "stats") {
+      if (val instanceof Date) {
+        val = DATE_ONLY_FIELDS[key]
+          ? Utilities.formatDate(val, tz, "yyyy-MM-dd")
+          : val.toISOString();
+      } else if (key.endsWith("_json") || JSON_ARRAY_FIELDS[key]) {
         try {
           val = val ? JSON.parse(String(val)) : [];
         } catch (_e) {
@@ -104,15 +146,25 @@ function writeSheetObjects_(ss, name, headers, items) {
     sheet.getRange(2, 1, lastRow - 1, sheet.getMaxColumns()).clearContent();
   }
   if (!items || !items.length) return;
-  var matrix = items.map(function (item) {
+  var matrix = items.map(function (item, rowIdx) {
     return headers.map(function (h) {
       var val = item[h];
       if (val === undefined || val === null) return "";
-      if (typeof val === "object") return JSON.stringify(val);
+      if (typeof val === "object") val = JSON.stringify(val);
+      if (typeof val === "string" && val.length > 49500) {
+        throw new Error("ข้อมูลในแท็บ " + name + " คอลัมน์ " + h + " แถวที่ " + (rowIdx + 1) + " ยาวเกินขีดจำกัด 50,000 ตัวอักษรของ Google Sheets (หากเป็นรูปภาพกรุณาอัปโหลดผ่าน Google Drive หรือใช้ลิงก์ URL)");
+      }
       return val;
     });
   });
-  sheet.getRange(2, 1, matrix.length, headers.length).setValues(matrix);
+  var dataRange = sheet.getRange(2, 1, matrix.length, headers.length);
+  // Format date-only columns as plain text so Google Sheets preserves YYYY-MM-DD strings
+  headers.forEach(function (h, colIdx) {
+    if (DATE_ONLY_FIELDS[h]) {
+      sheet.getRange(2, colIdx + 1, matrix.length, 1).setNumberFormat("@");
+    }
+  });
+  dataRange.setValues(matrix);
 }
 
 var HEADERS = {
@@ -124,7 +176,8 @@ var HEADERS = {
   SafetyLaws: ["id", "code", "title", "yearBE", "category", "summary", "actions", "inspections", "courseIds", "keywords"],
   ComplianceFactors: ["id", "label", "description", "defaultChecked", "lawIds", "actions", "courseIds", "inspections"],
   Assessments: ["id", "userId", "fullName", "company", "phone", "businessType", "headcount", "selectedFactorIds_json", "lawsSummary", "coursesSummary", "createdAt"],
-  Registrations: ["id", "userId", "createdAt", "type", "courseId", "courseTitle", "scheduleId", "scheduleLabel", "fullName", "company", "phone", "email", "seats", "notes", "status"],
+  Registrations: ["id", "bookingRef", "userId", "createdAt", "type", "courseId", "courseTitle", "scheduleId", "scheduleLabel", "fullName", "company", "phone", "email", "seats", "notes", "status"],
+  TrainingRoster: ["id", "registrationId", "userId", "company", "employeeCode", "fullName", "phone", "email", "courseId", "courseTitle", "scheduleId", "trainingDate", "attendance", "certificateNo", "issuedDate", "expiryDate", "notes"],
   SiteSettings: ["key", "value"]
 };
 
@@ -172,6 +225,12 @@ function setupDatabase() {
       lineId: "@safesiri",
       address: "อาคาร A ชั้น 3 ศูนย์การค้า ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ ศูนย์รังสิต) จ.ปทุมธานี 12120",
       taxBenefitNote: "สถานประกอบการสามารถนำค่าใช้จ่ายในการฝึกอบรมไปลดหย่อนภาษีได้ 200% ตามกฎหมาย",
+      notifyEmail: "jorpor@safesiri.com",
+      sendCustomerEmail: true,
+      notifyTelegramToken: "",
+      notifyTelegramChatId: "",
+      notifyLineToken: "",
+      notifyLineTargetId: "",
       stats: [
         { label: "ใบอนุญาตกรมสวัสดิการฯ", value: "จป. 13-66-043" },
         { label: "ระบบคุณภาพสากล", value: "ISO 9001:2015" },
@@ -191,7 +250,7 @@ function readSiteSettings_(ss) {
     var val = r.value;
     if (r.key === "stats") {
       try { val = JSON.parse(String(val)); } catch (_e) { val = []; }
-    } else if (r.key === "announcementEnabled") {
+    } else if (r.key === "announcementEnabled" || r.key === "sendCustomerEmail") {
       val = (val === true || val === "TRUE" || val === "true");
     }
     out[r.key] = val;
@@ -289,19 +348,54 @@ function doGet(e) {
     if (currentUser) {
       var regs = readSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS);
       var assessments = readSheetObjects_(ss, SHEET_NAMES.ASSESSMENTS);
+      var roster = readSheetObjects_(ss, SHEET_NAMES.ROSTER);
       if (currentUser.role === "admin") {
         payload.registrations = regs;
         payload.assessments = assessments;
+        payload.roster = roster;
         payload.members = readSheetObjects_(ss, SHEET_NAMES.USERS).map(sanitizeUser_);
       } else {
         payload.registrations = regs.filter(function (r) { return r.userId === currentUser.id; });
         payload.assessments = assessments.filter(function (a) { return a.userId === currentUser.id; });
+        var userCompany = String(currentUser.company || "").trim().toLowerCase();
+        payload.roster = roster.filter(function (item) {
+          if (item.userId && item.userId === currentUser.id) return true;
+          return userCompany && String(item.company || "").trim().toLowerCase() === userCompany;
+        });
       }
     } else {
       payload.registrations = [];
       payload.assessments = [];
+      payload.roster = [];
     }
     return jsonOutput_({ ok: true, data: payload });
+  }
+
+  if (action === "schema_status") {
+    var tok = (e && e.parameter && e.parameter.token) ? String(e.parameter.token) : "";
+    var usr = getSessionUser_(ss, tok);
+    if (!usr || usr.role !== "admin") {
+      return jsonOutput_({ ok: false, error: "Admin Required" });
+    }
+    var counts = {};
+    var missing = [];
+    Object.keys(HEADERS).forEach(function (name) {
+      var sh = ss.getSheetByName(name);
+      if (!sh) {
+        missing.push(name);
+        counts[name] = 0;
+      } else {
+        counts[name] = Math.max(0, sh.getLastRow() - 1);
+      }
+    });
+    return jsonOutput_({
+      ok: true,
+      mode: "gas",
+      spreadsheetName: ss.getName(),
+      spreadsheetUrl: ss.getUrl(),
+      counts: counts,
+      missingSheets: missing
+    });
   }
 
   return jsonOutput_({ ok: false, error: "Unknown GET action" });
@@ -413,31 +507,19 @@ function doPost(e) {
         return jsonOutput_({ ok: false, error: "กรุณากรอกชื่อ-นามสกุล และเบอร์โทรศัพท์ติดต่อ" });
       }
       var regs = readSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS);
-      var regEntry = {
-        id: makeId_("reg"),
-        userId: currentUser ? currentUser.id : "",
-        createdAt: new Date().toISOString(),
-        type: String(payload.type || "Public"),
-        courseId: String(payload.courseId || ""),
-        courseTitle: String(payload.courseTitle || ""),
-        scheduleId: String(payload.scheduleId || ""),
-        scheduleLabel: String(payload.scheduleLabel || ""),
-        fullName: reqFullName,
-        company: String(payload.company || (currentUser ? currentUser.company : "") || ""),
-        phone: reqPhone,
-        email: String(payload.email || (currentUser ? currentUser.email : "") || ""),
-        seats: Math.max(1, Number(payload.seats || 1)),
-        notes: String(payload.notes || ""),
-        status: "pending"
-      };
-      regs.unshift(regEntry);
-      writeSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS, HEADERS.Registrations, regs);
+      var reqSeats = Math.max(1, Number(payload.seats || 1));
+      var regType = String(payload.type || "Public");
+      var reqScheduleId = String(payload.scheduleId || "");
 
-      if (regEntry.type === "Public" && regEntry.scheduleId) {
+      if (regType === "Public" && reqScheduleId) {
         var schedules = readSheetObjects_(ss, SHEET_NAMES.SCHEDULES);
         for (var k = 0; k < schedules.length; k++) {
-          if (schedules[k].id === regEntry.scheduleId) {
-            var left = Math.max(0, Number(schedules[k].seatsLeft || 0) - regEntry.seats);
+          if (schedules[k].id === reqScheduleId) {
+            var curLeft = Number(schedules[k].seatsLeft || 0);
+            if (reqSeats > curLeft) {
+              return jsonOutput_({ ok: false, error: "ที่นั่งคงเหลือไม่เพียงพอ (เหลือ " + curLeft + " ที่นั่ง)" });
+            }
+            var left = Math.max(0, curLeft - reqSeats);
             schedules[k].seatsLeft = left;
             if (left === 0) schedules[k].status = "full";
             else if (left <= 5) schedules[k].status = "almost_full";
@@ -447,12 +529,200 @@ function doPost(e) {
         writeSheetObjects_(ss, SHEET_NAMES.SCHEDULES, HEADERS.Schedules, schedules);
       }
 
-      return jsonOutput_({ ok: true, entry: regEntry });
+      var nowDate = new Date();
+      var ym = nowDate.getFullYear().toString() + ("0" + (nowDate.getMonth() + 1)).slice(-2);
+      var regEntry = {
+        id: makeId_("reg"),
+        bookingRef: String(payload.bookingRef || ("SS-" + ym + "-" + Math.floor(1000 + Math.random() * 9000))),
+        userId: currentUser ? currentUser.id : "",
+        createdAt: nowDate.toISOString(),
+        type: regType,
+        courseId: String(payload.courseId || ""),
+        courseTitle: String(payload.courseTitle || ""),
+        scheduleId: reqScheduleId,
+        scheduleLabel: String(payload.scheduleLabel || ""),
+        fullName: reqFullName,
+        company: String(payload.company || (currentUser ? currentUser.company : "") || ""),
+        phone: reqPhone,
+        email: String(payload.email || (currentUser ? currentUser.email : "") || ""),
+        seats: reqSeats,
+        notes: String(payload.notes || ""),
+        status: "pending"
+      };
+      regs.unshift(regEntry);
+      writeSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS, HEADERS.Registrations, regs);
+
+      var notifyResults = sendRegistrationNotifications_(ss, regEntry);
+      return jsonOutput_({ ok: true, entry: regEntry, notifications: notifyResults });
+    }
+
+    if (action === "request_password_reset") {
+      var resetEmail = String(payload.email || "").trim().toLowerCase();
+      if (!resetEmail) return jsonOutput_({ ok: false, error: "กรุณาระบุอีเมลที่สมัครสมาชิกไว้" });
+      var uList = readSheetObjects_(ss, SHEET_NAMES.USERS);
+      var targetUser = null;
+      for (var ui = 0; ui < uList.length; ui++) {
+        if (String(uList[ui].email || "").toLowerCase() === resetEmail) {
+          targetUser = uList[ui];
+          break;
+        }
+      }
+      if (!targetUser) {
+        return jsonOutput_({ ok: false, error: "ไม่พบบัญชีสมาชิกที่ใช้อีเมลนี้" });
+      }
+      var otp = String(Math.floor(100000 + Math.random() * 900000));
+      var cachePayload = JSON.stringify({ userId: targetUser.id, codeHash: sha256Hex_(otp) });
+      CacheService.getScriptCache().put("reset_" + resetEmail, cachePayload, 900);
+      var settings = readSiteSettings_(ss);
+      try {
+        MailApp.sendEmail({
+          to: resetEmail,
+          subject: "[" + (settings.brandName || "THE ONE") + "] รหัส OTP สำหรับตั้งรหัสผ่านใหม่",
+          body: "เรียน คุณ" + targetUser.fullName + "\n\nรหัส OTP สำหรับตั้งรหัสผ่านใหม่ของคุณคือ: " + otp + "\n(รหัสมีอายุ 15 นาที)\n\nหากไม่ได้เป็นผู้ทำรายการ กรุณาเพิกเฉยอีเมลฉบับนี้"
+        });
+      } catch (mailErr) {
+        return jsonOutput_({ ok: false, error: "ไม่สามารถส่งอีเมล OTP ได้: " + mailErr.message });
+      }
+      return jsonOutput_({ ok: true, message: "ส่งรหัส OTP ไปยังอีเมลของท่านแล้ว (มีอายุ 15 นาที)" });
+    }
+
+    if (action === "confirm_password_reset") {
+      var cEmail = String(payload.email || "").trim().toLowerCase();
+      var otpCode = String(payload.code || "").trim();
+      var newResetPw = String(payload.newPassword || "");
+      if (!cEmail || !otpCode || newResetPw.length < 6) {
+        return jsonOutput_({ ok: false, error: "กรุณากรอกอีเมล รหัส OTP และรหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร" });
+      }
+      var cachedRaw = CacheService.getScriptCache().get("reset_" + cEmail);
+      if (!cachedRaw) {
+        return jsonOutput_({ ok: false, error: "รหัส OTP หมดอายุหรือไม่ถูกต้อง กรุณาขอรหัสใหม่" });
+      }
+      var cachedObj = JSON.parse(cachedRaw);
+      if (sha256Hex_(otpCode) !== cachedObj.codeHash) {
+        return jsonOutput_({ ok: false, error: "รหัส OTP ไม่ถูกต้อง" });
+      }
+      var allUsersReset = readSheetObjects_(ss, SHEET_NAMES.USERS);
+      for (var ri = 0; ri < allUsersReset.length; ri++) {
+        if (allUsersReset[ri].id === cachedObj.userId) {
+          allUsersReset[ri].salt = makeId_("salt");
+          allUsersReset[ri].password_hash = sha256Hex_(allUsersReset[ri].salt + ":" + newResetPw);
+          break;
+        }
+      }
+      writeSheetObjects_(ss, SHEET_NAMES.USERS, HEADERS.Users, allUsersReset);
+      CacheService.getScriptCache().remove("reset_" + cEmail);
+      return jsonOutput_({ ok: true });
+    }
+
+    if (action === "update_member_profile") {
+      if (!currentUser) return jsonOutput_({ ok: false, error: "กรุณาเข้าสู่ระบบก่อน" });
+      var pName = String(payload.fullName || "").trim();
+      var pCompany = String(payload.company || "").trim();
+      var pPhone = String(payload.phone || "").trim();
+      if (!pName || !pPhone) return jsonOutput_({ ok: false, error: "กรุณากรอกชื่อ-นามสกุลและเบอร์โทรศัพท์" });
+      var profUsers = readSheetObjects_(ss, SHEET_NAMES.USERS);
+      var updatedUser = null;
+      for (var pi = 0; pi < profUsers.length; pi++) {
+        if (profUsers[pi].id === currentUser.id) {
+          profUsers[pi].fullName = pName;
+          profUsers[pi].company = pCompany;
+          profUsers[pi].phone = pPhone;
+          updatedUser = sanitizeUser_(profUsers[pi]);
+          break;
+        }
+      }
+      writeSheetObjects_(ss, SHEET_NAMES.USERS, HEADERS.Users, profUsers);
+      return jsonOutput_({ ok: true, user: updatedUser });
+    }
+
+    if (action === "change_member_password") {
+      if (!currentUser) return jsonOutput_({ ok: false, error: "กรุณาเข้าสู่ระบบก่อน" });
+      var mCur = String(payload.currentPassword || "");
+      var mNew = String(payload.newPassword || "");
+      if (mNew.length < 6) return jsonOutput_({ ok: false, error: "รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร" });
+      var pwUsers = readSheetObjects_(ss, SHEET_NAMES.USERS);
+      for (var wi = 0; wi < pwUsers.length; wi++) {
+        if (pwUsers[wi].id === currentUser.id) {
+          if (sha256Hex_(pwUsers[wi].salt + ":" + mCur) !== pwUsers[wi].password_hash) {
+            return jsonOutput_({ ok: false, error: "รหัสผ่านปัจจุบันไม่ถูกต้อง" });
+          }
+          pwUsers[wi].salt = makeId_("salt");
+          pwUsers[wi].password_hash = sha256Hex_(pwUsers[wi].salt + ":" + mNew);
+          break;
+        }
+      }
+      writeSheetObjects_(ss, SHEET_NAMES.USERS, HEADERS.Users, pwUsers);
+      return jsonOutput_({ ok: true });
+    }
+
+    if (action === "add_roster_entry") {
+      if (!currentUser) return jsonOutput_({ ok: false, error: "กรุณาเข้าสู่ระบบก่อนเพิ่มรายชื่อผู้เข้าอบรม" });
+      var rosterList = readSheetObjects_(ss, SHEET_NAMES.ROSTER);
+      var newRst = {
+        id: makeId_("rst"),
+        registrationId: String(payload.registrationId || ""),
+        userId: currentUser.role === "admin" ? String(payload.userId || "") : currentUser.id,
+        company: String(payload.company || currentUser.company || "").trim(),
+        employeeCode: String(payload.employeeCode || "").trim(),
+        fullName: String(payload.fullName || "").trim(),
+        phone: String(payload.phone || "").trim(),
+        email: String(payload.email || "").trim(),
+        courseId: String(payload.courseId || ""),
+        courseTitle: String(payload.courseTitle || ""),
+        scheduleId: String(payload.scheduleId || ""),
+        trainingDate: String(payload.trainingDate || ""),
+        attendance: String(payload.attendance || "registered"),
+        certificateNo: String(payload.certificateNo || ""),
+        issuedDate: String(payload.issuedDate || ""),
+        expiryDate: String(payload.expiryDate || ""),
+        notes: String(payload.notes || "")
+      };
+      if (!newRst.fullName) return jsonOutput_({ ok: false, error: "กรุณาระบุชื่อ-นามสกุลผู้เข้าอบรม" });
+      rosterList.unshift(newRst);
+      writeSheetObjects_(ss, SHEET_NAMES.ROSTER, HEADERS.TrainingRoster, rosterList);
+      return jsonOutput_({ ok: true, entry: newRst });
     }
 
     // Admin-only actions
     if (!currentUser || currentUser.role !== "admin") {
       return jsonOutput_({ ok: false, error: "ไม่มีสิทธิ์ผู้ดูแลระบบ (Admin Required)" });
+    }
+
+    if (action === "upload_image") {
+      var rawB64 = String(payload.base64Data || "");
+      var commaIdx = rawB64.indexOf(",");
+      if (commaIdx >= 0) rawB64 = rawB64.slice(commaIdx + 1);
+      if (!rawB64) return jsonOutput_({ ok: false, error: "ไม่พบข้อมูลรูปภาพ" });
+      var mimeType = String(payload.mimeType || "image/jpeg");
+      var fileName = String(payload.fileName || ("course-" + new Date().getTime() + ".jpg")).replace(/[^a-zA-Z0-9._-]/g, "_");
+      var bytes = Utilities.base64Decode(rawB64);
+      if (bytes.length > 5 * 1024 * 1024) {
+        return jsonOutput_({ ok: false, error: "ขนาดไฟล์รูปภาพต้องไม่เกิน 5MB" });
+      }
+      var folders = DriveApp.getFoldersByName(IMAGE_FOLDER_NAME);
+      var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(IMAGE_FOLDER_NAME);
+      var blob = Utilities.newBlob(bytes, mimeType, fileName);
+      var file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      var url = "https://drive.google.com/thumbnail?id=" + file.getId() + "&sz=w1200";
+      return jsonOutput_({ ok: true, fileId: file.getId(), url: url });
+    }
+
+    if (action === "test_notification") {
+      var testEntry = {
+        bookingRef: "SS-TEST-" + Math.floor(1000 + Math.random() * 9000),
+        type: "Public",
+        seats: 2,
+        courseTitle: "ทดสอบระบบแจ้งเตือน SAFESIRI",
+        scheduleLabel: "ทดสอบการเชื่อมต่อ Google Sheets Backend",
+        fullName: currentUser.fullName || "ผู้ดูแลระบบ",
+        company: currentUser.company || "THE ONE SAFETY TRAINING",
+        phone: currentUser.phone || "-",
+        email: "",
+        notes: "ข้อความทดสอบจากหน้า Admin Console"
+      };
+      var testResults = sendRegistrationNotifications_(ss, testEntry);
+      return jsonOutput_({ ok: true, results: testResults });
     }
 
     if (action === "admin_save_all") {
@@ -463,6 +733,7 @@ function doPost(e) {
       if (Array.isArray(payload.safetyLaws)) writeSheetObjects_(ss, SHEET_NAMES.LAWS, HEADERS.SafetyLaws, payload.safetyLaws);
       if (Array.isArray(payload.complianceFactors)) writeSheetObjects_(ss, SHEET_NAMES.FACTORS, HEADERS.ComplianceFactors, payload.complianceFactors);
       if (Array.isArray(payload.registrations)) writeSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS, HEADERS.Registrations, payload.registrations);
+      if (Array.isArray(payload.roster)) writeSheetObjects_(ss, SHEET_NAMES.ROSTER, HEADERS.TrainingRoster, payload.roster);
       return jsonOutput_({ ok: true });
     }
 
@@ -491,4 +762,72 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function sendRegistrationNotifications_(ss, regEntry) {
+  var results = { customerEmail: false, adminEmail: false, telegram: false, line: false };
+  var settings = readSiteSettings_(ss);
+  var brand = settings.brandName || "THE ONE SAFETY TRAINING";
+  var summaryText = [
+    "[" + brand + "] คำขอสมัครอบรม / ใบเสนอราคาใหม่",
+    "รหัสอ้างอิง: " + regEntry.bookingRef,
+    "รูปแบบ: " + regEntry.type + " (" + regEntry.seats + " ท่าน)",
+    "หลักสูตร: " + regEntry.courseTitle,
+    "รอบอบรม: " + (regEntry.scheduleLabel || "-"),
+    "ผู้ติดต่อ: " + regEntry.fullName + " (" + (regEntry.company || "-") + ")",
+    "โทร: " + regEntry.phone + (regEntry.email ? " | อีเมล: " + regEntry.email : ""),
+    "หมายเหตุ: " + (regEntry.notes || "-")
+  ].join("\n");
+
+  if (settings.notifyEmail) {
+    try {
+      MailApp.sendEmail({
+        to: settings.notifyEmail,
+        subject: "[" + regEntry.bookingRef + "] แจ้งเตือนคำขออบรมใหม่: " + regEntry.courseTitle,
+        body: summaryText
+      });
+      results.adminEmail = true;
+    } catch (_e) {}
+  }
+
+  if (settings.sendCustomerEmail && regEntry.email) {
+    try {
+      MailApp.sendEmail({
+        to: regEntry.email,
+        subject: "[" + brand + "] ยืนยันการรับคำขออบรม (" + regEntry.bookingRef + ")",
+        body: "เรียน คุณ" + regEntry.fullName + "\n\nระบบได้รับข้อมูลการลงทะเบียน/ขอใบเสนอราคาของท่านเรียบร้อยแล้ว\n\n" + summaryText + "\n\nเจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุด\nโทร: " + (settings.primaryPhone || "") + " | LINE: " + (settings.lineId || "")
+      });
+      results.customerEmail = true;
+    } catch (_e) {}
+  }
+
+  if (settings.notifyTelegramToken && settings.notifyTelegramChatId) {
+    try {
+      UrlFetchApp.fetch("https://api.telegram.org/bot" + settings.notifyTelegramToken + "/sendMessage", {
+        method: "post",
+        contentType: "application/json",
+        payload: JSON.stringify({ chat_id: settings.notifyTelegramChatId, text: summaryText }),
+        muteHttpExceptions: true
+      });
+      results.telegram = true;
+    } catch (_e) {}
+  }
+
+  if (settings.notifyLineToken && settings.notifyLineTargetId) {
+    try {
+      UrlFetchApp.fetch("https://api.line.me/v2/bot/message/push", {
+        method: "post",
+        contentType: "application/json",
+        headers: { Authorization: "Bearer " + settings.notifyLineToken },
+        payload: JSON.stringify({
+          to: settings.notifyLineTargetId,
+          messages: [{ type: "text", text: summaryText }]
+        }),
+        muteHttpExceptions: true
+      });
+      results.line = true;
+    } catch (_e) {}
+  }
+
+  return results;
 }

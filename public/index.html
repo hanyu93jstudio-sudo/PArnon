@@ -445,6 +445,23 @@
     </form>
   </dialog>
 
+  <!-- Booking Confirmation & Quotation Receipt Modal -->
+  <dialog id="booking-receipt-dialog" class="modal modal-lg" aria-labelledby="receipt-dialog-title">
+    <div class="modal-header no-print">
+      <div>
+        <h2 id="receipt-dialog-title" class="modal-title">สรุปใบยืนยันคำขอ &amp; ประมาณการค่าใช้จ่าย</h2>
+        <p style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--color-muted)">โปรดบันทึกรหัสอ้างอิงหรือสั่งพิมพ์เป็นเอกสารประกอบการขออนุมัติ</p>
+      </div>
+      <button type="button" class="icon-close-btn" data-close-dialog="booking-receipt-dialog" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <div id="booking-receipt-body" class="modal-body"></div>
+    <div class="modal-footer no-print">
+      <button type="button" class="btn btn-outline" id="copy-booking-ref-btn">คัดลอกรหัสอ้างอิง</button>
+      <button type="button" class="btn btn-navy" id="print-booking-receipt-btn">พิมพ์ใบยืนยัน / ใบเสนอราคาเบื้องต้น</button>
+      <button type="button" class="btn btn-accent" data-close-dialog="booking-receipt-dialog">ปิดหน้าต่าง</button>
+    </div>
+  </dialog>
+
   <!-- Admin Login Modal -->
   <dialog id="admin-login-dialog" class="modal modal-sm" aria-labelledby="login-dialog-title">
     <div class="modal-header">
@@ -490,6 +507,7 @@
       <button type="button" class="admin-tab" data-admin-tab="laws">กฎหมาย (<span id="tab-count-laws">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="factors">เกณฑ์ประเมินโรงงาน (<span id="tab-count-factors">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="registrations">ผู้สมัคร/ขอราคา (<span id="tab-count-registrations">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="roster">รายชื่ออบรม/วุฒิบัตร (<span id="tab-count-roster">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="members">สมาชิก &amp; ผลประเมิน (<span id="tab-count-members">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="settings">ตั้งค่าหน้าเว็บ &amp; Google Sheet</button>
     </div>
@@ -613,9 +631,10 @@
       </button>
     </div>
 
-    <div class="auth-mode-tabs" role="tablist">
+    <div class="auth-mode-tabs auth-mode-tabs-3" role="tablist">
       <button type="button" class="auth-mode-tab is-active" data-auth-mode="register">สมัครสมาชิกใหม่</button>
       <button type="button" class="auth-mode-tab" data-auth-mode="login">เข้าสู่ระบบ</button>
+      <button type="button" class="auth-mode-tab" data-auth-mode="forgot">ลืมรหัสผ่าน</button>
     </div>
 
     <form id="member-register-form" class="modal-body form-stack">
@@ -663,18 +682,52 @@
         <button type="submit" class="btn btn-navy">เข้าสู่ระบบ</button>
       </div>
     </form>
+
+    <form id="member-forgot-form" class="modal-body form-stack" hidden>
+      <p id="forgot-mode-hint" class="helper-box"></p>
+      <div class="form-group">
+        <label for="forgot-email">อีเมลที่ใช้สมัครสมาชิก <span class="req">*</span></label>
+        <input id="forgot-email" name="email" type="email" required placeholder="name@company.co.th">
+      </div>
+      <div id="forgot-otp-row" class="form-group" hidden>
+        <label for="forgot-otp">รหัส OTP 6 หลัก (ส่งไปยังอีเมล) <span class="req">*</span></label>
+        <div style="display:flex;gap:0.5rem">
+          <input id="forgot-otp" name="code" type="text" placeholder="กรอกรหัส 6 หลัก">
+          <button type="button" id="send-forgot-otp-btn" class="btn btn-outline btn-sm" style="white-space:nowrap">ขอรหัส OTP</button>
+        </div>
+      </div>
+      <div id="forgot-phone-row" class="form-group">
+        <label for="forgot-phone">เบอร์โทรศัพท์ที่ลงทะเบียนไว้ <span class="req">*</span></label>
+        <input id="forgot-phone" name="phone" type="tel" placeholder="08X-XXX-XXXX">
+      </div>
+      <div class="form-group">
+        <label for="forgot-new-pw">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร) <span class="req">*</span></label>
+        <input id="forgot-new-pw" name="newPassword" type="password" minlength="6" required placeholder="ตั้งรหัสผ่านใหม่">
+      </div>
+      <p id="mem-forgot-error" class="form-error" hidden></p>
+      <p id="mem-forgot-success" class="helper-box" hidden></p>
+      <div class="modal-footer modal-footer-inline">
+        <button type="button" class="btn btn-outline" data-close-dialog="member-auth-dialog">ยกเลิก</button>
+        <button type="submit" class="btn btn-accent">ยืนยันตั้งรหัสผ่านใหม่</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- Member Portal / History Modal -->
-  <dialog id="member-portal-dialog" class="modal modal-lg" aria-labelledby="member-portal-title">
+  <dialog id="member-portal-dialog" class="modal modal-xl" aria-labelledby="member-portal-title">
     <div class="modal-header">
       <div>
-        <h2 id="member-portal-title" class="modal-title">ประวัติสมาชิกและการประเมินโรงงาน</h2>
+        <h2 id="member-portal-title" class="modal-title">ศูนย์สมาชิกสถานประกอบการ</h2>
         <p id="member-portal-subtitle" class="muted-note"></p>
       </div>
       <button type="button" class="icon-close-btn" data-close-dialog="member-portal-dialog" aria-label="ปิดหน้าต่าง">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
+    </div>
+    <div class="admin-tabs" id="member-portal-tabs" role="tablist">
+      <button type="button" class="admin-tab is-active" data-member-tab="overview">ประวัติประเมิน &amp; ลงทะเบียน</button>
+      <button type="button" class="admin-tab" data-member-tab="roster">รายชื่อผู้เข้าอบรม &amp; วุฒิบัตร</button>
+      <button type="button" class="admin-tab" data-member-tab="profile">ข้อมูลบริษัท &amp; เปลี่ยนรหัสผ่าน</button>
     </div>
     <div id="member-portal-body" class="modal-body"></div>
   </dialog>

@@ -68,6 +68,30 @@
     return { label: "เปิดรับสมัคร", cls: "badge badge-teal" };
   }
 
+  function getRosterExpiryMeta(expiryDate) {
+    if (!expiryDate) return { label: "ไม่มีกำหนดหมดอายุ", cls: "badge", state: "none", daysLeft: null };
+    const exp = new Date(String(expiryDate) + "T00:00:00");
+    if (Number.isNaN(exp.getTime())) return { label: expiryDate, cls: "badge", state: "none", daysLeft: null };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diffDays = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) {
+      return { label: `หมดอายุแล้ว (${Math.abs(diffDays)} วัน)`, cls: "badge badge-danger", state: "expired", daysLeft: diffDays };
+    }
+    if (diffDays <= 60) {
+      return { label: `ใกล้หมดอายุ (${diffDays} วัน)`, cls: "badge badge-amber", state: "expiring", daysLeft: diffDays };
+    }
+    return { label: `ปกติ (เหลือ ${diffDays} วัน)`, cls: "badge badge-teal", state: "valid", daysLeft: diffDays };
+  }
+
+  const ATTENDANCE_LABELS = {
+    registered: { label: "ลงทะเบียนแล้ว", cls: "badge" },
+    attended: { label: "เข้าอบรมแล้ว", cls: "badge badge-amber" },
+    passed: { label: "สอบผ่าน / ออกวุฒิบัตร", cls: "badge badge-teal" },
+    failed: { label: "ไม่ผ่านเกณฑ์", cls: "badge badge-danger" },
+    absent: { label: "ขาดอบรม", cls: "badge badge-danger" }
+  };
+
   function showToast(message, variant) {
     const container = document.getElementById("toast-container");
     if (!container) return;
@@ -95,15 +119,17 @@
     document.getElementById("utility-line").textContent = `LINE: ${s.lineId}`;
 
     const modeBadge = document.getElementById("storage-mode-badge");
-    if (window.SafesiriStorage.mode === "gas") {
-      modeBadge.textContent = "Google Sheets DB";
-      modeBadge.title = "เชื่อมต่อฐานข้อมูล Google Sheets ผ่าน Apps Script";
-    } else if (window.SafesiriStorage.mode === "server") {
-      modeBadge.textContent = "Server Sync (db.json)";
-      modeBadge.title = "บันทึกข้อมูลจริงลงไฟล์ data/db.json บนเครื่อง";
-    } else {
-      modeBadge.textContent = "Local Browser Mode";
-      modeBadge.title = "บันทึกข้อมูลในเบราว์เซอร์ (รองรับ Export/Import JSON)";
+    if (modeBadge) {
+      if (window.SafesiriStorage.mode === "gas") {
+        modeBadge.textContent = "Google Sheets DB";
+        modeBadge.title = "เชื่อมต่อฐานข้อมูล Google Sheets ผ่าน Apps Script";
+      } else if (window.SafesiriStorage.mode === "server") {
+        modeBadge.textContent = "Server Sync (db.json)";
+        modeBadge.title = "บันทึกข้อมูลจริงลงไฟล์ data/db.json บนเครื่อง";
+      } else {
+        modeBadge.textContent = "Local Browser Mode";
+        modeBadge.title = "บันทึกข้อมูลในเบราว์เซอร์ (รองรับ Export/Import JSON)";
+      }
     }
 
     const memberSlot = document.getElementById("member-utility-slot");
@@ -440,8 +466,13 @@
          </ul>`
       : `<p class="muted-sub no-margin">ยังไม่มีรอบ Public ที่เปิดรับสมัครขณะนี้ สามารถสอบถามเพื่อขอจัดอบรม In-House ได้ทันที</p>`;
 
+    const courseMediaHtml = course.imageUrl
+      ? `<div class="detail-course-cover"><img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}"></div>`
+      : "";
+
     document.getElementById("course-detail-body").innerHTML = `
       <div class="detail-grid">
+        ${courseMediaHtml}
         <p class="no-margin">${escapeHtml(course.summary)}</p>
         <div class="detail-info-cards">
           <div class="detail-info-box"><span>ระยะเวลาอบรม</span><strong>${escapeHtml(course.duration)}</strong></div>
@@ -671,10 +702,12 @@
     } else if (businessType === "2") {
       if (headcount >= 20 && headcount <= 49) {
         actionsSet.add("บัญชี 2 (20–49 คน): ต้องจัดให้มี จป.ระดับเทคนิค อย่างน้อย 1 คน และส่งอบรมภายใน 180 วัน");
-        extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิค (สำหรับกิจการบัญชี 2 ลูกจ้าง 20–49 คน)");
+        if (db.courses.some((c) => c.id === "crs-jorpor-tech")) courseIdsSet.add("crs-jorpor-tech");
+        else extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิค (สำหรับกิจการบัญชี 2 ลูกจ้าง 20–49 คน)");
       } else if (headcount >= 50 && headcount <= 99) {
         actionsSet.add("บัญชี 2 (50–99 คน): ต้องจัดให้มี จป.ระดับเทคนิคขั้นสูง อย่างน้อย 1 คน และส่งอบรมภายใน 180 วัน");
-        extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิคขั้นสูง (สำหรับกิจการบัญชี 2 ลูกจ้าง 50–99 คน)");
+        if (db.courses.some((c) => c.id === "crs-jorpor-tech-adv")) courseIdsSet.add("crs-jorpor-tech-adv");
+        else extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิคขั้นสูง (สำหรับกิจการบัญชี 2 ลูกจ้าง 50–99 คน)");
       } else if (headcount >= 100) {
         actionsSet.add("บัญชี 2 (100 คนขึ้นไป): ต้องจัดให้มี จป.ระดับวิชาชีพ อย่างน้อย 1 คน");
         extraCoursesSet.add("จัดจ้าง/แต่งตั้ง จป.ระดับวิชาชีพ (สำหรับกิจการบัญชี 2 ลูกจ้าง 100 คนขึ้นไป)");
@@ -833,12 +866,69 @@
     `;
   }
 
+  function openBookingReceiptModal(db, regEntry, notifications) {
+    if (!regEntry) return;
+    const s = db.siteSettings || {};
+    const course = db.courses.find((c) => c.id === regEntry.courseId);
+    const seats = Math.max(1, Number(regEntry.seats || 1));
+    const unitPrice = course ? Number(course.pricePublic || 0) : 0;
+    const estTotal = regEntry.type === "In-House"
+      ? (course && course.priceInhouseNote ? course.priceInhouseNote : "เจ้าหน้าที่ประเมินราคาตามจำนวนผู้เข้าอบรมและสถานที่")
+      : (unitPrice > 0 ? `${formatMoney(unitPrice * seats)} บาท (${formatMoney(unitPrice)} บ. × ${seats} ท่าน)` : "ตามอัตราที่กำหนด");
+
+    const refCode = regEntry.bookingRef || regEntry.id;
+    const notifyNotes = [];
+    if (notifications) {
+      if (notifications.customerEmail) notifyNotes.push("ส่งอีเมลยืนยันไปยังผู้ติดต่อแล้ว");
+      if (notifications.adminEmail || notifications.telegram || notifications.line) notifyNotes.push("แจ้งเตือนทีมงานฝ่ายอบรมเรียบร้อยแล้ว");
+    }
+
+    document.getElementById("copy-booking-ref-btn").dataset.bookingRef = refCode;
+    document.getElementById("booking-receipt-body").innerHTML = `
+      <div class="receipt-sheet">
+        <div class="receipt-head">
+          <div>
+            <strong>${escapeHtml(s.brandName || "THE ONE")} — ${escapeHtml(s.brandSubtitle || "SAFETY TRAINING")}</strong>
+            <p>${escapeHtml(s.address || "")}</p>
+            <p>โทร: ${escapeHtml(s.primaryPhone || "")} • อีเมล: ${escapeHtml(s.email || "")} • LINE: ${escapeHtml(s.lineId || "")}</p>
+          </div>
+          <div class="receipt-ref-box">
+            <span>รหัสอ้างอิง (Booking Ref)</span>
+            <strong>${escapeHtml(refCode)}</strong>
+            <small>วันที่: ${escapeHtml(formatThaiDate(String(regEntry.createdAt || "").slice(0, 10)))}</small>
+          </div>
+        </div>
+
+        <div class="receipt-grid">
+          <div><span>รูปแบบการอบรม</span><strong>${escapeHtml(regEntry.type)}</strong></div>
+          <div><span>จำนวนผู้เข้าอบรม</span><strong>${seats} ท่าน</strong></div>
+          <div><span>หลักสูตร</span><strong>${escapeHtml(regEntry.courseTitle || (course ? course.title : "-"))}</strong></div>
+          <div><span>รอบอบรม / กำหนดการ</span><strong>${escapeHtml(regEntry.scheduleLabel || "-")}</strong></div>
+          <div><span>ชื่อผู้ติดต่อ</span><strong>${escapeHtml(regEntry.fullName)}</strong></div>
+          <div><span>บริษัท / หน่วยงาน</span><strong>${escapeHtml(regEntry.company || "-")}</strong></div>
+          <div><span>เบอร์โทร / อีเมล</span><strong>${escapeHtml(regEntry.phone)}${regEntry.email ? " • " + escapeHtml(regEntry.email) : ""}</strong></div>
+          <div><span>ประมาณการค่าใช้จ่ายเบื้องต้น</span><strong>${escapeHtml(estTotal)}</strong></div>
+        </div>
+
+        ${regEntry.notes ? `<div class="receipt-notes"><strong>หมายเหตุ:</strong> ${escapeHtml(regEntry.notes)}</div>` : ""}
+
+        <div class="receipt-footnote">
+          <p>${escapeHtml(s.taxBenefitNote || "")}</p>
+          <p>${notifyNotes.length ? escapeHtml(notifyNotes.join(" • ")) : "เจ้าหน้าที่จะติดต่อกลับเพื่อยืนยันที่นั่ง/ออกใบเสนอราคาทางการภายใน 24 ชั่วโมง"}</p>
+        </div>
+      </div>
+    `;
+    document.getElementById("booking-receipt-dialog").showModal();
+  }
+
   window.SafesiriUI = {
     escapeHtml,
     formatMoney,
     formatThaiDate,
     formatThaiDateRange,
     getScheduleStatusMeta,
+    getRosterExpiryMeta,
+    ATTENDANCE_LABELS,
     showToast,
     renderAll(db, state) {
       renderSiteChrome(db, state);
@@ -854,55 +944,229 @@
     renderLawsSection,
     openCourseDetailModal,
     populateRegistrationForm,
-    openMemberPortalModal(db, user) {
+    openBookingReceiptModal,
+    openMemberPortalModal(db, user, activeMemberTab) {
       if (!user) return;
+      const tab = activeMemberTab || "overview";
       document.getElementById("member-portal-subtitle").textContent = `${user.fullName} • ${user.company || "-"} (${user.email})`;
+      document.querySelectorAll("#member-portal-tabs [data-member-tab]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.memberTab === tab);
+      });
+
       const myAssessments = (db.assessments || []).filter((a) => user.role === "admin" || a.userId === user.id);
       const myRegs = (db.registrations || []).filter((r) => user.role === "admin" || r.userId === user.id);
+      const userCompNorm = String(user.company || "").trim().toLowerCase();
+      const myRoster = (db.roster || []).filter((item) => {
+        if (user.role === "admin") return true;
+        if (item.userId && item.userId === user.id) return true;
+        return Boolean(userCompNorm && String(item.company || "").trim().toLowerCase() === userCompNorm);
+      });
 
-      const asmHtml = myAssessments.length
-        ? myAssessments
-            .map(
-              (a) => `
-              <li class="upcoming-mini-item">
-                <div>
-                  <span class="upcoming-mini-date">${escapeHtml(String(a.createdAt || "").slice(0, 10))} • บัญชี ${escapeHtml(a.businessType)} (ลูกจ้าง ${Number(a.headcount)} คน)</span>
-                  <span class="upcoming-mini-title">${escapeHtml(a.lawsSummary || "ผลการประเมินโรงงาน")}</span>
-                  <span class="upcoming-mini-meta">หลักสูตรที่เกี่ยวข้อง: ${escapeHtml(a.coursesSummary || "-")}</span>
-                </div>
-              </li>`
-            )
-            .join("")
-        : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการทำแบบทดสอบโรงงานที่บันทึกไว้</span></li>`;
+      const body = document.getElementById("member-portal-body");
 
-      const regHtml = myRegs.length
-        ? myRegs
-            .map(
-              (r) => `
-              <li class="upcoming-mini-item">
-                <div>
-                  <span class="upcoming-mini-date">${escapeHtml(r.type)} • ${Number(r.seats)} ท่าน • สถานะ: ${escapeHtml(r.status)}</span>
-                  <span class="upcoming-mini-title">${escapeHtml(r.courseTitle)}</span>
-                  <span class="upcoming-mini-meta">${escapeHtml(r.scheduleLabel || "-")}</span>
-                </div>
-              </li>`
-            )
-            .join("")
-        : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการสมัครอบรมหรือขอใบเสนอราคา</span></li>`;
+      if (tab === "overview") {
+        const asmHtml = myAssessments.length
+          ? myAssessments
+              .map(
+                (a) => `
+                <li class="upcoming-mini-item">
+                  <div>
+                    <span class="upcoming-mini-date">${escapeHtml(String(a.createdAt || "").slice(0, 10))} • บัญชี ${escapeHtml(a.businessType)} (ลูกจ้าง ${Number(a.headcount)} คน)</span>
+                    <span class="upcoming-mini-title">${escapeHtml(a.lawsSummary || "ผลการประเมินโรงงาน")}</span>
+                    <span class="upcoming-mini-meta">หลักสูตรที่เกี่ยวข้อง: ${escapeHtml(a.coursesSummary || "-")}</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.35rem;flex-shrink:0">
+                    <button type="button" class="btn btn-sm btn-navy" data-action="load-saved-assessment" data-assessment-id="${escapeHtml(a.id)}">ดูผลเต็ม / พิมพ์</button>
+                    <button type="button" class="btn btn-sm btn-accent" data-action="quote-saved-assessment" data-assessment-id="${escapeHtml(a.id)}">ขอราคา</button>
+                  </div>
+                </li>`
+              )
+              .join("")
+          : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการทำแบบทดสอบโรงงานที่บันทึกไว้</span></li>`;
 
-      document.getElementById("member-portal-body").innerHTML = `
-        <div class="detail-grid">
-          <div class="detail-section">
-            <h3>ประวัติการประเมินกฎหมายโรงงาน (${myAssessments.length})</h3>
-            <ul class="upcoming-mini-list">${asmHtml}</ul>
+        const regHtml = myRegs.length
+          ? myRegs
+              .map(
+                (r) => `
+                <li class="upcoming-mini-item">
+                  <div>
+                    <span class="upcoming-mini-date">${escapeHtml(r.bookingRef || r.id)} • ${escapeHtml(r.type)} • ${Number(r.seats)} ท่าน • สถานะ: ${escapeHtml(r.status)}</span>
+                    <span class="upcoming-mini-title">${escapeHtml(r.courseTitle)}</span>
+                    <span class="upcoming-mini-meta">${escapeHtml(r.scheduleLabel || "-")}</span>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline" data-action="view-booking-receipt" data-reg-id="${escapeHtml(r.id)}">ดูใบยืนยัน / พิมพ์</button>
+                </li>`
+              )
+              .join("")
+          : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการสมัครอบรมหรือขอใบเสนอราคา</span></li>`;
+
+        body.innerHTML = `
+          <div class="detail-grid">
+            <div class="detail-section">
+              <h3>ประวัติการประเมินกฎหมายโรงงาน (${myAssessments.length})</h3>
+              <ul class="upcoming-mini-list">${asmHtml}</ul>
+            </div>
+            <div class="detail-section">
+              <h3>ประวัติการสมัครอบรม / ขอใบเสนอราคา (${myRegs.length})</h3>
+              <ul class="upcoming-mini-list">${regHtml}</ul>
+            </div>
           </div>
-          <div class="detail-section">
-            <h3>ประวัติการสมัครอบรม / ขอใบเสนอราคา (${myRegs.length})</h3>
-            <ul class="upcoming-mini-list">${regHtml}</ul>
+        `;
+      } else if (tab === "roster") {
+        const passedCount = myRoster.filter((r) => r.attendance === "passed").length;
+        const expiringCount = myRoster.filter((r) => getRosterExpiryMeta(r.expiryDate).state === "expiring").length;
+        const expiredCount = myRoster.filter((r) => getRosterExpiryMeta(r.expiryDate).state === "expired").length;
+
+        const courseOptions = db.courses
+          .filter((c) => c.active !== false)
+          .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+          .join("");
+
+        const rosterRows = myRoster.length
+          ? myRoster
+              .map((r) => {
+                const att = ATTENDANCE_LABELS[r.attendance] || { label: r.attendance || "-", cls: "badge" };
+                const exp = getRosterExpiryMeta(r.expiryDate);
+                return `
+                  <tr>
+                    <td>
+                      <strong>${escapeHtml(r.fullName)}</strong><br>
+                      <small style="color:var(--color-muted)">${escapeHtml(r.employeeCode || "-")} • ${escapeHtml(r.company || "-")}</small>
+                    </td>
+                    <td>
+                      ${escapeHtml(r.courseTitle || "-")}<br>
+                      <small style="color:var(--color-muted)">อบรม: ${escapeHtml(formatThaiDate(r.trainingDate))}</small>
+                    </td>
+                    <td><span class="${att.cls}">${att.label}</span></td>
+                    <td>${escapeHtml(r.certificateNo || "-")}</td>
+                    <td>
+                      ${r.expiryDate ? `${escapeHtml(formatThaiDate(r.expiryDate))}<br>` : ""}
+                      <span class="${exp.cls}">${exp.label}</span>
+                    </td>
+                  </tr>`;
+              })
+              .join("")
+          : `<tr><td colspan="5" style="text-align:center">ยังไม่มีรายชื่อผู้เข้าอบรมของบริษัท</td></tr>`;
+
+        body.innerHTML = `
+          <div class="detail-grid">
+            <div class="roster-kpi-grid">
+              <div class="gate-stat-pill"><strong>${myRoster.length} คน</strong><span>รายชื่อทั้งหมด</span></div>
+              <div class="gate-stat-pill"><strong>${passedCount} คน</strong><span>ผ่านอบรม/มีวุฒิบัตร</span></div>
+              <div class="gate-stat-pill"><strong>${expiringCount} รายการ</strong><span>ใกล้หมดอายุ (≤ 60 วัน)</span></div>
+              <div class="gate-stat-pill"><strong>${expiredCount} รายการ</strong><span>หมดอายุ/ต้องทบทวน</span></div>
+            </div>
+
+            <div class="admin-card">
+              <h3>ส่งรายชื่อพนักงานเข้าอบรม / บันทึกประวัติ</h3>
+              <form id="member-add-roster-form" class="form-stack">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>ชื่อ-นามสกุลผู้เข้าอบรม <span class="req">*</span></label>
+                    <input name="fullName" type="text" required placeholder="เช่น นายสมศักดิ์ มั่นคง">
+                  </div>
+                  <div class="form-group">
+                    <label>รหัสพนักงาน / แผนก</label>
+                    <input name="employeeCode" type="text" placeholder="เช่น EMP-099">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>หลักสูตร</label>
+                    <select name="courseId">${courseOptions}</select>
+                  </div>
+                  <div class="form-group">
+                    <label>วันที่อบรม</label>
+                    <input name="trainingDate" type="date">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>เบอร์โทร</label>
+                    <input name="phone" type="tel" placeholder="08X-XXX-XXXX">
+                  </div>
+                  <div class="form-group">
+                    <label>หมายเหตุ</label>
+                    <input name="notes" type="text" placeholder="เช่น รอบที่สมัครหรือตำแหน่ง">
+                  </div>
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-accent btn-sm">+ เพิ่มรายชื่อผู้เข้าอบรม</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-card">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ชื่อ-นามสกุล / รหัส</th>
+                    <th>หลักสูตร &amp; วันที่อบรม</th>
+                    <th>สถานะอบรม</th>
+                    <th>เลขที่วุฒิบัตร</th>
+                    <th>กำหนดทบทวน/หมดอายุ</th>
+                  </tr>
+                </thead>
+                <tbody>${rosterRows}</tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      `;
-      document.getElementById("member-portal-dialog").showModal();
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="detail-grid">
+            <div class="admin-card">
+              <h3>แก้ไขข้อมูลสถานประกอบการ / ผู้ติดต่อ</h3>
+              <form id="member-profile-form" class="form-stack">
+                <div class="form-group">
+                  <label>อีเมล (บัญชีเข้าสู่ระบบ)</label>
+                  <input type="email" value="${escapeHtml(user.email || "")}" disabled>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-fullname">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
+                    <input id="prof-fullname" name="fullName" type="text" required value="${escapeHtml(user.fullName || "")}">
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+                    <input id="prof-phone" name="phone" type="tel" required value="${escapeHtml(user.phone || "")}">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="prof-company">ชื่อบริษัท / สถานประกอบการ</label>
+                  <input id="prof-company" name="company" type="text" value="${escapeHtml(user.company || "")}">
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-accent btn-sm">บันทึกข้อมูลส่วนตัว</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <h3>เปลี่ยนรหัสผ่านสมาชิก</h3>
+              <form id="member-change-pw-form" class="form-stack">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="mem-cur-pw">รหัสผ่านปัจจุบัน <span class="req">*</span></label>
+                    <input id="mem-cur-pw" name="currentPassword" type="password" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="mem-new-pw">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร) <span class="req">*</span></label>
+                    <input id="mem-new-pw" name="newPassword" type="password" minlength="6" required>
+                  </div>
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-navy btn-sm">อัปเดตรหัสผ่าน</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      if (!document.getElementById("member-portal-dialog").open) {
+        document.getElementById("member-portal-dialog").showModal();
+      }
     }
   };
 })();

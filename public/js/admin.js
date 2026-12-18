@@ -10,10 +10,14 @@
 
   let activeTab = "courses";
   let adminCourseFilter = "";
+  let rosterSearchFilter = "";
+  let rosterExpiryFilter = "ALL";
+  let rosterPrefill = null;
   let editingScheduleId = null;
   let editingCategoryId = null;
   let editingLawId = null;
   let editingFactorId = null;
+  let editingRosterId = null;
 
   function updateTabCounts(db) {
     document.getElementById("tab-count-courses").textContent = String(db.courses.length);
@@ -22,6 +26,8 @@
     document.getElementById("tab-count-laws").textContent = String((db.safetyLaws || []).length);
     document.getElementById("tab-count-factors").textContent = String((db.complianceFactors || []).length);
     document.getElementById("tab-count-registrations").textContent = String(db.registrations.length);
+    const rosterCountEl = document.getElementById("tab-count-roster");
+    if (rosterCountEl) rosterCountEl.textContent = String((db.roster || []).length);
     document.getElementById("tab-count-members").textContent = String((db.members || []).length);
   }
 
@@ -290,7 +296,8 @@
               <small>${escapeHtml(reg.phone)} ${reg.email ? "• " + escapeHtml(reg.email) : ""}</small>
             </td>
             <td>
-              <span class="badge">${escapeHtml(reg.type)}</span> <strong>${Number(reg.seats)} ท่าน</strong><br>
+              <span class="badge">${escapeHtml(reg.type)}</span> <strong>${Number(reg.seats)} ท่าน</strong>
+              ${reg.bookingRef ? `<br><small style="color:var(--color-accent);font-weight:600">${escapeHtml(reg.bookingRef)}</small>` : ""}<br>
               <span>${escapeHtml(reg.courseTitle)}</span><br>
               <small class="muted-sub">${escapeHtml(reg.scheduleLabel || "-")}</small>
             </td>
@@ -301,7 +308,10 @@
               </select>
             </td>
             <td>
-              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-reg" data-id="${escapeHtml(reg.id)}">ลบ</button>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="reg-to-roster" data-id="${escapeHtml(reg.id)}">+ Roster</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-reg" data-id="${escapeHtml(reg.id)}">ลบ</button>
+              </div>
             </td>
           </tr>`;
       })
@@ -425,10 +435,43 @@
             <textarea id="set-address" name="address" rows="2">${escapeHtml(s.address)}</textarea>
           </div>
 
+          <hr style="border:0;border-top:1px solid var(--color-border);margin:0.5rem 0">
+          <h4 style="margin:0;color:var(--color-navy)">ตั้งค่าการแจ้งเตือนเมื่อมีผู้สมัครอบรม (ใช้ร่วมกับ Google Sheets Backend)</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-notify-email">อีเมลรับแจ้งเตือนทีมงาน</label>
+              <input id="set-notify-email" name="notifyEmail" type="email" value="${escapeHtml(s.notifyEmail || s.email || "")}" placeholder="team@company.com">
+            </div>
+            <div class="form-group" style="align-self:end">
+              <label><input type="checkbox" name="sendCustomerEmail" ${s.sendCustomerEmail !== false ? "checked" : ""}> ส่งอีเมลยืนยันคำขอให้ลูกค้าอัตโนมัติ (MailApp)</label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-tg-token">Telegram Bot Token (ไม่บังคับ)</label>
+              <input id="set-tg-token" name="notifyTelegramToken" type="text" value="${escapeHtml(s.notifyTelegramToken || "")}" placeholder="123456:ABC-DEF...">
+            </div>
+            <div class="form-group">
+              <label for="set-tg-chat">Telegram Chat ID</label>
+              <input id="set-tg-chat" name="notifyTelegramChatId" type="text" value="${escapeHtml(s.notifyTelegramChatId || "")}" placeholder="-100123456789">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-line-token">LINE Messaging API Channel Access Token (ไม่บังคับ)</label>
+              <input id="set-line-token" name="notifyLineToken" type="text" value="${escapeHtml(s.notifyLineToken || "")}" placeholder="Channel Access Token">
+            </div>
+            <div class="form-group">
+              <label for="set-line-target">LINE User / Group ID เป้าหมาย</label>
+              <input id="set-line-target" name="notifyLineTargetId" type="text" value="${escapeHtml(s.notifyLineTargetId || "")}" placeholder="Uxxxx / Cxxxx">
+            </div>
+          </div>
+
           ${statsInputs}
 
-          <div>
+          <div class="inline-actions" style="margin-top:0.4rem">
             <button type="submit" class="btn btn-accent">บันทึกการตั้งค่าเว็บไซต์</button>
+            ${window.SafesiriStorage.mode === "gas" ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="test-gas-notify">ทดสอบส่งแจ้งเตือน (Email / Telegram / LINE)</button>` : ""}
           </div>
         </form>
       </div>
@@ -466,8 +509,13 @@
           <div class="inline-actions">
             <button type="submit" class="btn btn-navy btn-sm">บันทึกการเชื่อมต่อและโหลดข้อมูลใหม่</button>
             <button type="button" class="btn btn-accent btn-sm" data-admin-action="sync-to-gas">ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets</button>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-action="check-gas-status">ตรวจสอบสถานะชีท (11 แท็บ)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-action="copy-gas-config">คัดลอกโค้ดสำหรับ config.js</button>
           </div>
         </form>
+        <div id="gas-status-box" style="margin-top:0.75rem;font-size:0.85rem;color:var(--color-muted)">
+          <span>เคล็ดลับใช้งานจริง: เมื่อทดสอบ URL แล้ว ให้นำไปวางในไฟล์ <code>public/js/config.js</code> เพื่อให้ลูกค้าทุกคนเชื่อมต่อ Google Sheets อัตโนมัติ</span>
+        </div>
       </div>
 
       <div class="admin-card">
@@ -679,6 +727,180 @@
     `;
   }
 
+  function renderRosterTab(db) {
+    const { getRosterExpiryMeta, ATTENDANCE_LABELS, formatThaiDate } = window.SafesiriUI;
+    const roster = db.roster || [];
+    const editingItem = editingRosterId ? roster.find((r) => r.id === editingRosterId) : null;
+    const formSource = editingItem || rosterPrefill || {};
+
+    const passedCount = roster.filter((r) => r.attendance === "passed").length;
+    const expiringCount = roster.filter((r) => getRosterExpiryMeta(r.expiryDate).state === "expiring").length;
+    const expiredCount = roster.filter((r) => getRosterExpiryMeta(r.expiryDate).state === "expired").length;
+
+    const q = rosterSearchFilter.trim().toLowerCase();
+    const filtered = roster.filter((r) => {
+      if (rosterExpiryFilter !== "ALL") {
+        const st = getRosterExpiryMeta(r.expiryDate).state;
+        if (st !== rosterExpiryFilter) return false;
+      }
+      if (!q) return true;
+      return `${r.fullName} ${r.company} ${r.employeeCode} ${r.courseTitle} ${r.certificateNo}`.toLowerCase().includes(q);
+    });
+
+    const courseOptions = db.courses
+      .map((c) => `<option value="${escapeHtml(c.id)}" ${formSource.courseId === c.id ? "selected" : ""}>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+      .join("");
+
+    const rows = filtered
+      .map((r) => {
+        const exp = getRosterExpiryMeta(r.expiryDate);
+        const attOpts = Object.keys(ATTENDANCE_LABELS)
+          .map((k) => `<option value="${k}" ${r.attendance === k ? "selected" : ""}>${ATTENDANCE_LABELS[k].label}</option>`)
+          .join("");
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(r.fullName)}</strong>
+              ${r.employeeCode ? `<small style="color:var(--color-muted)"> (${escapeHtml(r.employeeCode)})</small>` : ""}<br>
+              <small style="color:var(--color-muted)">${escapeHtml(r.company || "-")}</small>
+            </td>
+            <td>
+              <strong>${escapeHtml(r.courseTitle || "-")}</strong><br>
+              <small style="color:var(--color-muted)">อบรม: ${escapeHtml(formatThaiDate(r.trainingDate))}</small>
+            </td>
+            <td>
+              <select class="select-input" data-admin-action="roster-attendance" data-id="${escapeHtml(r.id)}">${attOpts}</select>
+            </td>
+            <td>
+              <strong>${escapeHtml(r.certificateNo || "-")}</strong><br>
+              <small style="color:var(--color-muted)">ออก: ${escapeHtml(formatThaiDate(r.issuedDate))}</small>
+            </td>
+            <td>
+              ${r.expiryDate ? `${escapeHtml(formatThaiDate(r.expiryDate))}<br>` : ""}
+              <span class="${exp.cls}">${exp.label}</span>
+            </td>
+            <td>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-roster" data-id="${escapeHtml(r.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-roster" data-id="${escapeHtml(r.id)}">ลบ</button>
+              </div>
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    return `
+      <div class="roster-kpi-grid" style="margin-bottom:1rem">
+        <div class="gate-stat-pill"><strong>${roster.length} คน</strong><span>รายชื่อทั้งหมด</span></div>
+        <div class="gate-stat-pill"><strong>${passedCount} คน</strong><span>ผ่านอบรม/มีวุฒิบัตร</span></div>
+        <div class="gate-stat-pill"><strong>${expiringCount} รายการ</strong><span>ใกล้หมดอายุ (≤ 60 วัน)</span></div>
+        <div class="gate-stat-pill"><strong>${expiredCount} รายการ</strong><span>หมดอายุแล้ว/ต้องทบทวน</span></div>
+      </div>
+
+      <div class="admin-card">
+        <h3>${editingItem ? "แก้ไขข้อมูลผู้เข้าอบรม & วุฒิบัตร" : "เพิ่มรายชื่อผู้เข้าอบรม (Roster)"}</h3>
+        <form id="admin-roster-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingItem ? editingItem.id : "")}">
+          <input type="hidden" name="registrationId" value="${escapeHtml(formSource.registrationId || "")}">
+          <input type="hidden" name="userId" value="${escapeHtml(formSource.userId || "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-fullname">ชื่อ-นามสกุลผู้เข้าอบรม <span class="req">*</span></label>
+              <input id="rst-fullname" name="fullName" type="text" required value="${escapeHtml(formSource.fullName || "")}" placeholder="เช่น นายสมชาย ใจดี">
+            </div>
+            <div class="form-group">
+              <label for="rst-company">บริษัท / หน่วยงาน</label>
+              <input id="rst-company" name="company" type="text" value="${escapeHtml(formSource.company || "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-empcode">รหัสพนักงาน / ตำแหน่ง</label>
+              <input id="rst-empcode" name="employeeCode" type="text" value="${escapeHtml(formSource.employeeCode || "")}" placeholder="เช่น EMP-001">
+            </div>
+            <div class="form-group">
+              <label for="rst-phone">เบอร์โทร / อีเมล</label>
+              <input id="rst-phone" name="phone" type="text" value="${escapeHtml(formSource.phone || "")}" placeholder="08X-XXX-XXXX">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-course">หลักสูตรอบรม <span class="req">*</span></label>
+              <select id="rst-course" name="courseId" required>${courseOptions}</select>
+            </div>
+            <div class="form-group">
+              <label for="rst-traindate">วันที่อบรม</label>
+              <input id="rst-traindate" name="trainingDate" type="date" value="${escapeHtml(formSource.trainingDate || "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-att">สถานะการเข้าอบรม</label>
+              <select id="rst-att" name="attendance">
+                ${Object.keys(ATTENDANCE_LABELS)
+                  .map((k) => `<option value="${k}" ${(formSource.attendance || "registered") === k ? "selected" : ""}>${ATTENDANCE_LABELS[k].label}</option>`)
+                  .join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rst-cert">เลขที่วุฒิบัตร</label>
+              <input id="rst-cert" name="certificateNo" type="text" value="${escapeHtml(formSource.certificateNo || "")}" placeholder="เช่น THO-2569-001">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-issued">วันที่ออกวุฒิบัตร</label>
+              <input id="rst-issued" name="issuedDate" type="date" value="${escapeHtml(formSource.issuedDate || "")}">
+            </div>
+            <div class="form-group">
+              <label for="rst-expiry">วันหมดอายุ / กำหนดทบทวน</label>
+              <input id="rst-expiry" name="expiryDate" type="date" value="${escapeHtml(formSource.expiryDate || "")}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rst-notes">หมายเหตุ</label>
+            <input id="rst-notes" name="notes" type="text" value="${escapeHtml(formSource.notes || "")}" placeholder="เช่น บทบาทในที่อับอากาศ, รอบทบทวน 1 ปี">
+          </div>
+          <div style="display:flex;gap:0.5rem">
+            <button type="submit" class="btn btn-accent btn-sm">${editingItem ? "บันทึกการแก้ไข" : "+ เพิ่มรายชื่อผู้เข้าอบรม"}</button>
+            ${(editingItem || rosterPrefill) ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-roster">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
+      <div class="admin-toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;flex:1">
+          <div class="search-box" style="max-width:300px">
+            <input id="admin-roster-search" type="search" value="${escapeHtml(rosterSearchFilter)}" placeholder="ค้นหาชื่อ, บริษัท, เลขที่วุฒิบัตร...">
+          </div>
+          <select id="admin-roster-expiry-filter" class="select-input">
+            <option value="ALL" ${rosterExpiryFilter === "ALL" ? "selected" : ""}>ทุกสถานะวันหมดอายุ</option>
+            <option value="expiring" ${rosterExpiryFilter === "expiring" ? "selected" : ""}>ใกล้หมดอายุ (≤ 60 วัน)</option>
+            <option value="expired" ${rosterExpiryFilter === "expired" ? "selected" : ""}>หมดอายุแล้ว</option>
+            <option value="valid" ${rosterExpiryFilter === "valid" ? "selected" : ""}>ปกติ</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-navy btn-sm" data-admin-action="export-roster-csv">ส่งออก Roster CSV (Excel)</button>
+      </div>
+
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ผู้เข้าอบรม / บริษัท</th>
+              <th>หลักสูตร &amp; วันอบรม</th>
+              <th>สถานะเข้าเรียน</th>
+              <th>วุฒิบัตร</th>
+              <th>วันหมดอายุ / ทบทวน</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>${rows || `<tr><td colspan="6" style="text-align:center">ยังไม่มีข้อมูลรายชื่อผู้เข้าอบรม</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
   function renderMembersTab(db) {
     const members = db.members || [];
     const assessments = db.assessments || [];
@@ -759,6 +981,7 @@
     else if (activeTab === "laws") body.innerHTML = renderLawsTab(db);
     else if (activeTab === "factors") body.innerHTML = renderFactorsTab(db);
     else if (activeTab === "registrations") body.innerHTML = renderRegistrationsTab(db);
+    else if (activeTab === "roster") body.innerHTML = renderRosterTab(db);
     else if (activeTab === "members") body.innerHTML = renderMembersTab(db);
     else body.innerHTML = renderSettingsTab(db);
   }
@@ -825,12 +1048,25 @@
     document.getElementById("edit-course-image-file").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      if (file.size > 900 * 1024) {
+      const isGas = window.SafesiriStorage.mode === "gas";
+      if (!isGas && file.size > 900 * 1024) {
         showToast("รูปภาพมีขนาดใหญ่กว่า 900KB อาจทำให้การบันทึกช้า", "error");
       }
       const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("edit-course-image-url").value = String(reader.result || "");
+      reader.onload = async () => {
+        const dataUrl = String(reader.result || "");
+        if (isGas) {
+          try {
+            showToast("กำลังอัปโหลดรูปภาพไปยัง Google Drive...");
+            const driveUrl = await window.SafesiriStorage.uploadCourseImage(file.name, file.type, dataUrl);
+            document.getElementById("edit-course-image-url").value = driveUrl;
+            showToast("อัปโหลดรูปภาพขึ้น Google Drive เรียบร้อยแล้ว");
+          } catch (err) {
+            showToast(`อัปโหลดรูปขึ้น Drive ไม่สำเร็จ: ${err.message}`, "error");
+          }
+        } else {
+          document.getElementById("edit-course-image-url").value = dataUrl;
+        }
       };
       reader.readAsDataURL(file);
     });
@@ -885,23 +1121,68 @@
           reInput.focus();
           reInput.setSelectionRange(caret, caret);
         }
+      } else if (e.target.id === "admin-roster-search") {
+        rosterSearchFilter = e.target.value;
+        const caret = e.target.selectionStart;
+        renderAdminConsole(getState().db);
+        const reInput = document.getElementById("admin-roster-search");
+        if (reInput) {
+          reInput.focus();
+          reInput.setSelectionRange(caret, caret);
+        }
       }
     });
 
     body.addEventListener("change", async (e) => {
       const action = e.target.dataset.adminAction;
+      if (e.target.id === "admin-roster-expiry-filter") {
+        rosterExpiryFilter = e.target.value;
+        renderAdminConsole(getState().db);
+        return;
+      }
       if (action === "reg-status") {
         const id = e.target.dataset.id;
         const nextDb = JSON.parse(JSON.stringify(getState().db));
         const reg = nextDb.registrations.find((r) => r.id === id);
         if (reg) {
-          reg.status = e.target.value;
+          const prevStatus = reg.status;
+          const nextStatus = e.target.value;
+          reg.status = nextStatus;
+
+          // Restore or re-deduct seats on Public schedule when cancelling / uncancelling
+          if (reg.type === "Public" && reg.scheduleId) {
+            const sch = nextDb.schedules.find((s) => s.id === reg.scheduleId);
+            if (sch) {
+              const seats = Math.max(1, Number(reg.seats || 1));
+              if (prevStatus !== "cancelled" && nextStatus === "cancelled") {
+                sch.seatsLeft = Math.min(Number(sch.capacity || 999), Number(sch.seatsLeft || 0) + seats);
+              } else if (prevStatus === "cancelled" && nextStatus !== "cancelled") {
+                sch.seatsLeft = Math.max(0, Number(sch.seatsLeft || 0) - seats);
+              }
+              if (sch.status !== "closed") {
+                if (sch.seatsLeft <= 0) sch.status = "full";
+                else if (sch.seatsLeft <= 5) sch.status = "almost_full";
+                else sch.status = "open";
+              }
+            }
+          }
+
           try {
             await commitDb(nextDb);
             showToast("อัปเดตสถานะผู้สมัครแล้ว");
           } catch (err) {
             showToast(`อัปเดตสถานะไม่สำเร็จ: ${err.message}`, "error");
           }
+        }
+      } else if (action === "roster-attendance") {
+        const id = e.target.dataset.id;
+        const nextDb = JSON.parse(JSON.stringify(getState().db));
+        const item = (nextDb.roster || []).find((r) => r.id === id);
+        if (item) {
+          item.attendance = e.target.value;
+          await commitDb(nextDb);
+          renderAdminConsole(getState().db);
+          showToast("อัปเดตสถานะผู้เข้าอบรมแล้ว");
         }
       }
       if (e.target.id === "import-json-input") {
@@ -1009,6 +1290,50 @@
           if (editingFactorId === id) editingFactorId = null;
           renderAdminConsole(getState().db);
           showToast("ลบตัวเลือกแบบประเมินแล้ว");
+        } else if (action === "reg-to-roster") {
+          const reg = db.registrations.find((r) => r.id === id);
+          if (reg) {
+            const sch = reg.scheduleId ? db.schedules.find((s) => s.id === reg.scheduleId) : null;
+            editingRosterId = null;
+            rosterPrefill = {
+              registrationId: reg.id,
+              userId: reg.userId || "",
+              company: reg.company || "",
+              courseId: reg.courseId || "",
+              trainingDate: sch ? sch.startDate : "",
+              notes: `จากใบสมัคร ${reg.bookingRef || reg.id}`
+            };
+            activeTab = "roster";
+            renderAdminConsole(db);
+          }
+        } else if (action === "edit-roster") {
+          editingRosterId = id;
+          rosterPrefill = null;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-roster") {
+          editingRosterId = null;
+          rosterPrefill = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-roster") {
+          if (!window.confirm("ต้องการลบรายชื่อผู้เข้าอบรมนี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.roster = (nextDb.roster || []).filter((r) => r.id !== id);
+          await commitDb(nextDb);
+          if (editingRosterId === id) editingRosterId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบรายชื่อผู้เข้าอบรมแล้ว");
+        } else if (action === "export-roster-csv") {
+          const header = ["ID", "รหัสพนักงาน", "ชื่อ-นามสกุล", "บริษัท", "เบอร์โทร", "หลักสูตร", "วันที่อบรม", "สถานะ", "เลขที่วุฒิบัตร", "วันที่ออก", "วันหมดอายุ", "หมายเหตุ"];
+          const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
+          const lines = [header.map(csvCell).join(",")];
+          (db.roster || []).forEach((r) => {
+            lines.push([
+              r.id, r.employeeCode, r.fullName, r.company, r.phone,
+              r.courseTitle, r.trainingDate, r.attendance, r.certificateNo,
+              r.issuedDate, r.expiryDate, r.notes
+            ].map(csvCell).join(","));
+          });
+          downloadFile("safesiri-roster.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
         } else if (action === "delete-reg") {
           if (!window.confirm("ลบรายการลงทะเบียนนี้?")) return;
           const nextDb = JSON.parse(JSON.stringify(db));
@@ -1017,12 +1342,12 @@
           renderAdminConsole(getState().db);
           showToast("ลบรายการลงทะเบียนแล้ว");
         } else if (action === "export-reg-csv") {
-          const header = ["ID", "วันที่ส่ง", "รูปแบบ", "หลักสูตร", "รอบอบรม", "จำนวนท่าน", "ชื่อผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หมายเหตุ", "สถานะ"];
+          const header = ["ID", "รหัสอ้างอิง", "วันที่ส่ง", "รูปแบบ", "หลักสูตร", "รอบอบรม", "จำนวนท่าน", "ชื่อผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หมายเหตุ", "สถานะ"];
           const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
           const lines = [header.map(csvCell).join(",")];
           db.registrations.forEach((r) => {
             lines.push([
-              r.id, r.createdAt, r.type, r.courseTitle, r.scheduleLabel,
+              r.id, r.bookingRef || "", r.createdAt, r.type, r.courseTitle, r.scheduleLabel,
               r.seats, r.fullName, r.company, r.phone, r.email, r.notes,
               REG_STATUS_LABELS[r.status] || r.status
             ].map(csvCell).join(","));
@@ -1035,6 +1360,43 @@
           }
           await window.SafesiriStorage.syncToGas(db);
           showToast("ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อยแล้ว");
+        } else if (action === "check-gas-status") {
+          if (window.SafesiriStorage.mode !== "gas") {
+            showToast("กรุณาเชื่อมต่อ Google Apps Script Web App URL ให้สำเร็จก่อน", "error");
+            return;
+          }
+          const st = await window.SafesiriStorage.getGasSchemaStatus();
+          const box = document.getElementById("gas-status-box");
+          if (box) {
+            const countChips = Object.keys(st.counts || {})
+              .map((k) => `<span class="badge">${escapeHtml(k)}: ${Number(st.counts[k])}</span>`)
+              .join(" ");
+            box.innerHTML = `
+              <div class="helper-box" style="margin-top:0.5rem">
+                <strong>เชื่อมต่อไฟล์:</strong> ${escapeHtml(st.spreadsheetName || "Google Sheet")}
+                ${st.spreadsheetUrl ? `(<a href="${escapeHtml(st.spreadsheetUrl)}" target="_blank" rel="noopener">เปิดชีท</a>)` : ""}<br>
+                <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.45rem">${countChips}</div>
+                ${(st.missingSheets && st.missingSheets.length) ? `<p class="form-error" style="margin:0.45rem 0 0">แท็บที่ยังไม่มี (กรุณารัน setupDatabase ใน Apps Script): ${escapeHtml(st.missingSheets.join(", "))}</p>` : ""}
+              </div>`;
+          }
+          showToast("ตรวจสอบสถานะ Google Sheets เรียบร้อยแล้ว");
+        } else if (action === "test-gas-notify") {
+          const res = await window.SafesiriStorage.testGasNotification();
+          const r = res.results || {};
+          const sent = [];
+          if (r.adminEmail) sent.push("Email ทีมงาน");
+          if (r.telegram) sent.push("Telegram");
+          if (r.line) sent.push("LINE");
+          showToast(sent.length ? `ส่งแจ้งเตือนทดสอบสำเร็จ: ${sent.join(", ")}` : "ยังไม่ได้ตั้งค่าช่องทางแจ้งเตือน หรือส่งไม่สำเร็จ", sent.length ? "success" : "error");
+        } else if (action === "copy-gas-config") {
+          const gasUrl = window.SafesiriStorage.getGasUrl();
+          if (!gasUrl) {
+            showToast("กรุณากรอก Google Apps Script Web App URL ก่อน", "error");
+            return;
+          }
+          const snippet = `window.SafesiriConfig = {\n  GAS_WEB_APP_URL: "${gasUrl}"\n};`;
+          await navigator.clipboard.writeText(snippet);
+          showToast("คัดลอกโค้ดสำหรับวางใน public/js/config.js แล้ว");
         } else if (action === "export-json") {
           downloadFile("safesiri-backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
         } else if (action === "reset-default") {
@@ -1123,6 +1485,12 @@
           s.lineId = String(fd.get("lineId") || "").trim();
           s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
           s.address = String(fd.get("address") || "").trim();
+          s.notifyEmail = String(fd.get("notifyEmail") || "").trim();
+          s.sendCustomerEmail = fd.get("sendCustomerEmail") === "on";
+          s.notifyTelegramToken = String(fd.get("notifyTelegramToken") || "").trim();
+          s.notifyTelegramChatId = String(fd.get("notifyTelegramChatId") || "").trim();
+          s.notifyLineToken = String(fd.get("notifyLineToken") || "").trim();
+          s.notifyLineTargetId = String(fd.get("notifyLineTargetId") || "").trim();
           s.stats = [0, 1, 2, 3].map((idx) => ({
             label: String(fd.get(`statLabel${idx}`) || "").trim(),
             value: String(fd.get(`statValue${idx}`) || "").trim()
@@ -1138,6 +1506,41 @@
           await commitDb(updatedDb, true);
           e.target.reset();
           showToast("เปลี่ยนรหัสผ่าน Admin เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-roster-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const courseId = String(fd.get("courseId") || "");
+          const course = db.courses.find((c) => c.id === courseId);
+          const existingItem = existingId ? (db.roster || []).find((r) => r.id === existingId) : null;
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("rst"),
+            registrationId: String(fd.get("registrationId") || ""),
+            userId: String(fd.get("userId") || ""),
+            company: String(fd.get("company") || "").trim(),
+            employeeCode: String(fd.get("employeeCode") || "").trim(),
+            fullName: String(fd.get("fullName") || "").trim(),
+            phone: String(fd.get("phone") || "").trim(),
+            email: existingItem ? (existingItem.email || "") : "",
+            courseId,
+            courseTitle: course ? course.title : "",
+            scheduleId: "",
+            trainingDate: String(fd.get("trainingDate") || ""),
+            attendance: String(fd.get("attendance") || "registered"),
+            certificateNo: String(fd.get("certificateNo") || "").trim(),
+            issuedDate: String(fd.get("issuedDate") || ""),
+            expiryDate: String(fd.get("expiryDate") || ""),
+            notes: String(fd.get("notes") || "").trim()
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.roster = nextDb.roster || [];
+          const idx = nextDb.roster.findIndex((r) => r.id === item.id);
+          if (idx >= 0) nextDb.roster[idx] = item;
+          else nextDb.roster.unshift(item);
+          await commitDb(nextDb);
+          editingRosterId = null;
+          rosterPrefill = null;
+          renderAdminConsole(getState().db);
+          showToast("บันทึกข้อมูลผู้เข้าอบรมเรียบร้อยแล้ว");
         } else if (e.target.id === "admin-law-form") {
           const fd = new FormData(e.target);
           const existingId = String(fd.get("id") || "");

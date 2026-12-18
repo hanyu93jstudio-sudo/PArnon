@@ -7,5 +7,5 @@
  * 3. หากเว้นว่างไว้ ระบบจะใช้ Local Server (data/db.json) หรือ LocalStorage อัตโนมัติ
  */
 window.SafesiriConfig = {
-  GAS_WEB_APP_URL: ""
+  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbyFMkPpUgBZIE-oLb7bOdlZHhfmn4Hc5ywT7UCTOUZl0ce3aTDGUBOXSqyXPiUrxRBUbA/exec"
 };

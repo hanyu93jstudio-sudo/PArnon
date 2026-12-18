@@ -1,5 +1,16 @@
 (function () {
-  const { renderAll, openCourseDetailModal, populateRegistrationForm, openMemberPortalModal, evaluateFactoryAssessment, renderAssessmentResults, renderLawsSection, formatThaiDateRange, showToast } = window.SafesiriUI;
+  const {
+    renderAll,
+    openCourseDetailModal,
+    populateRegistrationForm,
+    openBookingReceiptModal,
+    openMemberPortalModal,
+    evaluateFactoryAssessment,
+    renderAssessmentResults,
+    renderLawsSection,
+    formatThaiDateRange,
+    showToast
+  } = window.SafesiriUI;
 
   const state = {
     db: null,
@@ -59,12 +70,35 @@
   }
 
   function setAuthModalMode(mode) {
-    const isReg = mode !== "login";
-    document.querySelectorAll(".auth-mode-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.authMode === (isReg ? "register" : "login")));
-    document.getElementById("member-register-form").hidden = !isReg;
-    document.getElementById("member-login-form").hidden = isReg;
+    const targetMode = mode === "login" || mode === "forgot" ? mode : "register";
+    document.querySelectorAll(".auth-mode-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.authMode === targetMode));
+    document.getElementById("member-register-form").hidden = targetMode !== "register";
+    document.getElementById("member-login-form").hidden = targetMode !== "login";
+    document.getElementById("member-forgot-form").hidden = targetMode !== "forgot";
     document.getElementById("mem-reg-error").hidden = true;
     document.getElementById("mem-login-error").hidden = true;
+    const forgotErr = document.getElementById("mem-forgot-error");
+    const forgotOk = document.getElementById("mem-forgot-success");
+    if (forgotErr) forgotErr.hidden = true;
+    if (forgotOk) forgotOk.hidden = true;
+
+    if (targetMode === "forgot") {
+      const isGas = window.SafesiriStorage.mode === "gas";
+      const otpRow = document.getElementById("forgot-otp-row");
+      const phoneRow = document.getElementById("forgot-phone-row");
+      const otpInput = document.getElementById("forgot-otp");
+      const phoneInput = document.getElementById("forgot-phone");
+      const hintEl = document.getElementById("forgot-mode-hint");
+      if (otpRow) otpRow.hidden = !isGas;
+      if (phoneRow) phoneRow.hidden = isGas;
+      if (otpInput) otpInput.required = isGas;
+      if (phoneInput) phoneInput.required = !isGas;
+      if (hintEl) {
+        hintEl.textContent = isGas
+          ? "กรอกอีเมลแล้วกด 'ขอรหัส OTP' ระบบจะส่งรหัส 6 หลักไปยังอีเมลของท่าน"
+          : "กรอกอีเมลและเบอร์โทรศัพท์ที่ลงทะเบียนไว้เพื่อยืนยันตัวตนและตั้งรหัสผ่านใหม่";
+      }
+    }
   }
 
   function openMemberAuthModal(mode, afterAction) {
@@ -231,7 +265,56 @@
       if (action === "open-member-auth") {
         openMemberAuthModal(trigger.dataset.mode || "register", trigger.dataset.after || null);
       } else if (action === "open-member-portal") {
-        openMemberPortalModal(state.db, state.currentUser);
+        openMemberPortalModal(state.db, state.currentUser, "overview");
+      } else if (action === "load-saved-assessment") {
+        const asm = (state.db.assessments || []).find((a) => a.id === trigger.dataset.assessmentId);
+        if (asm) {
+          state.quizBusinessType = String(asm.businessType || "2");
+          state.quizHeadcount = Number(asm.headcount || 30);
+          const factorIds = Array.isArray(asm.selectedFactorIds)
+            ? asm.selectedFactorIds
+            : (Array.isArray(asm.selectedFactorIds_json) ? asm.selectedFactorIds_json : []);
+          state.quizSelectedFactors = new Set(factorIds);
+          document.getElementById("quiz-business-type").value = state.quizBusinessType;
+          document.getElementById("quiz-headcount").value = String(state.quizHeadcount);
+          document.getElementById("member-portal-dialog").close();
+          renderAll(state.db, state);
+          document.getElementById("assessment-results-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+          showToast("โหลดผลประเมินย้อนหลังเรียบร้อยแล้ว");
+        }
+      } else if (action === "quote-saved-assessment") {
+        const asm = (state.db.assessments || []).find((a) => a.id === trigger.dataset.assessmentId);
+        if (asm) {
+          const factorIds = Array.isArray(asm.selectedFactorIds)
+            ? asm.selectedFactorIds
+            : (Array.isArray(asm.selectedFactorIds_json) ? asm.selectedFactorIds_json : []);
+          const res = evaluateFactoryAssessment(state.db, {
+            quizBusinessType: String(asm.businessType || "2"),
+            quizHeadcount: Number(asm.headcount || 30),
+            quizSelectedFactors: new Set(factorIds)
+          });
+          const courseSummary = res.courses.map((c) => `${c.code} ${c.title}`).join(", ");
+          const inspectSummary = res.inspections.slice(0, 4).join(" / ");
+          const summaryNote = [
+            `[ขอใบเสนอราคาจากประวัติผลประเมินโรงงาน]`,
+            `ประเภทกิจการ: บัญชี ${res.businessType}, ลูกจ้างราว ${res.headcount} คน`,
+            `หลักสูตรที่เข้าข่าย: ${courseSummary || "-"}`,
+            `การตรวจรับรองความปลอดภัย: ${inspectSummary || "-"}`
+          ].join("\n");
+          document.getElementById("member-portal-dialog").close();
+          populateRegistrationForm(state.db, {
+            type: "In-House",
+            courseId: res.courses[0] ? res.courses[0].id : undefined,
+            seats: Math.min(res.headcount, 30),
+            notes: summaryNote,
+            currentUser: state.currentUser
+          });
+        }
+      } else if (action === "view-booking-receipt") {
+        const reg = (state.db.registrations || []).find((r) => r.id === trigger.dataset.regId);
+        if (reg) {
+          openBookingReceiptModal(state.db, reg);
+        }
       } else if (action === "member-logout") {
         await window.SafesiriStorage.logoutUser();
         state.currentUser = null;
@@ -379,6 +462,142 @@
       }
     });
 
+    // Member Forgot Password (OTP & Reset)
+    document.getElementById("send-forgot-otp-btn").addEventListener("click", async () => {
+      const email = document.getElementById("forgot-email").value.trim();
+      const errEl = document.getElementById("mem-forgot-error");
+      const okEl = document.getElementById("mem-forgot-success");
+      errEl.hidden = true;
+      okEl.hidden = true;
+      if (!email) {
+        errEl.textContent = "กรุณากรอกอีเมลก่อนขอรหัส OTP";
+        errEl.hidden = false;
+        return;
+      }
+      try {
+        const res = await window.SafesiriStorage.requestPasswordReset(email);
+        okEl.textContent = res.message || "ส่งรหัส OTP ไปยังอีเมลของท่านแล้ว";
+        okEl.hidden = false;
+      } catch (err) {
+        errEl.textContent = err.message || "ไม่สามารถส่งรหัส OTP ได้";
+        errEl.hidden = false;
+      }
+    });
+
+    document.getElementById("member-forgot-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("mem-forgot-error");
+      const okEl = document.getElementById("mem-forgot-success");
+      errEl.hidden = true;
+      okEl.hidden = true;
+      const fd = new FormData(e.target);
+      try {
+        state.db = await window.SafesiriStorage.confirmPasswordReset(state.db, {
+          email: fd.get("email"),
+          code: fd.get("code"),
+          phone: fd.get("phone"),
+          newPassword: fd.get("newPassword")
+        });
+        e.target.reset();
+        setAuthModalMode("login");
+        showToast("ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว สามารถเข้าสู่ระบบได้ทันที");
+      } catch (err) {
+        errEl.textContent = err.message || "ตั้งรหัสผ่านใหม่ไม่สำเร็จ";
+        errEl.hidden = false;
+      }
+    });
+
+    // Member Portal Tabs & Forms
+    document.getElementById("member-portal-tabs").addEventListener("click", (e) => {
+      const tabBtn = e.target.closest("[data-member-tab]");
+      if (!tabBtn || !state.currentUser) return;
+      openMemberPortalModal(state.db, state.currentUser, tabBtn.dataset.memberTab);
+    });
+
+    document.getElementById("member-portal-body").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      const fd = new FormData(e.target);
+      if (e.target.id === "member-add-roster-form") {
+        const courseId = String(fd.get("courseId") || "");
+        const course = state.db.courses.find((c) => c.id === courseId);
+        const entry = {
+          id: window.SafesiriStorage.generateId("rst"),
+          registrationId: "",
+          userId: state.currentUser.id,
+          company: state.currentUser.company || "",
+          employeeCode: String(fd.get("employeeCode") || "").trim(),
+          fullName: String(fd.get("fullName") || "").trim(),
+          phone: String(fd.get("phone") || "").trim(),
+          email: "",
+          courseId,
+          courseTitle: course ? course.title : "",
+          scheduleId: "",
+          trainingDate: String(fd.get("trainingDate") || ""),
+          attendance: "registered",
+          certificateNo: "",
+          issuedDate: "",
+          expiryDate: "",
+          notes: String(fd.get("notes") || "").trim()
+        };
+        try {
+          state.db = await window.SafesiriStorage.addRosterEntry(state.db, entry);
+          openMemberPortalModal(state.db, state.currentUser, "roster");
+          showToast("เพิ่มรายชื่อผู้เข้าอบรมเรียบร้อยแล้ว");
+        } catch (err) {
+          showToast(err.message || "บันทึกรายชื่อไม่สำเร็จ", "error");
+        }
+      } else if (e.target.id === "member-profile-form") {
+        try {
+          const res = await window.SafesiriStorage.updateMemberProfile(state.db, state.currentUser.id, {
+            fullName: fd.get("fullName"),
+            company: fd.get("company"),
+            phone: fd.get("phone")
+          });
+          state.currentUser = res.user;
+          state.db = res.db;
+          renderAll(state.db, state);
+          openMemberPortalModal(state.db, state.currentUser, "profile");
+          showToast("อัปเดตข้อมูลสมาชิกเรียบร้อยแล้ว");
+        } catch (err) {
+          showToast(err.message || "อัปเดตข้อมูลไม่สำเร็จ", "error");
+        }
+      } else if (e.target.id === "member-change-pw-form") {
+        try {
+          state.db = await window.SafesiriStorage.changeMemberPassword(
+            state.db,
+            state.currentUser.id,
+            String(fd.get("currentPassword") || ""),
+            String(fd.get("newPassword") || "")
+          );
+          e.target.reset();
+          showToast("เปลี่ยนรหัสผ่านเรียบร้อยแล้ว");
+        } catch (err) {
+          showToast(err.message || "เปลี่ยนรหัสผ่านไม่สำเร็จ", "error");
+        }
+      }
+    });
+
+    // Booking Receipt Actions
+    document.getElementById("copy-booking-ref-btn").addEventListener("click", async (e) => {
+      const ref = e.currentTarget.dataset.bookingRef || "";
+      if (!ref) return;
+      try {
+        await navigator.clipboard.writeText(ref);
+        showToast(`คัดลอกรหัสอ้างอิง ${ref} แล้ว`);
+      } catch (_err) {
+        showToast(`รหัสอ้างอิง: ${ref}`);
+      }
+    });
+
+    document.getElementById("print-booking-receipt-btn").addEventListener("click", () => {
+      document.body.classList.add("print-receipt");
+      window.print();
+    });
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("print-receipt");
+    });
+
     // Registration Form Submit
     document.getElementById("registration-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -388,11 +607,15 @@
       const type = String(fd.get("type") || "Public");
       const course = state.db.courses.find((c) => c.id === courseId);
       const sch = state.db.schedules.find((s) => s.id === scheduleId);
+      const now = new Date();
+      const ym = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const bookingRef = `SS-${ym}-${Math.floor(1000 + Math.random() * 9000)}`;
 
       const entry = {
         id: window.SafesiriStorage.generateId("reg"),
+        bookingRef,
         userId: state.currentUser ? state.currentUser.id : "",
-        createdAt: new Date().toISOString(),
+        createdAt: now.toISOString(),
         type,
         courseId,
         courseTitle: course ? course.title : "",
@@ -410,11 +633,13 @@
       };
 
       try {
-        state.db = await window.SafesiriStorage.addRegistration(state.db, entry);
+        const result = await window.SafesiriStorage.addRegistration(state.db, entry);
+        state.db = result.db;
         renderAll(state.db, state);
         e.target.reset();
         document.getElementById("registration-dialog").close();
-        showToast("ส่งข้อมูลการลงทะเบียนเรียบร้อยแล้ว เจ้าหน้าที่จะติดต่อกลับโดยเร็ว");
+        openBookingReceiptModal(state.db, result.entry || entry, result.notifications);
+        showToast("ส่งข้อมูลการลงทะเบียนเรียบร้อยแล้ว");
       } catch (err) {
         showToast(err.message || "ส่งข้อมูลการลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
       }

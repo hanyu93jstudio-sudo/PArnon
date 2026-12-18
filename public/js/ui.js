@@ -343,10 +343,10 @@
           if (parsed.protocol === "http:" || parsed.protocol === "https:") safeFbUrl = parsed.href;
         } catch (_err) {}
       }
-      const showFloating = s.floatingLogoEnabled !== false && Boolean(safeFbUrl);
+      const showFloating = s.floatingLogoEnabled !== false;
       floatingEl.hidden = !showFloating;
       if (showFloating) {
-        floatingEl.href = safeFbUrl;
+        floatingEl.href = safeFbUrl || "https://www.facebook.com";
         const floatImg = document.getElementById("floating-fb-img");
         if (floatImg) floatImg.src = logoSrc;
         const floatTip = document.getElementById("floating-fb-tooltip");

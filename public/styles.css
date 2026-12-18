@@ -2793,6 +2793,26 @@ dialog.modal.is-closing::backdrop {
 }
 
 /* Floating Bottom-Right Brand Logo -> Facebook */
+@keyframes floatingLogoBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes floatingLogoHalo {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.15;
+    transform: scale(1.16);
+  }
+}
+
 .floating-fb-logo {
   position: fixed;
   right: 1.25rem;
@@ -2801,24 +2821,35 @@ dialog.modal.is-closing::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
+  width: 62px;
+  height: 62px;
   padding: 3px;
   border-radius: 50%;
   background: linear-gradient(135deg, #F5E7C4 0%, #D4D9E2 48%, #C89B3C 100%);
   box-shadow:
     0 14px 32px -6px rgba(15, 17, 22, 0.28),
-    0 4px 12px rgba(134, 92, 17, 0.20),
+    0 4px 12px rgba(134, 92, 17, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.96);
   text-decoration: none;
   cursor: pointer;
+  animation: floatingLogoBob 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   transition: transform 0.22s var(--ease-spring-soft), box-shadow 0.22s var(--ease-out-quart);
 }
+.floating-fb-logo::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(200, 155, 60, 0.52);
+  pointer-events: none;
+  animation: floatingLogoHalo 3.2s ease-in-out infinite;
+}
 .floating-fb-logo:hover {
-  transform: translateY(-3px) scale(1.05);
+  animation-play-state: paused;
+  transform: translateY(-4px) scale(1.07);
   box-shadow:
     0 20px 38px -6px rgba(15, 17, 22, 0.34),
-    0 6px 16px rgba(134, 92, 17, 0.28),
+    0 6px 18px rgba(134, 92, 17, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 .floating-fb-logo:active {

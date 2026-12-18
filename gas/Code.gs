@@ -32,7 +32,7 @@ var JSON_ARRAY_FIELDS = {
   formats: true, deliverables: true, syllabus: true, actions: true,
   inspections: true, courseIds: true, lawIds: true, stats: true
 };
-var IMAGE_FOLDER_NAME = "SAFESIRI Course Images";
+var IMAGE_FOLDER_NAME = "The One safety Course Images";
 
 function getSpreadsheet_() {
   return SpreadsheetApp.getActiveSpreadsheet();
@@ -195,7 +195,7 @@ function setupDatabase() {
     writeSheetObjects_(ss, SHEET_NAMES.USERS, HEADERS.Users, [{
       id: "usr-admin-1",
       username: "admin",
-      email: "jorpor@safesiri.com",
+      email: "contact@theonesafety.com",
       phone: "091-887-5136",
       password_hash: hash,
       salt: salt,
@@ -233,11 +233,11 @@ function setupDatabase() {
       primaryPhone: "091-887-5136",
       inhousePhone: "083-939-9514",
       irataPhone: "082-838-9541",
-      email: "jorpor@safesiri.com",
-      lineId: "@safesiri",
+      email: "contact@theonesafety.com",
+      lineId: "@theonesafety",
       address: "อาคาร A ชั้น 3 ศูนย์การค้า ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ ศูนย์รังสิต) จ.ปทุมธานี 12120",
       taxBenefitNote: "สถานประกอบการสามารถนำค่าใช้จ่ายในการฝึกอบรมไปลดหย่อนภาษีได้ 200% ตามกฎหมาย",
-      notifyEmail: "jorpor@safesiri.com",
+      notifyEmail: "contact@theonesafety.com",
       sendCustomerEmail: true,
       notifyTelegramToken: "",
       notifyTelegramChatId: "",

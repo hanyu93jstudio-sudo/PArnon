@@ -13,10 +13,19 @@
     const base = clone(window.SafesiriSeed);
     const merged = Object.assign({}, base, raw || {});
     merged.siteSettings = Object.assign({}, base.siteSettings, (raw && raw.siteSettings) || {});
+    if (merged.siteSettings.email === "jorpor@safesiri.com") merged.siteSettings.email = "contact@theonesafety.com";
+    if (merged.siteSettings.notifyEmail === "jorpor@safesiri.com") merged.siteSettings.notifyEmail = "contact@theonesafety.com";
+    if (merged.siteSettings.lineId === "@safesiri") merged.siteSettings.lineId = "@theonesafety";
+    if (String(merged.siteSettings.brandName || "").toUpperCase() === "SAFESIRI") merged.siteSettings.brandName = "The One safety";
     merged.adminAuth = Object.assign({}, base.adminAuth, (raw && raw.adminAuth) || {});
     merged.categories = Array.isArray(raw && raw.categories) && raw.categories.length ? raw.categories : base.categories;
     merged.courses = Array.isArray(raw && raw.courses) && raw.courses.length ? raw.courses : base.courses;
-    merged.schedules = Array.isArray(raw && raw.schedules) ? raw.schedules : base.schedules;
+    merged.schedules = (Array.isArray(raw && raw.schedules) ? raw.schedules : base.schedules).map((sch) => {
+      if (sch && typeof sch.location === "string" && /safesiri/i.test(sch.location)) {
+        return Object.assign({}, sch, { location: sch.location.replace(/safesiri/gi, "The One safety") });
+      }
+      return sch;
+    });
     merged.registrations = Array.isArray(raw && raw.registrations) ? raw.registrations : [];
     merged.safetyLaws = Array.isArray(raw && raw.safetyLaws) && raw.safetyLaws.length ? raw.safetyLaws : base.safetyLaws;
     merged.complianceFactors = Array.isArray(raw && raw.complianceFactors) && raw.complianceFactors.length ? raw.complianceFactors : base.complianceFactors;
@@ -333,7 +342,7 @@
           const adminUser = {
             id: "usr-admin-1",
             username: db.adminAuth.username,
-            email: db.siteSettings.email || "admin@safesiri.com",
+            email: db.siteSettings.email || "admin@theonesafety.com",
             phone: db.siteSettings.primaryPhone || "",
             fullName: "Admin The One safety",
             company: "",

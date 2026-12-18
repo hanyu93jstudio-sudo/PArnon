@@ -90,7 +90,7 @@ try {
   throw
 }
 
-Write-Host "Safesiri Course App running at $prefix" -ForegroundColor Green
+Write-Host "The One safety Course App running at $prefix" -ForegroundColor Green
 Write-Host "Database file: $DbPath" -ForegroundColor Cyan
 Write-Host "Press Ctrl+C to stop the server." -ForegroundColor Yellow
 

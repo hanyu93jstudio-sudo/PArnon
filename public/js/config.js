@@ -1,5 +1,5 @@
 /**
- * SAFESIRI Database Configuration
+ * The One safety Database Configuration
  *
  * หากต้องการใช้ Google Sheets เป็น Database:
  * 1. นำโค้ดใน gas/Code.gs ไป Deploy เป็น Google Apps Script Web App

@@ -1,6 +1,6 @@
-# SAFESIRI — Safety Course & Admin Web App
+# The One safety — Safety Course & Admin Web App
 
-เว็บแอปพลิเคชันศูนย์รวมหลักสูตรอบรมความปลอดภัยในการทำงาน (ต้นแบบสไตล์ `safesiri.com/safety-course/`) พร้อมระบบ **Admin Console ที่ให้ผู้ดูแลระบบเพิ่ม/แก้ไข/ลบข้อมูลผ่านหน้า Frontend ได้ทันที**
+เว็บแอปพลิเคชันศูนย์รวมหลักสูตรอบรมความปลอดภัยในการทำงาน พร้อมระบบ **Admin The One safety Console ที่ให้ผู้ดูแลระบบเพิ่ม/แก้ไข/ลบข้อมูลผ่านหน้า Frontend ได้ทันที**
 
 ## วิธีเปิดใช้งาน (Windows — ไม่ต้องติดตั้ง Node.js หรือโปรแกรมเพิ่ม)
 

@@ -1620,7 +1620,7 @@
               r.issuedDate, r.expiryDate, r.notes
             ].map(csvCell).join(","));
           });
-          downloadFile("safesiri-roster.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+          downloadFile("the-one-safety-roster.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
         } else if (action === "edit-reg") {
           editingRegId = id;
           renderAdminConsole(db);
@@ -1701,7 +1701,7 @@
               REG_STATUS_LABELS[r.status] || r.status
             ].map(csvCell).join(","));
           });
-          downloadFile("safesiri-registrations.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+          downloadFile("the-one-safety-registrations.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
         } else if (action === "sync-to-gas") {
           if (!window.SafesiriStorage.getGasUrl()) {
             showToast("กรุณากรอกและบันทึก Google Apps Script Web App URL ก่อน", "error");
@@ -1747,7 +1747,7 @@
           await navigator.clipboard.writeText(snippet);
           showToast("คัดลอกโค้ดสำหรับวางใน public/js/config.js แล้ว");
         } else if (action === "export-json") {
-          downloadFile("safesiri-backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
+          downloadFile("the-one-safety-backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
         } else if (action === "reset-default") {
           if (!window.confirm("รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น?")) return;
           const resetDb = await window.SafesiriStorage.resetToDefault();

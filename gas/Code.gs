@@ -747,6 +747,73 @@ function doPost(e) {
       if (Array.isArray(payload.complianceFactors)) writeSheetObjects_(ss, SHEET_NAMES.FACTORS, HEADERS.ComplianceFactors, payload.complianceFactors);
       if (Array.isArray(payload.registrations)) writeSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS, HEADERS.Registrations, payload.registrations);
       if (Array.isArray(payload.roster)) writeSheetObjects_(ss, SHEET_NAMES.ROSTER, HEADERS.TrainingRoster, payload.roster);
+
+      if (Array.isArray(payload.assessments)) {
+        var mappedAssessments = payload.assessments.map(function (a) {
+          var factors = Array.isArray(a.selectedFactorIds_json)
+            ? a.selectedFactorIds_json
+            : (Array.isArray(a.selectedFactorIds) ? a.selectedFactorIds : []);
+          return {
+            id: a.id || makeId_("asm"),
+            userId: a.userId || "",
+            fullName: a.fullName || "",
+            company: a.company || "",
+            phone: a.phone || "",
+            businessType: String(a.businessType || "2"),
+            headcount: Number(a.headcount || 0),
+            selectedFactorIds_json: factors,
+            lawsSummary: a.lawsSummary || "",
+            coursesSummary: a.coursesSummary || "",
+            createdAt: a.createdAt || new Date().toISOString()
+          };
+        });
+        writeSheetObjects_(ss, SHEET_NAMES.ASSESSMENTS, HEADERS.Assessments, mappedAssessments);
+      }
+
+      if (Array.isArray(payload.members)) {
+        var existingAllUsers = readSheetObjects_(ss, SHEET_NAMES.USERS);
+        var adminUsers = existingAllUsers.filter(function (u) { return u.role === "admin"; });
+        var existingById = {};
+        existingAllUsers.forEach(function (u) { existingById[u.id] = u; });
+
+        var nextMembers = payload.members.map(function (m) {
+          var prev = existingById[m.id];
+          var pwdHash = prev ? prev.password_hash : "";
+          var saltVal = prev ? prev.salt : "";
+          var rawNewPw = m.newPassword ? String(m.newPassword) : "";
+          if (rawNewPw.length >= 6) {
+            saltVal = makeId_("salt");
+            pwdHash = sha256Hex_(saltVal + ":" + rawNewPw);
+          } else if (!prev) {
+            saltVal = makeId_("salt");
+            pwdHash = sha256Hex_(saltVal + ":123456");
+          }
+          return {
+            id: m.id || makeId_("usr"),
+            username: m.username || "",
+            email: String(m.email || "").trim().toLowerCase(),
+            phone: String(m.phone || "").trim(),
+            password_hash: pwdHash,
+            salt: saltVal,
+            fullName: String(m.fullName || "").trim(),
+            company: String(m.company || "").trim(),
+            role: "member",
+            createdAt: m.createdAt || (prev ? prev.createdAt : new Date().toISOString())
+          };
+        });
+
+        var nextUsers = adminUsers.concat(nextMembers);
+        writeSheetObjects_(ss, SHEET_NAMES.USERS, HEADERS.Users, nextUsers);
+
+        // Revoke sessions for deleted members
+        var validUserIds = {};
+        nextUsers.forEach(function (u) { validUserIds[u.id] = true; });
+        var curSessions = readSheetObjects_(ss, SHEET_NAMES.SESSIONS).filter(function (s) {
+          return Boolean(validUserIds[s.userId]);
+        });
+        writeSheetObjects_(ss, SHEET_NAMES.SESSIONS, HEADERS.Sessions, curSessions);
+      }
+
       return jsonOutput_({ ok: true });
     }
 

@@ -18,6 +18,10 @@
   let editingLawId = null;
   let editingFactorId = null;
   let editingRosterId = null;
+  let editingRegId = null;
+  let editingMemberId = null;
+  let editingAssessmentId = null;
+  let settingsStatsDraft = null;
 
   function updateTabCounts(db) {
     document.getElementById("tab-count-courses").textContent = String(db.courses.length);
@@ -283,6 +287,22 @@
   }
 
   function renderRegistrationsTab(db) {
+    const editingReg = editingRegId ? db.registrations.find((r) => r.id === editingRegId) : null;
+    const courseOptions = db.courses
+      .map((c) => `<option value="${escapeHtml(c.id)}" ${editingReg && editingReg.courseId === c.id ? "selected" : ""}>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+      .join("");
+    const scheduleOptions = [
+      `<option value="">-- ไม่ระบุรอบ / กำหนดเอง --</option>`,
+      ...db.schedules
+        .slice()
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))
+        .map((sch) => {
+          const c = db.courses.find((crs) => crs.id === sch.courseId);
+          const label = `${c ? c.code + " • " : ""}${formatThaiDateRange(sch.startDate, sch.endDate)} (${sch.province})`;
+          return `<option value="${escapeHtml(sch.id)}" ${editingReg && editingReg.scheduleId === sch.id ? "selected" : ""}>${escapeHtml(label)}</option>`;
+        })
+    ].join("");
+
     const rows = db.registrations
       .map((reg) => {
         const statusOpts = Object.keys(REG_STATUS_LABELS)
@@ -309,6 +329,7 @@
             </td>
             <td>
               <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-reg" data-id="${escapeHtml(reg.id)}">แก้ไข</button>
                 <button type="button" class="btn btn-sm btn-outline" data-admin-action="reg-to-roster" data-id="${escapeHtml(reg.id)}">+ Roster</button>
                 <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-reg" data-id="${escapeHtml(reg.id)}">ลบ</button>
               </div>
@@ -318,6 +339,73 @@
       .join("");
 
     return `
+      <div class="admin-card">
+        <h3>${editingReg ? "แก้ไขข้อมูลผู้สมัคร / ขอใบเสนอราคา" : "เพิ่มรายการผู้สมัคร / ขอใบเสนอราคา (โดย Admin)"}</h3>
+        <form id="admin-reg-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingReg ? editingReg.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-type">รูปแบบ <span class="req">*</span></label>
+              <select id="adm-reg-type" name="type">
+                <option value="Public" ${!editingReg || editingReg.type === "Public" ? "selected" : ""}>Public</option>
+                <option value="In-House" ${editingReg && editingReg.type === "In-House" ? "selected" : ""}>In-House</option>
+                <option value="Online" ${editingReg && editingReg.type === "Online" ? "selected" : ""}>Online</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-seats">จำนวนท่าน <span class="req">*</span></label>
+              <input id="adm-reg-seats" name="seats" type="number" min="1" max="500" required value="${Number(editingReg ? editingReg.seats : 1)}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-course">หลักสูตร <span class="req">*</span></label>
+              <select id="adm-reg-course" name="courseId" required>${courseOptions}</select>
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-schedule">รอบอบรม</label>
+              <select id="adm-reg-schedule" name="scheduleId">${scheduleOptions}</select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-fullname">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
+              <input id="adm-reg-fullname" name="fullName" type="text" required value="${escapeHtml(editingReg ? editingReg.fullName : "")}" placeholder="เช่น คุณสมชาย ใจดี">
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-company">บริษัท / หน่วยงาน</label>
+              <input id="adm-reg-company" name="company" type="text" value="${escapeHtml(editingReg ? (editingReg.company || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+              <input id="adm-reg-phone" name="phone" type="tel" required value="${escapeHtml(editingReg ? (editingReg.phone || "") : "")}" placeholder="08X-XXX-XXXX">
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-email">อีเมล</label>
+              <input id="adm-reg-email" name="email" type="email" value="${escapeHtml(editingReg ? (editingReg.email || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-status">สถานะติดตาม</label>
+              <select id="adm-reg-status" name="status">
+                ${Object.keys(REG_STATUS_LABELS).map((k) => `<option value="${k}" ${(editingReg ? editingReg.status : "pending") === k ? "selected" : ""}>${REG_STATUS_LABELS[k]}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-notes">หมายเหตุ</label>
+              <input id="adm-reg-notes" name="notes" type="text" value="${escapeHtml(editingReg ? (editingReg.notes || "") : "")}" placeholder="หมายเหตุเพิ่มเติม...">
+            </div>
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${editingReg ? "บันทึกการแก้ไขรายการ" : "+ เพิ่มรายการลงทะเบียน"}</button>
+            ${editingReg ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-reg">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
       <div class="admin-toolbar">
         <strong>รายการลงทะเบียนและขอใบเสนอราคาทั้งหมด (${db.registrations.length} รายการ)</strong>
         <button type="button" class="btn btn-navy btn-sm" data-admin-action="export-reg-csv">ส่งออกเป็น CSV (Excel)</button>
@@ -330,7 +418,7 @@
               <th>หลักสูตร &amp; รอบอบรม</th>
               <th>หมายเหตุ</th>
               <th>สถานะติดตาม</th>
-              <th>ลบ</th>
+              <th>จัดการ</th>
             </tr>
           </thead>
           <tbody>${rows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีรายการลงทะเบียน</td></tr>`}</tbody>
@@ -341,21 +429,27 @@
 
   function renderSettingsTab(db) {
     const s = db.siteSettings;
-    const statsInputs = (s.stats || [0, 1, 2, 3])
+    const statsList = Array.isArray(settingsStatsDraft) ? settingsStatsDraft : (Array.isArray(s.stats) ? s.stats : []);
+    const statsInputs = statsList
       .map(
         (st, idx) => `
-        <div class="form-row">
+        <div class="form-row" data-stat-row="${idx}">
           <div class="form-group">
             <label>สถิติ ${idx + 1} (หัวข้อ)</label>
-            <input name="statLabel${idx}" type="text" value="${escapeHtml(st.label || "")}">
+            <input name="statLabel${idx}" data-stat-label="${idx}" type="text" value="${escapeHtml(st.label || "")}">
           </div>
-          <div class="form-group">
-            <label>สถิติ ${idx + 1} (ค่าแสดงผล)</label>
-            <input name="statValue${idx}" type="text" value="${escapeHtml(st.value || "")}">
+          <div class="form-group" style="display:flex;gap:0.5rem;align-items:flex-end">
+            <div style="flex:1;display:grid;gap:0.32rem">
+              <label>สถิติ ${idx + 1} (ค่าแสดงผล)</label>
+              <input name="statValue${idx}" data-stat-value="${idx}" type="text" value="${escapeHtml(st.value || "")}">
+            </div>
+            ${statsList.length > 1 ? `<button type="button" class="btn btn-danger-outline btn-sm" data-admin-action="remove-stat" data-index="${idx}" style="margin-bottom:2px">ลบ</button>` : ""}
           </div>
         </div>`
       )
       .join("");
+
+    const currentLogo = s.logoUrl || "assets/the-one-logo.jpg";
 
     return `
       <div class="admin-card">
@@ -372,9 +466,22 @@
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="set-logo-url">ที่อยู่ไฟล์ / URL โลโก้บริษัท</label>
-            <input id="set-logo-url" name="logoUrl" type="text" value="${escapeHtml(s.logoUrl || "assets/the-one-logo.jpg")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-logo-url">ที่อยู่ไฟล์ / URL โลโก้บริษัท</label>
+              <input id="set-logo-url" name="logoUrl" type="text" value="${escapeHtml(currentLogo)}">
+            </div>
+            <div class="form-group">
+              <label for="set-logo-file">หรืออัปโหลดรูปโลโก้จากเครื่อง</label>
+              <input id="set-logo-file" type="file" accept="image/*">
+            </div>
+          </div>
+          <div class="image-preview-box image-preview-box--logo">
+            <img id="set-logo-preview" src="${escapeHtml(currentLogo)}" alt="ตัวอย่างโลโก้" referrerpolicy="no-referrer">
+            <div class="image-preview-actions">
+              <span id="set-logo-status" class="muted-note">ตัวอย่างโลโก้ที่จะแสดงบนแถบเมนูด้านบน</span>
+              <button type="button" class="btn btn-outline btn-sm" data-admin-action="reset-logo">ใช้โลโก้เริ่มต้น</button>
+            </div>
           </div>
 
           <div class="form-group">
@@ -467,6 +574,10 @@
             </div>
           </div>
 
+          <div class="inline-actions" style="justify-content:space-between;margin-top:0.25rem">
+            <strong style="font-size:0.9rem;color:var(--color-navy)">สถิติ / จุดเด่นหน้าแรก</strong>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-action="add-stat">+ เพิ่มรายการสถิติ</button>
+          </div>
           ${statsInputs}
 
           <div class="inline-actions" style="margin-top:0.4rem">
@@ -904,6 +1015,8 @@
   function renderMembersTab(db) {
     const members = db.members || [];
     const assessments = db.assessments || [];
+    const editingMem = editingMemberId ? members.find((m) => m.id === editingMemberId) : null;
+    const editingAsm = editingAssessmentId ? assessments.find((a) => a.id === editingAssessmentId) : null;
 
     const memberRows = members
       .map(
@@ -913,6 +1026,12 @@
             <td>${escapeHtml(m.email)}</td>
             <td>${escapeHtml(m.phone)}</td>
             <td>${escapeHtml(String(m.createdAt || "").slice(0, 10))}</td>
+            <td>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-member" data-id="${escapeHtml(m.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-member" data-id="${escapeHtml(m.id)}">ลบ</button>
+              </div>
+            </td>
           </tr>`
       )
       .join("");
@@ -926,11 +1045,52 @@
             <td>${escapeHtml(a.lawsSummary || "-")}</td>
             <td>${escapeHtml(a.coursesSummary || "-")}</td>
             <td>${escapeHtml(String(a.createdAt || "").slice(0, 10))}</td>
+            <td>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-assessment" data-id="${escapeHtml(a.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-assessment" data-id="${escapeHtml(a.id)}">ลบ</button>
+              </div>
+            </td>
           </tr>`
       )
       .join("");
 
     return `
+      <div class="admin-card">
+        <h3>${editingMem ? "แก้ไขข้อมูลสมาชิกสถานประกอบการ" : "เพิ่มสมาชิกสถานประกอบการใหม่ (โดย Admin)"}</h3>
+        <form id="admin-member-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingMem ? editingMem.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-mem-name">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
+              <input id="adm-mem-name" name="fullName" type="text" required value="${escapeHtml(editingMem ? editingMem.fullName : "")}" placeholder="เช่น คุณสมชาย ใจดี">
+            </div>
+            <div class="form-group">
+              <label for="adm-mem-company">ชื่อบริษัท / สถานประกอบการ</label>
+              <input id="adm-mem-company" name="company" type="text" value="${escapeHtml(editingMem ? (editingMem.company || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-mem-email">อีเมล (ใช้เข้าสู่ระบบ) <span class="req">*</span></label>
+              <input id="adm-mem-email" name="email" type="email" required value="${escapeHtml(editingMem ? editingMem.email : "")}" placeholder="name@company.co.th">
+            </div>
+            <div class="form-group">
+              <label for="adm-mem-phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+              <input id="adm-mem-phone" name="phone" type="tel" required value="${escapeHtml(editingMem ? (editingMem.phone || "") : "")}" placeholder="08X-XXX-XXXX">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adm-mem-pw">${editingMem ? "ตั้งรหัสผ่านใหม่ (เว้นว่างหากไม่ต้องการเปลี่ยน)" : "รหัสผ่านเริ่มต้น (อย่างน้อย 6 ตัวอักษร) *"}</label>
+            <input id="adm-mem-pw" name="password" type="password" minlength="6" ${editingMem ? "" : "required"} placeholder="${editingMem ? "เว้นว่างถ้าคงรหัสผ่านเดิม" : "ตั้งรหัสผ่านอย่างน้อย 6 ตัวอักษร"}">
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${editingMem ? "บันทึกข้อมูลสมาชิก" : "+ เพิ่มสมาชิกใหม่"}</button>
+            ${editingMem ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-member">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
       <div class="admin-card">
         <h3>รายชื่อสมาชิกที่ลงทะเบียน (${members.length} ราย)</h3>
         <div class="table-card">
@@ -941,11 +1101,61 @@
                 <th>อีเมล</th>
                 <th>เบอร์โทร</th>
                 <th>วันที่สมัคร</th>
+                <th>จัดการ</th>
               </tr>
             </thead>
-            <tbody>${memberRows || `<tr><td colspan="4" class="table-empty-cell">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`}</tbody>
+            <tbody>${memberRows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`}</tbody>
           </table>
         </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>${editingAsm ? "แก้ไขประวัติผลประเมินโรงงาน" : "เพิ่มบันทึกผลประเมินโรงงาน (โดย Admin)"}</h3>
+        <form id="admin-assessment-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingAsm ? editingAsm.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-asm-company">ชื่อบริษัท / โรงงาน <span class="req">*</span></label>
+              <input id="adm-asm-company" name="company" type="text" required value="${escapeHtml(editingAsm ? (editingAsm.company || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="adm-asm-name">ชื่อผู้ติดต่อ <span class="req">*</span></label>
+              <input id="adm-asm-name" name="fullName" type="text" required value="${escapeHtml(editingAsm ? (editingAsm.fullName || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-asm-phone">เบอร์โทรศัพท์</label>
+              <input id="adm-asm-phone" name="phone" type="tel" value="${escapeHtml(editingAsm ? (editingAsm.phone || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="adm-asm-btype">ประเภทกิจการ (บัญชี จป.)</label>
+              <select id="adm-asm-btype" name="businessType">
+                <option value="1" ${editingAsm && String(editingAsm.businessType) === "1" ? "selected" : ""}>บัญชี 1 (เสี่ยงสูง)</option>
+                <option value="2" ${!editingAsm || String(editingAsm.businessType) === "2" ? "selected" : ""}>บัญชี 2 (เสี่ยงปานกลาง)</option>
+                <option value="3" ${editingAsm && String(editingAsm.businessType) === "3" ? "selected" : ""}>บัญชี 3 (บริการทั่วไป)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-asm-headcount">จำนวนลูกจ้าง (คน)</label>
+              <input id="adm-asm-headcount" name="headcount" type="number" min="1" value="${Number(editingAsm ? editingAsm.headcount : 30)}">
+            </div>
+            <div class="form-group">
+              <label for="adm-asm-laws">กฎหมายที่เข้าข่าย</label>
+              <input id="adm-asm-laws" name="lawsSummary" type="text" value="${escapeHtml(editingAsm ? (editingAsm.lawsSummary || "") : "")}" placeholder="เช่น จป.2565, ที่อับอากาศ 2562">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adm-asm-courses">หลักสูตรที่แนะนำ</label>
+            <input id="adm-asm-courses" name="coursesSummary" type="text" value="${escapeHtml(editingAsm ? (editingAsm.coursesSummary || "") : "")}" placeholder="เช่น SS-JP01, SS-CF01">
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${editingAsm ? "บันทึกผลประเมิน" : "+ เพิ่มบันทึกผลประเมิน"}</button>
+            ${editingAsm ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-assessment">ยกเลิก</button>` : ""}
+          </div>
+        </form>
       </div>
 
       <div class="admin-card">
@@ -959,9 +1169,10 @@
                 <th>กฎหมายที่เข้าข่าย</th>
                 <th>หลักสูตรที่แนะนำ</th>
                 <th>วันที่ประเมิน</th>
+                <th>จัดการ</th>
               </tr>
             </thead>
-            <tbody>${assessmentRows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีประวัติการประเมิน</td></tr>`}</tbody>
+            <tbody>${assessmentRows || `<tr><td colspan="6" class="table-empty-cell">ยังไม่มีประวัติการประเมิน</td></tr>`}</tbody>
           </table>
         </div>
       </div>
@@ -986,6 +1197,25 @@
     else body.innerHTML = renderSettingsTab(db);
   }
 
+  function updateCourseImagePreview(url, statusMsg) {
+    const wrap = document.getElementById("edit-course-image-preview-wrap");
+    const img = document.getElementById("edit-course-image-preview");
+    const statusEl = document.getElementById("edit-course-image-status");
+    if (!wrap || !img) return;
+    const clean = String(url || "").trim();
+    if (!clean) {
+      wrap.hidden = true;
+      img.removeAttribute("src");
+      if (statusEl) statusEl.textContent = "ตัวอย่างรูปภาพที่จะแสดงบนการ์ดหลักสูตร";
+      return;
+    }
+    img.src = clean;
+    wrap.hidden = false;
+    if (statusEl) {
+      statusEl.textContent = statusMsg || "ตัวอย่างรูปภาพที่จะแสดงบนการ์ดหลักสูตร";
+    }
+  }
+
   function openCourseEditor(db, courseId) {
     const course = courseId ? db.courses.find((c) => c.id === courseId) : null;
     document.getElementById("course-editor-title").textContent = course ? `แก้ไขหลักสูตร: ${course.code}` : "เพิ่มหลักสูตรใหม่";
@@ -1008,8 +1238,10 @@
     document.getElementById("edit-course-audience").value = course ? (course.targetAudience || "") : "";
     document.getElementById("edit-course-syllabus").value = course ? (course.syllabus || []).join("\n") : "";
     document.getElementById("edit-course-deliverables").value = course ? (course.deliverables || []).join("\n") : "";
-    document.getElementById("edit-course-image-url").value = course ? (course.imageUrl || "") : "";
+    const existingImgUrl = course ? (course.imageUrl || "") : "";
+    document.getElementById("edit-course-image-url").value = existingImgUrl;
     document.getElementById("edit-course-image-file").value = "";
+    updateCourseImagePreview(existingImgUrl);
     document.getElementById("edit-course-active").checked = course ? course.active !== false : true;
     document.getElementById("edit-course-featured").checked = course ? Boolean(course.featured) : false;
 
@@ -1041,34 +1273,59 @@
     document.querySelectorAll(".admin-tab").forEach((tabBtn) => {
       tabBtn.addEventListener("click", () => {
         activeTab = tabBtn.dataset.adminTab;
+        settingsStatsDraft = null;
         renderAdminConsole(getState().db);
       });
     });
 
-    document.getElementById("edit-course-image-file").addEventListener("change", (e) => {
+    const courseImageUrlInput = document.getElementById("edit-course-image-url");
+    const courseImageFileInput = document.getElementById("edit-course-image-file");
+    const courseSubmitBtn = document.getElementById("course-editor-submit-btn");
+    const clearCourseImgBtn = document.getElementById("clear-course-image-btn");
+
+    if (courseImageUrlInput) {
+      courseImageUrlInput.addEventListener("input", () => {
+        updateCourseImagePreview(courseImageUrlInput.value);
+      });
+    }
+    if (clearCourseImgBtn) {
+      clearCourseImgBtn.addEventListener("click", () => {
+        courseImageUrlInput.value = "";
+        courseImageFileInput.value = "";
+        updateCourseImagePreview("");
+        showToast("ลบรูปภาพออกจากหลักสูตรนี้แล้ว (กดบันทึกเพื่อยืนยัน)");
+      });
+    }
+
+    courseImageFileInput.addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const isGas = window.SafesiriStorage.mode === "gas";
-      if (!isGas && file.size > 900 * 1024) {
-        showToast("รูปภาพมีขนาดใหญ่กว่า 900KB อาจทำให้การบันทึกช้า", "error");
-      }
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = String(reader.result || "");
+      try {
+        const resized = await window.SafesiriStorage.resizeImageFile(file, 1200, 0.84);
+        updateCourseImagePreview(resized.dataUrl, isGas ? "กำลังอัปโหลดรูปขึ้น Google Drive..." : "เตรียมรูปภาพเรียบร้อยแล้ว");
         if (isGas) {
-          try {
-            showToast("กำลังอัปโหลดรูปภาพไปยัง Google Drive...");
-            const driveUrl = await window.SafesiriStorage.uploadCourseImage(file.name, file.type, dataUrl);
-            document.getElementById("edit-course-image-url").value = driveUrl;
-            showToast("อัปโหลดรูปภาพขึ้น Google Drive เรียบร้อยแล้ว");
-          } catch (err) {
-            showToast(`อัปโหลดรูปขึ้น Drive ไม่สำเร็จ: ${err.message}`, "error");
+          if (courseSubmitBtn) {
+            courseSubmitBtn.disabled = true;
+            courseSubmitBtn.textContent = "กำลังอัปโหลดรูป...";
           }
+          const driveUrl = await window.SafesiriStorage.uploadCourseImage(file.name, resized.mimeType, resized.dataUrl);
+          courseImageUrlInput.value = driveUrl;
+          updateCourseImagePreview(driveUrl, "อัปโหลดขึ้น Google Drive สำเร็จแล้ว");
+          showToast("อัปโหลดรูปภาพขึ้น Google Drive เรียบร้อยแล้ว");
         } else {
-          document.getElementById("edit-course-image-url").value = dataUrl;
+          courseImageUrlInput.value = resized.dataUrl;
+          showToast("แนบรูปภาพเรียบร้อยแล้ว (กดบันทึกข้อมูลหลักสูตรเพื่อยืนยัน)");
         }
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast(`แนบรูปภาพไม่สำเร็จ: ${err.message}`, "error");
+        updateCourseImagePreview(courseImageUrlInput.value, "อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่");
+      } finally {
+        if (courseSubmitBtn) {
+          courseSubmitBtn.disabled = false;
+          courseSubmitBtn.textContent = "บันทึกข้อมูลหลักสูตร";
+        }
+      }
     });
 
     document.getElementById("course-editor-form").addEventListener("submit", async (e) => {
@@ -1130,6 +1387,9 @@
           reInput.focus();
           reInput.setSelectionRange(caret, caret);
         }
+      } else if (e.target.id === "set-logo-url") {
+        const preview = document.getElementById("set-logo-preview");
+        if (preview) preview.src = e.target.value.trim() || "assets/the-one-logo.jpg";
       }
     });
 
@@ -1184,6 +1444,33 @@
           renderAdminConsole(getState().db);
           showToast("อัปเดตสถานะผู้เข้าอบรมแล้ว");
         }
+      }
+      if (e.target.id === "set-logo-file") {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const logoUrlInput = document.getElementById("set-logo-url");
+        const logoPreview = document.getElementById("set-logo-preview");
+        const logoStatus = document.getElementById("set-logo-status");
+        const isGas = window.SafesiriStorage.mode === "gas";
+        try {
+          const resized = await window.SafesiriStorage.resizeImageFile(file, 640, 0.88);
+          if (logoPreview) logoPreview.src = resized.dataUrl;
+          if (isGas) {
+            if (logoStatus) logoStatus.textContent = "กำลังอัปโหลดโลโก้ขึ้น Google Drive...";
+            const driveUrl = await window.SafesiriStorage.uploadCourseImage("logo-" + file.name, resized.mimeType, resized.dataUrl);
+            if (logoUrlInput) logoUrlInput.value = driveUrl;
+            if (logoPreview) logoPreview.src = driveUrl;
+            if (logoStatus) logoStatus.textContent = "อัปโหลดโลโก้ขึ้น Google Drive แล้ว (กดบันทึกการตั้งค่าเพื่อใช้งาน)";
+            showToast("อัปโหลดโลโก้ขึ้น Google Drive แล้ว (อย่าลืมกดบันทึกการตั้งค่าเว็บไซต์)");
+          } else {
+            if (logoUrlInput) logoUrlInput.value = resized.dataUrl;
+            if (logoStatus) logoStatus.textContent = "เตรียมโลโก้เรียบร้อยแล้ว (กดบันทึกการตั้งค่าเพื่อใช้งาน)";
+            showToast("แนบรูปโลโก้เรียบร้อยแล้ว (กดบันทึกการตั้งค่าเว็บไซต์เพื่อยืนยัน)");
+          }
+        } catch (err) {
+          showToast(`อัปโหลดโลโก้ไม่สำเร็จ: ${err.message}`, "error");
+        }
+        return;
       }
       if (e.target.id === "import-json-input") {
         const file = e.target.files && e.target.files[0];
@@ -1334,13 +1621,75 @@
             ].map(csvCell).join(","));
           });
           downloadFile("safesiri-roster.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+        } else if (action === "edit-reg") {
+          editingRegId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-reg") {
+          editingRegId = null;
+          renderAdminConsole(db);
         } else if (action === "delete-reg") {
           if (!window.confirm("ลบรายการลงทะเบียนนี้?")) return;
           const nextDb = JSON.parse(JSON.stringify(db));
           nextDb.registrations = nextDb.registrations.filter((r) => r.id !== id);
           await commitDb(nextDb);
+          if (editingRegId === id) editingRegId = null;
           renderAdminConsole(getState().db);
           showToast("ลบรายการลงทะเบียนแล้ว");
+        } else if (action === "edit-member") {
+          editingMemberId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-member") {
+          editingMemberId = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-member") {
+          if (!window.confirm("ต้องการลบบัญชีสมาชิกนี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.members = (nextDb.members || []).filter((m) => m.id !== id);
+          await commitDb(nextDb);
+          if (editingMemberId === id) editingMemberId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบบัญชีสมาชิกแล้ว");
+        } else if (action === "edit-assessment") {
+          editingAssessmentId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-assessment") {
+          editingAssessmentId = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-assessment") {
+          if (!window.confirm("ต้องการลบประวัติผลประเมินโรงงานนี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.assessments = (nextDb.assessments || []).filter((a) => a.id !== id);
+          await commitDb(nextDb);
+          if (editingAssessmentId === id) editingAssessmentId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบประวัติผลประเมินแล้ว");
+        } else if (action === "reset-logo") {
+          const logoUrlInput = document.getElementById("set-logo-url");
+          const logoPreview = document.getElementById("set-logo-preview");
+          const logoFile = document.getElementById("set-logo-file");
+          if (logoUrlInput) logoUrlInput.value = "assets/the-one-logo.jpg";
+          if (logoPreview) logoPreview.src = "assets/the-one-logo.jpg";
+          if (logoFile) logoFile.value = "";
+          showToast("รีเซ็ตเป็นโลโก้เริ่มต้นแล้ว (กดบันทึกการตั้งค่าเว็บไซต์เพื่อยืนยัน)");
+        } else if (action === "add-stat" || action === "remove-stat") {
+          const currentStats = Array.from(body.querySelectorAll("[data-stat-row]")).map((row) => {
+            const lbl = row.querySelector("[data-stat-label]");
+            const val = row.querySelector("[data-stat-value]");
+            return {
+              label: lbl ? lbl.value : "",
+              value: val ? val.value : ""
+            };
+          });
+          if (action === "add-stat") {
+            currentStats.push({ label: "หัวข้อใหม่", value: "-" });
+          } else {
+            const rmIdx = Number(btn.dataset.index);
+            if (currentStats.length > 1 && !Number.isNaN(rmIdx)) {
+              currentStats.splice(rmIdx, 1);
+            }
+          }
+          settingsStatsDraft = currentStats;
+          renderAdminConsole(db);
         } else if (action === "export-reg-csv") {
           const header = ["ID", "รหัสอ้างอิง", "วันที่ส่ง", "รูปแบบ", "หลักสูตร", "รอบอบรม", "จำนวนท่าน", "ชื่อผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หมายเหตุ", "สถานะ"];
           const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
@@ -1491,13 +1840,119 @@
           s.notifyTelegramChatId = String(fd.get("notifyTelegramChatId") || "").trim();
           s.notifyLineToken = String(fd.get("notifyLineToken") || "").trim();
           s.notifyLineTargetId = String(fd.get("notifyLineTargetId") || "").trim();
-          s.stats = [0, 1, 2, 3].map((idx) => ({
-            label: String(fd.get(`statLabel${idx}`) || "").trim(),
-            value: String(fd.get(`statValue${idx}`) || "").trim()
-          }));
+          const statLabels = Array.from(e.target.querySelectorAll("[data-stat-label]"));
+          const statValues = Array.from(e.target.querySelectorAll("[data-stat-value]"));
+          s.stats = statLabels.map((inp, idx) => ({
+            label: String(inp.value || "").trim(),
+            value: String((statValues[idx] && statValues[idx].value) || "").trim()
+          })).filter((item) => item.label || item.value);
+          settingsStatsDraft = null;
           await commitDb(nextDb);
           renderAdminConsole(getState().db);
           showToast("อัปเดตข้อมูลหน้าเว็บไซต์เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-reg-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const courseId = String(fd.get("courseId") || "");
+          const scheduleId = String(fd.get("scheduleId") || "");
+          const course = db.courses.find((c) => c.id === courseId);
+          const sch = scheduleId ? db.schedules.find((s) => s.id === scheduleId) : null;
+          const prevReg = existingId ? db.registrations.find((r) => r.id === existingId) : null;
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("reg"),
+            bookingRef: (prevReg && prevReg.bookingRef) || `THO-${Math.floor(100000 + Math.random() * 900000)}`,
+            userId: (prevReg && prevReg.userId) || "",
+            createdAt: (prevReg && prevReg.createdAt) || new Date().toISOString(),
+            type: String(fd.get("type") || "Public"),
+            courseId,
+            courseTitle: course ? course.title : "",
+            scheduleId,
+            scheduleLabel: sch ? `${formatThaiDateRange(sch.startDate, sch.endDate)} (${sch.province})` : (prevReg ? prevReg.scheduleLabel : "-"),
+            fullName: String(fd.get("fullName") || "").trim(),
+            company: String(fd.get("company") || "").trim(),
+            phone: String(fd.get("phone") || "").trim(),
+            email: String(fd.get("email") || "").trim(),
+            seats: Math.max(1, Number(fd.get("seats") || 1)),
+            notes: String(fd.get("notes") || "").trim(),
+            status: String(fd.get("status") || "pending")
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const idx = nextDb.registrations.findIndex((r) => r.id === item.id);
+          if (idx >= 0) nextDb.registrations[idx] = item;
+          else nextDb.registrations.unshift(item);
+          await commitDb(nextDb);
+          editingRegId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "อัปเดตรายการลงทะเบียนแล้ว" : "เพิ่มรายการลงทะเบียนเรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-member-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const email = String(fd.get("email") || "").trim().toLowerCase();
+          const rawPw = String(fd.get("password") || "");
+          if ((db.members || []).some((m) => m.id !== existingId && String(m.email || "").toLowerCase() === email)) {
+            showToast("อีเมลนี้มีอยู่ในระบบแล้ว", "error");
+            return;
+          }
+          if (!existingId && rawPw.length < 6) {
+            showToast("รหัสผ่านเริ่มต้นต้องมีอย่างน้อย 6 ตัวอักษร", "error");
+            return;
+          }
+          if (existingId && rawPw && rawPw.length < 6) {
+            showToast("รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร", "error");
+            return;
+          }
+          const prevMem = existingId ? (db.members || []).find((m) => m.id === existingId) : null;
+          let passwordHash = prevMem ? prevMem.passwordHash : "";
+          if (rawPw.length >= 6 && window.SafesiriStorage.mode !== "gas") {
+            passwordHash = await window.SafesiriStorage.hashPassword(rawPw);
+          }
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("usr"),
+            email,
+            phone: String(fd.get("phone") || "").trim(),
+            fullName: String(fd.get("fullName") || "").trim(),
+            company: String(fd.get("company") || "").trim(),
+            role: "member",
+            createdAt: (prevMem && prevMem.createdAt) || new Date().toISOString()
+          };
+          if (passwordHash) item.passwordHash = passwordHash;
+          if (rawPw.length >= 6) item.newPassword = rawPw;
+
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.members = nextDb.members || [];
+          const idx = nextDb.members.findIndex((m) => m.id === item.id);
+          if (idx >= 0) nextDb.members[idx] = item;
+          else nextDb.members.unshift(item);
+          await commitDb(nextDb);
+          editingMemberId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "บันทึกข้อมูลสมาชิกแล้ว" : "เพิ่มสมาชิกใหม่เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-assessment-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const prevAsm = existingId ? (db.assessments || []).find((a) => a.id === existingId) : null;
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("asm"),
+            userId: (prevAsm && prevAsm.userId) || "",
+            company: String(fd.get("company") || "").trim(),
+            fullName: String(fd.get("fullName") || "").trim(),
+            phone: String(fd.get("phone") || "").trim(),
+            businessType: String(fd.get("businessType") || "2"),
+            headcount: Math.max(1, Number(fd.get("headcount") || 30)),
+            selectedFactorIds: (prevAsm && (prevAsm.selectedFactorIds || prevAsm.selectedFactorIds_json)) || [],
+            lawsSummary: String(fd.get("lawsSummary") || "").trim(),
+            coursesSummary: String(fd.get("coursesSummary") || "").trim(),
+            createdAt: (prevAsm && prevAsm.createdAt) || new Date().toISOString()
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.assessments = nextDb.assessments || [];
+          const idx = nextDb.assessments.findIndex((a) => a.id === item.id);
+          if (idx >= 0) nextDb.assessments[idx] = item;
+          else nextDb.assessments.unshift(item);
+          await commitDb(nextDb);
+          editingAssessmentId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "บันทึกผลประเมินเรียบร้อยแล้ว" : "เพิ่มบันทึกผลประเมินแล้ว");
         } else if (e.target.id === "admin-password-form") {
           const fd = new FormData(e.target);
           const currentPw = String(fd.get("currentPassword") || "");

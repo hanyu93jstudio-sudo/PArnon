@@ -430,7 +430,7 @@
 
         const mediaHtml = course.imageUrl
           ? `<div class="course-card-media course-card-media--photo">
-               <img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" loading="lazy">
+               <img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" loading="lazy" referrerpolicy="no-referrer">
                ${course.featured ? `<span class="course-featured-flag course-featured-flag--overlay">แนะนำ</span>` : ""}
              </div>`
           : `<div class="course-card-media course-card-headband" style="--cat-color:${escapeHtml(catColor)}">
@@ -613,7 +613,7 @@
       : `<p class="muted-sub no-margin">ยังไม่มีรอบ Public ที่เปิดรับสมัครขณะนี้ สามารถสอบถามเพื่อขอจัดอบรม In-House ได้ทันที</p>`;
 
     const courseMediaHtml = course.imageUrl
-      ? `<div class="detail-course-cover"><img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}"></div>`
+      ? `<div class="detail-course-cover"><img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" referrerpolicy="no-referrer"></div>`
       : "";
 
     document.getElementById("course-detail-body").innerHTML = `

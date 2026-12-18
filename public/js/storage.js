@@ -226,10 +226,22 @@
           safetyLaws: normalized.safetyLaws,
           complianceFactors: normalized.complianceFactors,
           registrations: normalized.registrations,
-          roster: normalized.roster
+          roster: normalized.roster,
+          members: normalized.members,
+          assessments: normalized.assessments
+        });
+        normalized.members = (normalized.members || []).map((m) => {
+          const clean = Object.assign({}, m);
+          delete clean.newPassword;
+          return clean;
         });
         return normalized;
       }
+      normalized.members = (normalized.members || []).map((m) => {
+        const clean = Object.assign({}, m);
+        delete clean.newPassword;
+        return clean;
+      });
       if (this.mode === "server") {
         const res = await fetch("/api/data", {
           method: "PUT",
@@ -253,7 +265,9 @@
         safetyLaws: normalized.safetyLaws,
         complianceFactors: normalized.complianceFactors,
         registrations: normalized.registrations,
-        roster: normalized.roster
+        roster: normalized.roster,
+        members: normalized.members,
+        assessments: normalized.assessments
       });
     },
 
@@ -589,6 +603,47 @@
 
     async hashPassword(newPassword) {
       return await sha256Hex(newPassword);
+    },
+
+    resizeImageFile(file, maxDim, quality) {
+      const limitDim = Number(maxDim || 1200);
+      const q = Number(quality || 0.84);
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("อ่านไฟล์รูปภาพไม่สำเร็จ"));
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          if (!/^data:image\/(jpeg|jpg|png|webp)/i.test(dataUrl) || file.type === "image/gif" || file.type === "image/svg+xml") {
+            resolve({ dataUrl, mimeType: file.type || "image/png" });
+            return;
+          }
+          const img = new Image();
+          img.onerror = () => resolve({ dataUrl, mimeType: file.type || "image/jpeg" });
+          img.onload = () => {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            if (!w || !h || (w <= limitDim && h <= limitDim && file.size <= 350 * 1024)) {
+              resolve({ dataUrl, mimeType: file.type || "image/jpeg" });
+              return;
+            }
+            const scale = Math.min(1, limitDim / Math.max(w, h));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve({ dataUrl, mimeType: file.type || "image/jpeg" });
+              return;
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const outMime = file.type === "image/png" ? "image/png" : "image/jpeg";
+            const outUrl = outMime === "image/png" ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", q);
+            resolve({ dataUrl: outUrl, mimeType: outMime });
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
     },
 
     async uploadCourseImage(fileName, mimeType, base64Data) {

@@ -620,14 +620,22 @@
           <input id="edit-course-image-url" type="text" placeholder="https://... หรือ assets/... (เว้นว่างได้)">
         </div>
         <div class="form-group">
-          <label for="edit-course-image-file">หรืออัปโหลดรูปจากเครื่อง</label>
+          <label for="edit-course-image-file">หรืออัปโหลดรูปจากเครื่อง (JPG/PNG/WebP)</label>
           <input id="edit-course-image-file" type="file" accept="image/*">
+        </div>
+      </div>
+
+      <div id="edit-course-image-preview-wrap" class="image-preview-box" hidden>
+        <img id="edit-course-image-preview" alt="ตัวอย่างรูปภาพหลักสูตร" referrerpolicy="no-referrer">
+        <div class="image-preview-actions">
+          <span id="edit-course-image-status" class="muted-note">ตัวอย่างรูปภาพที่จะแสดงบนการ์ดหลักสูตร</span>
+          <button type="button" id="clear-course-image-btn" class="btn btn-sm btn-danger-outline">ลบรูปภาพ</button>
         </div>
       </div>
 
       <div class="modal-footer modal-footer-inline">
         <button type="button" class="btn btn-outline" data-close-dialog="course-editor-dialog">ยกเลิก</button>
-        <button type="submit" class="btn btn-accent">บันทึกข้อมูลหลักสูตร</button>
+        <button type="submit" id="course-editor-submit-btn" class="btn btn-accent">บันทึกข้อมูลหลักสูตร</button>
       </div>
     </form>
   </dialog>

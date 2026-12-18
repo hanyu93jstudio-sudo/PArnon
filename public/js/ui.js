@@ -314,6 +314,30 @@
     document.getElementById("footer-line").textContent = s.lineId;
     document.getElementById("footer-year").textContent = String(new Date().getFullYear() + 543);
 
+    const floatingEl = document.getElementById("floating-fb-logo");
+    if (floatingEl) {
+      let fbRaw = String(s.facebookUrl || "").trim();
+      if (fbRaw && !/^https?:\/\//i.test(fbRaw)) {
+        fbRaw = /^[\w.-]+\.[a-z]{2,}/i.test(fbRaw) ? `https://${fbRaw}` : "";
+      }
+      let safeFbUrl = "";
+      if (fbRaw) {
+        try {
+          const parsed = new URL(fbRaw);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") safeFbUrl = parsed.href;
+        } catch (_err) {}
+      }
+      const showFloating = s.floatingLogoEnabled !== false && Boolean(safeFbUrl);
+      floatingEl.hidden = !showFloating;
+      if (showFloating) {
+        floatingEl.href = safeFbUrl;
+        const floatImg = document.getElementById("floating-fb-img");
+        if (floatImg) floatImg.src = logoSrc;
+        const floatTip = document.getElementById("floating-fb-tooltip");
+        if (floatTip) floatTip.textContent = `Facebook: ${s.brandName || "The One safety"}`;
+      }
+    }
+
     const statsGrid = document.getElementById("hero-stats-grid");
     statsGrid.innerHTML = (s.stats || [])
       .map(

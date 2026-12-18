@@ -532,8 +532,18 @@
               <input id="set-line" name="lineId" type="text" value="${escapeHtml(s.lineId)}">
             </div>
             <div class="form-group">
+              <label for="set-facebook">ลิงก์ Facebook เพจ (สำหรับปุ่มโลโก้มุมล่างขวา)</label>
+              <input id="set-facebook" name="facebookUrl" type="url" value="${escapeHtml(s.facebookUrl || "")}" placeholder="https://www.facebook.com/yourpage">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
               <label for="set-tax">ข้อความสิทธิลดหย่อนภาษี</label>
               <input id="set-tax" name="taxBenefitNote" type="text" value="${escapeHtml(s.taxBenefitNote)}">
+            </div>
+            <div class="form-group" style="align-self:end">
+              <label><input type="checkbox" name="floatingLogoEnabled" ${s.floatingLogoEnabled !== false ? "checked" : ""}> แสดงปุ่มโลโก้ลอยมุมล่างขวา (ลิงก์ไป Facebook)</label>
             </div>
           </div>
 
@@ -1832,6 +1842,10 @@
           s.irataPhone = String(fd.get("irataPhone") || "").trim();
           s.email = String(fd.get("email") || "").trim();
           s.lineId = String(fd.get("lineId") || "").trim();
+          let fbUrl = String(fd.get("facebookUrl") || "").trim();
+          if (fbUrl && !/^https?:\/\//i.test(fbUrl)) fbUrl = `https://${fbUrl}`;
+          s.facebookUrl = fbUrl;
+          s.floatingLogoEnabled = fd.get("floatingLogoEnabled") === "on";
           s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
           s.address = String(fd.get("address") || "").trim();
           s.notifyEmail = String(fd.get("notifyEmail") || "").trim();

@@ -2357,7 +2357,7 @@ dialog.modal.is-closing::backdrop {
 .toast-container {
   position: fixed;
   right: 1.15rem;
-  bottom: 1.15rem;
+  bottom: 5.75rem;
   z-index: 200;
   display: grid;
   gap: 0.55rem;
@@ -2547,6 +2547,7 @@ dialog.modal.is-closing::backdrop {
   #inhouse-section,
   .site-footer,
   .assessment-form-card,
+  .floating-fb-logo,
   .no-print {
     display: none !important;
   }
@@ -2709,4 +2710,105 @@ dialog.modal.is-closing::backdrop {
   gap: 0.45rem;
   flex: 1;
   min-width: 180px;
+}
+
+/* Floating Bottom-Right Brand Logo -> Facebook */
+.floating-fb-logo {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F5E7C4 0%, #D4D9E2 48%, #C89B3C 100%);
+  box-shadow:
+    0 14px 32px -6px rgba(15, 17, 22, 0.28),
+    0 4px 12px rgba(134, 92, 17, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-spring-soft), box-shadow 0.22s var(--ease-out-quart);
+}
+.floating-fb-logo:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow:
+    0 20px 38px -6px rgba(15, 17, 22, 0.34),
+    0 6px 16px rgba(134, 92, 17, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+.floating-fb-logo:active {
+  transform: scale(0.94);
+}
+.floating-fb-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #FFFFFF;
+  display: block;
+}
+.floating-fb-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.floating-fb-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1877F2 0%, #0D5AC4 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #FCFBF8;
+  box-shadow: 0 2px 6px rgba(15, 17, 22, 0.26);
+}
+.floating-fb-tooltip {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  white-space: nowrap;
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(22, 25, 32, 0.88);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  color: #F7F5F0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px -6px rgba(10, 12, 18, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s var(--ease-out-quart);
+}
+.floating-fb-logo:hover .floating-fb-tooltip,
+.floating-fb-logo:focus-visible .floating-fb-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+@media (max-width: 768px) {
+  .floating-fb-logo {
+    right: 0.9rem;
+    bottom: 0.9rem;
+    width: 54px;
+    height: 54px;
+  }
+  .floating-fb-tooltip {
+    display: none;
+  }
+  .toast-container {
+    bottom: 5rem;
+    right: 0.9rem;
+  }
 }

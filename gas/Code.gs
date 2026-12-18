@@ -235,6 +235,8 @@ function setupDatabase() {
       irataPhone: "082-838-9541",
       email: "contact@theonesafety.com",
       lineId: "@theonesafety",
+      facebookUrl: "",
+      floatingLogoEnabled: true,
       address: "อาคาร A ชั้น 3 ศูนย์การค้า ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ ศูนย์รังสิต) จ.ปทุมธานี 12120",
       taxBenefitNote: "สถานประกอบการสามารถนำค่าใช้จ่ายในการฝึกอบรมไปลดหย่อนภาษีได้ 200% ตามกฎหมาย",
       notifyEmail: "contact@theonesafety.com",
@@ -262,7 +264,7 @@ function readSiteSettings_(ss) {
     var val = r.value;
     if (r.key === "stats") {
       try { val = JSON.parse(String(val)); } catch (_e) { val = []; }
-    } else if (r.key === "announcementEnabled" || r.key === "sendCustomerEmail") {
+    } else if (r.key === "announcementEnabled" || r.key === "sendCustomerEmail" || r.key === "floatingLogoEnabled") {
       val = (val === true || val === "TRUE" || val === "true");
     }
     out[r.key] = val;

@@ -232,14 +232,21 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem 0.75rem;
+  gap: 0.4rem 0.65rem;
 }
 
 .utility-contact {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.42rem;
+  gap: 0.38rem;
+}
+
+#utility-license {
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .utility-contact a {
@@ -257,7 +264,7 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.35rem;
 }
 
 .mode-pill {
@@ -292,6 +299,44 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 }
 .btn-utility-admin:active {
   transform: scale(0.96);
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(214, 218, 226, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.lang-btn {
+  border: 0;
+  background: transparent;
+  color: #D4D8E1;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.52rem;
+  min-height: 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.1s ease;
+}
+.lang-btn:hover {
+  color: #FFFFFF;
+}
+.lang-btn:active {
+  transform: scale(0.94);
+}
+.lang-btn.is-active {
+  background: var(--gradient-gold-metallic);
+  color: #FFFFFF;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 242, 204, 0.35);
 }
 
 .member-utility-slot {

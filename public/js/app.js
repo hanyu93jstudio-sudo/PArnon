@@ -139,6 +139,20 @@
     wireDialogCloseAndBackdrop();
     window.SafesiriAdmin.initAdminHandlers(getState, commitDb);
 
+    // Language switcher (TH / EN / ZH)
+    const langSwitcher = document.getElementById("lang-switcher");
+    if (langSwitcher && window.SafesiriI18n) {
+      langSwitcher.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-set-lang]");
+        if (!btn) return;
+        const nextLang = btn.dataset.setLang;
+        if (nextLang === window.SafesiriI18n.getLang()) return;
+        window.SafesiriI18n.setLang(nextLang);
+        renderAll(state.db, state);
+        showToast(window.SafesiriI18n.t("toast.langChanged"));
+      });
+    }
+
     // Mobile nav toggle
     const navToggle = document.getElementById("mobile-nav-toggle");
     const primaryNav = document.getElementById("primary-nav");

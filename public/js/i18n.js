@@ -10,6 +10,7 @@
 
   const UI_STRINGS = {
     th: {
+      "nav.home": "หน้าแรก",
       "nav.courses": "หลักสูตรอบรม",
       "nav.schedule": "ตารางอบรม",
       "nav.assessment": "ประเมินกฎหมายโรงงาน",
@@ -214,6 +215,7 @@
       "toast.quizReset": "รีเซ็ตตัวเลือกแบบทดสอบแล้ว"
     },
     en: {
+      "nav.home": "Home",
       "nav.courses": "Courses",
       "nav.schedule": "Schedule",
       "nav.assessment": "Compliance Quiz",
@@ -418,6 +420,7 @@
       "toast.quizReset": "Quiz selections reset"
     },
     zh: {
+      "nav.home": "首页",
       "nav.courses": "培训课程",
       "nav.schedule": "培训日程",
       "nav.assessment": "法规合规评估",

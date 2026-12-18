@@ -128,6 +128,66 @@
     state.db = await window.SafesiriStorage.saveAssessment(state.db, payload);
   }
 
+  const VIEW_SECTIONS = {
+    "top": ["top", "inhouse-section"],
+    "courses-section": ["courses-section"],
+    "schedule-section": ["schedule-section"],
+    "assessment-section": ["assessment-section"],
+    "laws-section": ["laws-section"],
+    "contact-section": ["inhouse-section"]
+  };
+  const ALL_SECTION_IDS = ["top", "courses-section", "schedule-section", "assessment-section", "laws-section", "inhouse-section"];
+
+  function resolveViewFromHash(hashStr) {
+    const raw = String(hashStr || "").replace(/^#/, "");
+    if (!raw || raw === "main-content") return { viewId: "top", scrollTargetId: null };
+    if (raw.startsWith("law-card-")) return { viewId: "laws-section", scrollTargetId: raw };
+    if (VIEW_SECTIONS[raw]) return { viewId: raw, scrollTargetId: raw };
+    return { viewId: "top", scrollTargetId: null };
+  }
+
+  function activateView(rawHashOrId, opts) {
+    const options = opts || {};
+    const resolved = resolveViewFromHash(rawHashOrId);
+    const viewId = resolved.viewId;
+    const visibleSet = new Set(VIEW_SECTIONS[viewId] || VIEW_SECTIONS["top"]);
+
+    ALL_SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const shouldShow = visibleSet.has(id);
+      const wasHidden = el.hidden;
+      el.hidden = !shouldShow;
+      el.classList.remove("section-view-enter");
+      if (shouldShow && wasHidden) {
+        void el.offsetWidth;
+        el.classList.add("section-view-enter");
+      }
+    });
+
+    document.querySelectorAll("#primary-nav .nav-link").forEach((link) => {
+      const href = link.getAttribute("href") || "";
+      link.classList.toggle("is-active", href === `#${viewId}`);
+    });
+
+    if (options.updateHash !== false && window.history && window.history.replaceState) {
+      const nextHash = viewId === "top" ? window.location.pathname + window.location.search : `#${options.scrollTargetId || viewId}`;
+      window.history.replaceState(null, "", nextHash);
+    }
+
+    if (options.scroll !== false) {
+      const targetId = options.scrollTargetId || resolved.scrollTargetId;
+      if (viewId === "top" && !targetId) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const targetEl = document.getElementById(targetId || viewId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    }
+  }
+
   async function init() {
     state.db = await window.SafesiriStorage.load();
     state.currentUser = window.SafesiriStorage.getCurrentUser();
@@ -136,8 +196,23 @@
       if (f.defaultChecked) state.quizSelectedFactors.add(f.id);
     });
     renderAll(state.db, state);
+    activateView(window.location.hash, { scroll: false, updateHash: false });
     wireDialogCloseAndBackdrop();
     window.SafesiriAdmin.initAdminHandlers(getState, commitDb);
+
+    // Click-to-switch menu views (all internal #section links & law links)
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || href === "#" || href === "#main-content") return;
+      e.preventDefault();
+      activateView(href, { scroll: true, updateHash: true });
+    });
+
+    window.addEventListener("hashchange", () => {
+      activateView(window.location.hash, { scroll: true, updateHash: false });
+    });
 
     // Language switcher (TH / EN / ZH)
     const langSwitcher = document.getElementById("lang-switcher");
@@ -167,14 +242,14 @@
       });
     });
 
-    // Hero search -> sync with catalog search & scroll
+    // Hero search -> sync with catalog search & switch to Courses view
     document.getElementById("hero-search-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const val = document.getElementById("hero-search-input").value;
       state.searchQuery = val;
       document.getElementById("catalog-search-input").value = val;
       renderAll(state.db, state);
-      document.getElementById("courses-section").scrollIntoView({ behavior: "smooth" });
+      activateView("#courses-section", { scrollTargetId: "courses-section" });
     });
 
     document.getElementById("catalog-search-input").addEventListener("input", (e) => {
@@ -295,7 +370,7 @@
           document.getElementById("quiz-headcount").value = String(state.quizHeadcount);
           closeDialog("member-portal-dialog");
           renderAll(state.db, state);
-          document.getElementById("assessment-results-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+          activateView("#assessment-section", { scrollTargetId: "assessment-results-panel" });
           showToast("โหลดผลประเมินย้อนหลังเรียบร้อยแล้ว");
         }
       } else if (action === "quote-saved-assessment") {

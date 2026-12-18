@@ -845,6 +845,184 @@
       .join("");
   }
 
+  function firstInitialChar(word) {
+    const chars = Array.from(String(word || "").trim());
+    if (chars.length >= 2 && /^[\u0E40-\u0E44]$/.test(chars[0])) {
+      return chars[1];
+    }
+    return chars[0] || "";
+  }
+
+  function getInstructorMonogram(name) {
+    const cleaned = String(name || "")
+      .replace(/^(อาจารย์|อ\.|ดร\.|ผศ\.|รศ\.|ศ\.|นาย|นาง|นางสาว|Ajarn|Dr\.|Mr\.|Ms\.)\s*/i, "")
+      .trim();
+    const parts = cleaned.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (firstInitialChar(parts[0]) + firstInitialChar(parts[1])).toUpperCase();
+    }
+    return firstInitialChar(cleaned || "IN").toUpperCase();
+  }
+
+  function renderInstructorAvatarMarkup(ins, name) {
+    if (ins.photoUrl) {
+      return `<img src="${escapeHtml(ins.photoUrl)}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer">`;
+    }
+    return `<span class="instructor-monogram" aria-hidden="true">${escapeHtml(getInstructorMonogram(name))}</span>`;
+  }
+
+  function renderInstructorsSection(db, state) {
+    const grid = document.getElementById("instructors-grid");
+    const countEl = document.getElementById("instructor-result-count");
+    if (!grid || !countEl) return;
+
+    const list = [...(db.instructors || [])].sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    const q = (state.instructorSearchQuery || "").trim().toLowerCase();
+
+    const filtered = list.filter((rawIns) => {
+      if (!state.isAdmin && rawIns.active === false) return false;
+      const ins = i18n() ? i18n().localizeInstructor(rawIns) : rawIns;
+      if (q) {
+        const linkedTitles = (rawIns.courseIds || [])
+          .map((cid) => {
+            const rc = db.courses.find((c) => c.id === cid);
+            if (!rc) return "";
+            const lc = i18n() ? i18n().localizeCourse(rc) : rc;
+            return `${rc.code} ${rc.title} ${lc.title}`;
+          })
+          .join(" ");
+        const hay = [
+          rawIns.name,
+          rawIns.title,
+          rawIns.licenseNo,
+          rawIns.specialty,
+          rawIns.bio,
+          ins.name,
+          ins.title,
+          ins.licenseNo,
+          ins.specialty,
+          ins.bio,
+          ...(rawIns.certifications || []),
+          linkedTitles
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    countEl.textContent = t("instructors.foundCount", { n: filtered.length });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <p>${escapeHtml(t("instructors.empty"))}</p>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-instructor-filters">${escapeHtml(t("instructors.resetFilter"))}</button>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered
+      .map((rawIns) => {
+        const ins = i18n() ? i18n().localizeInstructor(rawIns) : rawIns;
+        const certsPreview = (ins.certifications || [])
+          .slice(0, 3)
+          .map((cert) => `<span class="instructor-cert-pill">${escapeHtml(cert)}</span>`)
+          .join("");
+        const courseCount = (rawIns.courseIds || []).filter((cid) => db.courses.some((c) => c.id === cid)).length;
+        const expText = rawIns.experienceYears ? t("instructors.expYears", { n: rawIns.experienceYears }) : "";
+        const hiddenBadge = rawIns.active === false ? `<span class="badge badge-danger">${escapeHtml(t("instructors.hidden"))}</span>` : "";
+
+        return `
+          <article class="instructor-card" id="instructor-card-${escapeHtml(ins.id)}">
+            <div class="instructor-card-top">
+              <div class="instructor-avatar">${renderInstructorAvatarMarkup(rawIns, ins.name)}</div>
+              <div class="instructor-meta">
+                <h3 class="instructor-name">${escapeHtml(ins.name)}</h3>
+                <p class="instructor-role">${escapeHtml(ins.title || "")}</p>
+                ${ins.licenseNo ? `<span class="instructor-license-line">${escapeHtml(ins.licenseNo)}</span>` : ""}
+              </div>
+            </div>
+            <div class="instructor-badges">
+              ${expText ? `<span class="badge badge-gold">${escapeHtml(expText)}</span>` : ""}
+              ${courseCount ? `<span class="badge badge-subtle">${escapeHtml(t("instructors.coursesTaught"))}: ${courseCount}</span>` : ""}
+              ${hiddenBadge}
+            </div>
+            ${ins.specialty ? `<p class="instructor-specialty">${escapeHtml(ins.specialty)}</p>` : ""}
+            ${ins.bio ? `<p class="instructor-bio-snippet">${escapeHtml(ins.bio)}</p>` : ""}
+            ${certsPreview ? `<div class="instructor-certs-preview">${certsPreview}</div>` : ""}
+            <div class="instructor-card-actions">
+              <button type="button" class="btn btn-navy btn-sm" data-action="view-instructor" data-instructor-id="${escapeHtml(ins.id)}">${escapeHtml(t("instructors.detailBtn"))}</button>
+              ${state.isAdmin ? `<button type="button" class="btn btn-outline btn-sm" data-action="admin-edit-instructor" data-instructor-id="${escapeHtml(ins.id)}">${escapeHtml(t("instructors.adminEdit"))}</button>` : ""}
+            </div>
+          </article>`;
+      })
+      .join("");
+  }
+
+  function openInstructorDetailModal(db, instructorId) {
+    const rawIns = (db.instructors || []).find((item) => item.id === instructorId);
+    if (!rawIns) return;
+    const ins = i18n() ? i18n().localizeInstructor(rawIns) : rawIns;
+
+    document.getElementById("detail-instructor-code").textContent = ins.licenseNo || "INSTRUCTOR";
+    document.getElementById("detail-instructor-title").textContent = ins.name;
+
+    const certsHtml = (ins.certifications || []).length
+      ? `<ul class="instructor-cert-list">${ins.certifications.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>`
+      : `<p class="muted-sub">-</p>`;
+
+    const linkedCourses = (rawIns.courseIds || [])
+      .map((cid) => db.courses.find((c) => c.id === cid))
+      .filter(Boolean);
+
+    const coursesHtml = linkedCourses.length
+      ? `<div class="law-course-chips">${linkedCourses
+          .map((rawC) => {
+            const c = i18n() ? i18n().localizeCourse(rawC) : rawC;
+            return `<button type="button" class="law-course-btn" data-action="view-course-from-instructor" data-course-id="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</button>`;
+          })
+          .join("")}</div>`
+      : `<p class="muted-sub">-</p>`;
+
+    const expBadge = rawIns.experienceYears
+      ? `<span class="badge badge-gold">${escapeHtml(t("instructors.expYears", { n: rawIns.experienceYears }))}</span>`
+      : "";
+
+    document.getElementById("instructor-detail-body").innerHTML = `
+      <div class="instructor-detail-hero">
+        <div class="instructor-avatar">${renderInstructorAvatarMarkup(rawIns, ins.name)}</div>
+        <div>
+          <h3 style="margin:0 0 0.25rem;color:var(--color-navy)">${escapeHtml(ins.name)}</h3>
+          <p style="margin:0 0 0.45rem;font-weight:600;color:var(--color-accent-dark, #865C11)">${escapeHtml(ins.title || "")}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem">
+            ${expBadge}
+            ${ins.specialty ? `<span class="badge badge-subtle">${escapeHtml(ins.specialty)}</span>` : ""}
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-section">
+          <h3>${escapeHtml(t("instructors.bioHeading"))}</h3>
+          <p style="margin:0;line-height:1.65;color:var(--color-navy)">${escapeHtml(ins.bio || "-")}</p>
+        </div>
+        <div class="detail-section">
+          <h3>${escapeHtml(t("instructors.certHeading"))}</h3>
+          ${certsHtml}
+        </div>
+      </div>
+
+      <div class="detail-section" style="margin-top:1rem">
+        <h3>${escapeHtml(t("instructors.coursesHeading"))}</h3>
+        ${coursesHtml}
+      </div>
+    `;
+
+    openDialog("instructor-detail-dialog");
+  }
+
   function renderQuizFactors(db, state) {
     const grid = document.getElementById("quiz-factors-grid");
     if (!grid) return;
@@ -1153,11 +1331,14 @@
       renderQuizFactors(db, state);
       renderAssessmentResults(db, state);
       renderLawsSection(db, state);
+      renderInstructorsSection(db, state);
     },
     evaluateFactoryAssessment,
     renderAssessmentResults,
     renderLawsSection,
+    renderInstructorsSection,
     openCourseDetailModal,
+    openInstructorDetailModal,
     populateRegistrationForm,
     openBookingReceiptModal,
     openMemberPortalModal(db, user, activeMemberTab) {

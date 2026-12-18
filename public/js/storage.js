@@ -32,6 +32,7 @@
     merged.members = Array.isArray(raw && raw.members) ? raw.members : [];
     merged.assessments = Array.isArray(raw && raw.assessments) ? raw.assessments : [];
     merged.roster = Array.isArray(raw && raw.roster) ? raw.roster : (Array.isArray(base.roster) ? base.roster : []);
+    merged.instructors = Array.isArray(raw && raw.instructors) ? raw.instructors : (Array.isArray(base.instructors) ? base.instructors : []);
     return merged;
   }
 
@@ -236,6 +237,7 @@
           complianceFactors: normalized.complianceFactors,
           registrations: normalized.registrations,
           roster: normalized.roster,
+          instructors: normalized.instructors,
           members: normalized.members,
           assessments: normalized.assessments
         });
@@ -275,6 +277,7 @@
         complianceFactors: normalized.complianceFactors,
         registrations: normalized.registrations,
         roster: normalized.roster,
+        instructors: normalized.instructors,
         members: normalized.members,
         assessments: normalized.assessments
       });

@@ -16,6 +16,7 @@
   let editingScheduleId = null;
   let editingCategoryId = null;
   let editingLawId = null;
+  let editingInstructorId = null;
   let editingFactorId = null;
   let editingRosterId = null;
   let editingRegId = null;
@@ -28,6 +29,8 @@
     document.getElementById("tab-count-schedules").textContent = String(db.schedules.length);
     document.getElementById("tab-count-categories").textContent = String(db.categories.length);
     document.getElementById("tab-count-laws").textContent = String((db.safetyLaws || []).length);
+    const insCountEl = document.getElementById("tab-count-instructors");
+    if (insCountEl) insCountEl.textContent = String((db.instructors || []).length);
     document.getElementById("tab-count-factors").textContent = String((db.complianceFactors || []).length);
     document.getElementById("tab-count-registrations").textContent = String(db.registrations.length);
     const rosterCountEl = document.getElementById("tab-count-roster");
@@ -754,6 +757,159 @@
     `;
   }
 
+  function updateInstructorPhotoPreview(url, statusText) {
+    const wrap = document.getElementById("ins-photo-preview-wrap");
+    const img = document.getElementById("ins-photo-preview");
+    const status = document.getElementById("ins-photo-status");
+    const clean = String(url || "").trim();
+    if (status && statusText !== undefined) status.textContent = statusText;
+    if (!wrap || !img) return;
+    if (clean) {
+      img.src = clean;
+      wrap.hidden = false;
+    } else {
+      img.removeAttribute("src");
+      wrap.hidden = true;
+    }
+  }
+
+  function renderInstructorsTab(db) {
+    const instructors = [...(db.instructors || [])].sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    const editingIns = editingInstructorId ? instructors.find((item) => item.id === editingInstructorId) : null;
+    const isGas = window.SafesiriStorage.mode === "gas";
+
+    const courseCheckboxes = db.courses
+      .map((c) => {
+        const checked = editingIns && (editingIns.courseIds || []).includes(c.id);
+        return `<label><input type="checkbox" name="insCourseIds" value="${escapeHtml(c.id)}" ${checked ? "checked" : ""}> ${escapeHtml(c.code)} — ${escapeHtml(c.title)}</label>`;
+      })
+      .join("");
+
+    const rows = instructors
+      .map((ins) => {
+        const isActive = ins.active !== false;
+        const thumb = ins.photoUrl
+          ? `<img src="${escapeHtml(ins.photoUrl)}" alt="${escapeHtml(ins.name)}" class="admin-course-thumb" referrerpolicy="no-referrer">`
+          : `<span class="admin-course-thumb-placeholder">ผู้สอน</span>`;
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.65rem">
+                ${thumb}
+                <div>
+                  <strong>${escapeHtml(ins.name)}</strong><br>
+                  <small class="muted-sub">${escapeHtml(ins.title || "-")}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span>${escapeHtml(ins.licenseNo || "-")}</span><br>
+              <small class="muted-sub">ลำดับ ${Number(ins.order || 1)} • ${Number(ins.experienceYears || 0)}+ ปี</small>
+            </td>
+            <td>${(ins.courseIds || []).length} หลักสูตร</td>
+            <td><span class="badge ${isActive ? "badge-success" : "badge-danger"}">${isActive ? "แสดง" : "ซ่อน"}</span></td>
+            <td>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-instructor" data-id="${escapeHtml(ins.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="toggle-instructor" data-id="${escapeHtml(ins.id)}">${isActive ? "ซ่อน" : "แสดง"}</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-instructor" data-id="${escapeHtml(ins.id)}">ลบ</button>
+              </div>
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    const currentPhoto = editingIns ? editingIns.photoUrl || "" : "";
+
+    return `
+      <div class="admin-card">
+        <h3>${editingIns ? "แก้ไขข้อมูลผู้สอน / วิทยากร" : "เพิ่มประวัติผู้สอน / วิทยากรใหม่"}</h3>
+        <form id="admin-instructor-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingIns ? editingIns.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ins-name">ชื่อ-นามสกุล / ตำแหน่งเรียก <span class="req">*</span></label>
+              <input id="ins-name" name="name" type="text" required placeholder="เช่น อาจารย์อรรถพล สุขสวัสดิ์" value="${escapeHtml(editingIns ? editingIns.name : "")}">
+            </div>
+            <div class="form-group">
+              <label for="ins-title">ตำแหน่ง / ความเชี่ยวชาญหลัก <span class="req">*</span></label>
+              <input id="ins-title" name="title" type="text" required placeholder="เช่น วิทยากรผู้เชี่ยวชาญ จป.วิชาชีพ และกฎหมายความปลอดภัย" value="${escapeHtml(editingIns ? (editingIns.title || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ins-license">เลขขึ้นทะเบียนวิทยากร / คุณวุฒิ</label>
+              <input id="ins-license" name="licenseNo" type="text" placeholder="เช่น ทะเบียนวิทยากร กรมสวัสดิการฯ" value="${escapeHtml(editingIns ? (editingIns.licenseNo || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="ins-exp">ประสบการณ์ (ปี)</label>
+              <input id="ins-exp" name="experienceYears" type="number" min="0" value="${Number(editingIns ? editingIns.experienceYears || 0 : 10)}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ins-specialty">สายงานที่เชี่ยวชาญ (Specialty)</label>
+              <input id="ins-specialty" name="specialty" type="text" placeholder="เช่น จป.หัวหน้างาน / คปอ. / กฎหมายความปลอดภัย" value="${escapeHtml(editingIns ? (editingIns.specialty || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="ins-order">ลำดับการแสดงผล</label>
+              <input id="ins-order" name="order" type="number" min="1" value="${Number(editingIns ? editingIns.order || 1 : instructors.length + 1)}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ins-bio">ประวัติและประสบการณ์โดยย่อ</label>
+              <textarea id="ins-bio" name="bio" rows="3">${escapeHtml(editingIns ? (editingIns.bio || "") : "")}</textarea>
+            </div>
+            <div class="form-group">
+              <label for="ins-certs">วุฒิบัตร / ใบรับรอง (แยกบรรทัดละ 1 รายการ)</label>
+              <textarea id="ins-certs" name="certifications" rows="3">${escapeHtml(editingIns ? (editingIns.certifications || []).join("\n") : "")}</textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ins-photo-url">รูปถ่ายผู้สอน (อัปโหลดจากเครื่อง หรือวาง URL)</label>
+            <div class="upload-row">
+              <input id="ins-photo-url" name="photoUrl" type="text" placeholder="https://... (หรือเลือกไฟล์รูปภาพด้านขวา)" value="${escapeHtml(currentPhoto)}">
+              <label class="btn btn-outline btn-sm file-upload-label" for="ins-photo-file">อัปโหลดรูปผู้สอน</label>
+              <input id="ins-photo-file" type="file" accept="image/*" class="sr-only">
+            </div>
+            <small id="ins-photo-status" class="muted-sub">${isGas ? "โหมด Google Sheets: รูปที่อัปโหลดจะบันทึกลง Google Drive อัตโนมัติ" : "โหมดออฟไลน์/เซิร์ฟเวอร์: ระบบย่อขนาดรูปภาพให้เหมาะกับการจัดเก็บอัตโนมัติ"}</small>
+            <div id="ins-photo-preview-wrap" class="image-preview-box" ${currentPhoto ? "" : "hidden"}>
+              <img id="ins-photo-preview" src="${escapeHtml(currentPhoto)}" alt="ตัวอย่างรูปผู้สอน" referrerpolicy="no-referrer">
+              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="clear-instructor-photo">ลบรูปผู้สอน</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>หลักสูตรที่รับผิดชอบสอน</label>
+            <div class="checkbox-row checkbox-scroll-box">${courseCheckboxes}</div>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" name="active" ${!editingIns || editingIns.active !== false ? "checked" : ""}> แสดงบนหน้าเว็บไซต์ (Active)</label>
+          </div>
+          <div class="inline-actions">
+            <button id="ins-submit-btn" type="submit" class="btn btn-accent btn-sm">${editingIns ? "บันทึกประวัติผู้สอน" : "+ เพิ่มประวัติผู้สอน"}</button>
+            ${editingIns ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-instructor">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>วิทยากร / ตำแหน่ง</th>
+              <th>ทะเบียน &amp; ประสบการณ์</th>
+              <th>หลักสูตรที่สอน</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>${rows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีข้อมูลผู้สอน</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
   function renderFactorsTab(db) {
     const factors = db.complianceFactors || [];
     const editingFactor = editingFactorId ? factors.find((f) => f.id === editingFactorId) : null;
@@ -1200,6 +1356,7 @@
     else if (activeTab === "schedules") body.innerHTML = renderSchedulesTab(db);
     else if (activeTab === "categories") body.innerHTML = renderCategoriesTab(db);
     else if (activeTab === "laws") body.innerHTML = renderLawsTab(db);
+    else if (activeTab === "instructors") body.innerHTML = renderInstructorsTab(db);
     else if (activeTab === "factors") body.innerHTML = renderFactorsTab(db);
     else if (activeTab === "registrations") body.innerHTML = renderRegistrationsTab(db);
     else if (activeTab === "roster") body.innerHTML = renderRosterTab(db);
@@ -1400,6 +1557,8 @@
       } else if (e.target.id === "set-logo-url") {
         const preview = document.getElementById("set-logo-preview");
         if (preview) preview.src = e.target.value.trim() || "assets/the-one-logo.jpg";
+      } else if (e.target.id === "ins-photo-url") {
+        updateInstructorPhotoPreview(e.target.value);
       }
     });
 
@@ -1479,6 +1638,42 @@
           }
         } catch (err) {
           showToast(`อัปโหลดโลโก้ไม่สำเร็จ: ${err.message}`, "error");
+        }
+        return;
+      }
+      if (e.target.id === "ins-photo-file") {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const urlInput = document.getElementById("ins-photo-url");
+        const submitBtn = document.getElementById("ins-submit-btn");
+        const isGas = window.SafesiriStorage.mode === "gas";
+        try {
+          const resized = await window.SafesiriStorage.resizeImageFile(file, 800, 0.85);
+          updateInstructorPhotoPreview(
+            resized.dataUrl,
+            isGas ? "กำลังอัปโหลดรูปผู้สอนขึ้น Google Drive..." : "เตรียมรูปผู้สอนเรียบร้อยแล้ว"
+          );
+          if (isGas) {
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = "กำลังอัปโหลดรูป...";
+            }
+            const driveUrl = await window.SafesiriStorage.uploadCourseImage("instructor-" + file.name, resized.mimeType, resized.dataUrl);
+            if (urlInput) urlInput.value = driveUrl;
+            updateInstructorPhotoPreview(driveUrl, "อัปโหลดขึ้น Google Drive สำเร็จแล้ว");
+            showToast("อัปโหลดรูปผู้สอนขึ้น Google Drive เรียบร้อยแล้ว");
+          } else {
+            if (urlInput) urlInput.value = resized.dataUrl;
+            showToast("แนบรูปผู้สอนเรียบร้อยแล้ว (กดบันทึกประวัติผู้สอนเพื่อยืนยัน)");
+          }
+        } catch (err) {
+          showToast(`อัปโหลดรูปผู้สอนไม่สำเร็จ: ${err.message}`, "error");
+          updateInstructorPhotoPreview(urlInput ? urlInput.value : "", "อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = editingInstructorId ? "บันทึกประวัติผู้สอน" : "+ เพิ่มประวัติผู้สอน";
+          }
         }
         return;
       }
@@ -1573,6 +1768,36 @@
           if (editingLawId === id) editingLawId = null;
           renderAdminConsole(getState().db);
           showToast("ลบข้อมูลกฎหมายแล้ว");
+        } else if (action === "edit-instructor") {
+          editingInstructorId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-instructor") {
+          editingInstructorId = null;
+          renderAdminConsole(db);
+        } else if (action === "clear-instructor-photo") {
+          const urlInput = document.getElementById("ins-photo-url");
+          const fileInput = document.getElementById("ins-photo-file");
+          if (urlInput) urlInput.value = "";
+          if (fileInput) fileInput.value = "";
+          updateInstructorPhotoPreview("", "ลบรูปผู้สอนออกจากฟอร์มแล้ว (กดบันทึกเพื่อยืนยัน)");
+          showToast("ลบรูปผู้สอนออกจากฟอร์มแล้ว (กดบันทึกประวัติผู้สอนเพื่อยืนยัน)");
+        } else if (action === "toggle-instructor") {
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const ins = (nextDb.instructors || []).find((item) => item.id === id);
+          if (ins) {
+            ins.active = ins.active === false;
+            await commitDb(nextDb);
+            renderAdminConsole(getState().db);
+            showToast(ins.active ? "เปิดแสดงประวัติผู้สอนแล้ว" : "ซ่อนประวัติผู้สอนแล้ว");
+          }
+        } else if (action === "delete-instructor") {
+          if (!window.confirm("ต้องการลบข้อมูลผู้สอนท่านนี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.instructors = (nextDb.instructors || []).filter((item) => item.id !== id);
+          await commitDb(nextDb);
+          if (editingInstructorId === id) editingInstructorId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบข้อมูลผู้สอนแล้ว");
         } else if (action === "edit-factor") {
           editingFactorId = id;
           renderAdminConsole(db);
@@ -2059,6 +2284,34 @@
           editingFactorId = null;
           renderAdminConsole(getState().db);
           showToast("บันทึกเกณฑ์ประเมินโรงงานเรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-instructor-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const courseIds = Array.from(e.target.querySelectorAll('input[name="insCourseIds"]:checked')).map((el) => el.value);
+          const item = {
+            id: existingId || window.SafesiriStorage.generateId("ins"),
+            name: String(fd.get("name") || "").trim(),
+            title: String(fd.get("title") || "").trim(),
+            specialty: String(fd.get("specialty") || "").trim(),
+            licenseNo: String(fd.get("licenseNo") || "").trim(),
+            experienceYears: Math.max(0, Number(fd.get("experienceYears") || 0)),
+            order: Math.max(1, Number(fd.get("order") || 1)),
+            bio: String(fd.get("bio") || "").trim(),
+            certifications: String(fd.get("certifications") || "").split("\n").map((s) => s.trim()).filter(Boolean),
+            courseIds,
+            photoUrl: String(fd.get("photoUrl") || "").trim(),
+            active: fd.get("active") === "on"
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.instructors = nextDb.instructors || [];
+          const idx = nextDb.instructors.findIndex((i) => i.id === item.id);
+          if (idx >= 0) nextDb.instructors[idx] = item;
+          else nextDb.instructors.push(item);
+          nextDb.instructors.sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+          await commitDb(nextDb);
+          editingInstructorId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "อัปเดตประวัติผู้สอนเรียบร้อยแล้ว" : "เพิ่มประวัติผู้สอนใหม่เรียบร้อยแล้ว");
         } else if (e.target.id === "admin-gas-form") {
           const fd = new FormData(e.target);
           const url = String(fd.get("gasUrl") || "").trim();
@@ -2080,6 +2333,12 @@
 
   window.SafesiriAdmin = {
     openConsole(db) {
+      renderAdminConsole(db);
+      openDialog("admin-console-dialog");
+    },
+    openInstructorEditor(db, instructorId) {
+      activeTab = "instructors";
+      editingInstructorId = instructorId || null;
       renderAdminConsole(db);
       openDialog("admin-console-dialog");
     },

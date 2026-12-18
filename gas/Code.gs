@@ -23,6 +23,7 @@ var SHEET_NAMES = {
   ASSESSMENTS: "Assessments",
   REGISTRATIONS: "Registrations",
   ROSTER: "TrainingRoster",
+  INSTRUCTORS: "Instructors",
   SETTINGS: "SiteSettings"
 };
 
@@ -30,7 +31,7 @@ var SESSION_TTL_HOURS = 72;
 var DATE_ONLY_FIELDS = { startDate: true, endDate: true, trainingDate: true, issuedDate: true, expiryDate: true };
 var JSON_ARRAY_FIELDS = {
   formats: true, deliverables: true, syllabus: true, actions: true,
-  inspections: true, courseIds: true, lawIds: true, stats: true
+  inspections: true, courseIds: true, lawIds: true, stats: true, certifications: true
 };
 var IMAGE_FOLDER_NAME = "The One safety Course Images";
 
@@ -178,6 +179,7 @@ var HEADERS = {
   Assessments: ["id", "userId", "fullName", "company", "phone", "businessType", "headcount", "selectedFactorIds_json", "lawsSummary", "coursesSummary", "createdAt"],
   Registrations: ["id", "bookingRef", "userId", "createdAt", "type", "courseId", "courseTitle", "scheduleId", "scheduleLabel", "fullName", "company", "phone", "email", "seats", "notes", "status"],
   TrainingRoster: ["id", "registrationId", "userId", "company", "employeeCode", "fullName", "phone", "email", "courseId", "courseTitle", "scheduleId", "trainingDate", "attendance", "certificateNo", "issuedDate", "expiryDate", "notes"],
+  Instructors: ["id", "name", "title", "specialty", "licenseNo", "experienceYears", "bio", "certifications", "courseIds", "photoUrl", "active", "order"],
   SiteSettings: ["key", "value"]
 };
 
@@ -343,7 +345,8 @@ function buildPublicPayload_(ss) {
     courses: readSheetObjects_(ss, SHEET_NAMES.COURSES),
     schedules: readSheetObjects_(ss, SHEET_NAMES.SCHEDULES),
     safetyLaws: readSheetObjects_(ss, SHEET_NAMES.LAWS),
-    complianceFactors: readSheetObjects_(ss, SHEET_NAMES.FACTORS)
+    complianceFactors: readSheetObjects_(ss, SHEET_NAMES.FACTORS),
+    instructors: readSheetObjects_(ss, SHEET_NAMES.INSTRUCTORS)
   };
 }
 
@@ -749,6 +752,7 @@ function doPost(e) {
       if (Array.isArray(payload.complianceFactors)) writeSheetObjects_(ss, SHEET_NAMES.FACTORS, HEADERS.ComplianceFactors, payload.complianceFactors);
       if (Array.isArray(payload.registrations)) writeSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS, HEADERS.Registrations, payload.registrations);
       if (Array.isArray(payload.roster)) writeSheetObjects_(ss, SHEET_NAMES.ROSTER, HEADERS.TrainingRoster, payload.roster);
+      if (Array.isArray(payload.instructors)) writeSheetObjects_(ss, SHEET_NAMES.INSTRUCTORS, HEADERS.Instructors, payload.instructors);
 
       if (Array.isArray(payload.assessments)) {
         var mappedAssessments = payload.assessments.map(function (a) {

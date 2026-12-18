@@ -8,6 +8,8 @@
     evaluateFactoryAssessment,
     renderAssessmentResults,
     renderLawsSection,
+    renderInstructorsSection,
+    openInstructorDetailModal,
     formatThaiDateRange,
     openDialog,
     closeDialog,
@@ -25,6 +27,7 @@
     scheduleProvince: "ALL",
     lawSearchQuery: "",
     lawCategory: "ALL",
+    instructorSearchQuery: "",
     quizBusinessType: "2",
     quizHeadcount: 30,
     quizSelectedFactors: new Set()
@@ -134,9 +137,10 @@
     "schedule-section": ["schedule-section"],
     "assessment-section": ["assessment-section"],
     "laws-section": ["laws-section"],
+    "instructors-section": ["instructors-section"],
     "contact-section": ["inhouse-section"]
   };
-  const ALL_SECTION_IDS = ["top", "courses-section", "schedule-section", "assessment-section", "laws-section", "inhouse-section"];
+  const ALL_SECTION_IDS = ["top", "courses-section", "schedule-section", "assessment-section", "laws-section", "instructors-section", "inhouse-section"];
 
   function resolveViewFromHash(hashStr) {
     const raw = String(hashStr || "").replace(/^#/, "");
@@ -256,6 +260,14 @@
       state.searchQuery = e.target.value;
       renderAll(state.db, state);
     });
+
+    const instructorSearchInput = document.getElementById("instructor-search-input");
+    if (instructorSearchInput) {
+      instructorSearchInput.addEventListener("input", (e) => {
+        state.instructorSearchQuery = e.target.value;
+        renderInstructorsSection(state.db, state);
+      });
+    }
 
     // Category filter click
     document.getElementById("category-filter-bar").addEventListener("click", (e) => {
@@ -414,6 +426,19 @@
         showToast("ออกจากระบบเรียบร้อยแล้ว");
       } else if (action === "view-course") {
         openCourseDetailModal(state.db, trigger.dataset.courseId);
+      } else if (action === "view-instructor") {
+        openInstructorDetailModal(state.db, trigger.dataset.instructorId);
+      } else if (action === "view-course-from-instructor") {
+        closeDialog("instructor-detail-dialog");
+        openCourseDetailModal(state.db, trigger.dataset.courseId);
+      } else if (action === "reset-instructor-filters") {
+        state.instructorSearchQuery = "";
+        const insSearchEl = document.getElementById("instructor-search-input");
+        if (insSearchEl) insSearchEl.value = "";
+        renderInstructorsSection(state.db, state);
+      } else if (action === "admin-edit-instructor" && state.isAdmin) {
+        closeDialog("instructor-detail-dialog");
+        window.SafesiriAdmin.openInstructorEditor(state.db, trigger.dataset.instructorId);
       } else if (action === "register-course") {
         populateRegistrationForm(state.db, { courseId: trigger.dataset.courseId, currentUser: state.currentUser });
       } else if (action === "register-schedule") {

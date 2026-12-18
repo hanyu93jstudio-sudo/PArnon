@@ -84,6 +84,7 @@
         <a href="#schedule-section" class="nav-link" data-i18n="nav.schedule">ตารางอบรม</a>
         <a href="#assessment-section" class="nav-link" data-i18n="nav.assessment">ประเมินกฎหมายโรงงาน</a>
         <a href="#laws-section" class="nav-link" data-i18n="nav.laws">ค้นหากฎหมาย</a>
+        <a href="#instructors-section" class="nav-link" data-i18n="nav.instructors">ประวัติผู้สอน</a>
         <a href="#contact-section" class="nav-link" data-i18n="nav.contact">ติดต่อเรา</a>
         <button id="header-register-btn" type="button" class="btn btn-accent btn-sm" data-i18n="nav.registerCta">สมัครอบรม / ขอใบเสนอราคา</button>
       </nav>
@@ -312,6 +313,35 @@
       </div>
     </section>
 
+    <!-- Instructor Profiles Section -->
+    <section id="instructors-section" class="section section-alt" hidden>
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow" data-i18n="instructors.eyebrow">ทีมวิทยากรผู้เชี่ยวชาญ</p>
+            <h2 class="section-title" data-i18n="instructors.title">ประวัติผู้สอน / วิทยากรความปลอดภัย</h2>
+            <p class="section-subtitle" data-i18n="instructors.subtitle">
+              ทีมวิทยากรขึ้นทะเบียนกรมสวัสดิการและคุ้มครองแรงงาน ประสบการณ์ตรงในโรงงานอุตสาหกรรมและงานความปลอดภัยเฉพาะทาง
+            </p>
+          </div>
+          <div class="section-count" id="instructor-result-count">แสดง 3 ท่าน</div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="instructor-search-input" class="sr-only">ค้นหาประวัติผู้สอนหรือความเชี่ยวชาญ</label>
+            <input id="instructor-search-input" type="search" data-i18n-placeholder="instructors.searchPlaceholder" placeholder="ค้นหาชื่อวิทยากร ความเชี่ยวชาญ เลขขึ้นทะเบียน หรือหลักสูตรที่สอน...">
+          </div>
+        </div>
+
+        <div id="instructors-grid" class="instructors-grid"></div>
+      </div>
+    </section>
+
     <!-- In-House & Tax Benefit Banner -->
     <section id="inhouse-section" class="section">
       <div class="container">
@@ -384,6 +414,24 @@
     <div class="modal-footer">
       <button type="button" class="btn btn-outline" data-close-dialog="course-detail-dialog" data-i18n="modal.close">ปิด</button>
       <button id="detail-register-btn" type="button" class="btn btn-accent" data-i18n="modal.registerCourse">สมัครอบรม / ขอใบเสนอราคา</button>
+    </div>
+  </dialog>
+
+  <!-- Instructor Detail Modal -->
+  <dialog id="instructor-detail-dialog" class="modal modal-lg" aria-labelledby="detail-instructor-title">
+    <div class="modal-sheet-grabber" aria-hidden="true"><span></span></div>
+    <div class="modal-header">
+      <div>
+        <span id="detail-instructor-code" class="badge badge-navy">INSTRUCTOR</span>
+        <h2 id="detail-instructor-title" class="modal-title">ประวัติวิทยากร</h2>
+      </div>
+      <button type="button" class="icon-close-btn" data-close-dialog="instructor-detail-dialog" aria-label="ปิดหน้าต่าง">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div id="instructor-detail-body" class="modal-body"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-dialog="instructor-detail-dialog" data-i18n="modal.close">ปิด</button>
     </div>
   </dialog>
 
@@ -523,6 +571,7 @@
       <button type="button" class="admin-tab" data-admin-tab="schedules">ตารางอบรม (<span id="tab-count-schedules">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="categories">หมวดหมู่ (<span id="tab-count-categories">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="laws">กฎหมาย (<span id="tab-count-laws">0</span>)</button>
+      <button type="button" class="admin-tab" data-admin-tab="instructors">ผู้สอน/วิทยากร (<span id="tab-count-instructors">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="factors">เกณฑ์ประเมินโรงงาน (<span id="tab-count-factors">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="registrations">ผู้สมัคร/ขอราคา (<span id="tab-count-registrations">0</span>)</button>
       <button type="button" class="admin-tab" data-admin-tab="roster">รายชื่ออบรม/วุฒิบัตร (<span id="tab-count-roster">0</span>)</button>

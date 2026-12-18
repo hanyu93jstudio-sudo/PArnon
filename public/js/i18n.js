@@ -15,6 +15,7 @@
       "nav.schedule": "ตารางอบรม",
       "nav.assessment": "ประเมินกฎหมายโรงงาน",
       "nav.laws": "ค้นหากฎหมาย",
+      "nav.instructors": "ประวัติผู้สอน",
       "nav.contact": "ติดต่อเรา",
       "nav.registerCta": "สมัครอบรม / ขอใบเสนอราคา",
       "utility.telPrefix": "โทร",
@@ -212,7 +213,24 @@
       "toast.langChanged": "เปลี่ยนภาษาเป็นภาษาไทยแล้ว",
       "toast.loggedOut": "ออกจากระบบเรียบร้อยแล้ว",
       "toast.regSubmitted": "ส่งข้อมูลการลงทะเบียนเรียบร้อยแล้ว",
-      "toast.quizReset": "รีเซ็ตตัวเลือกแบบทดสอบแล้ว"
+      "toast.quizReset": "รีเซ็ตตัวเลือกแบบทดสอบแล้ว",
+      "instructors.eyebrow": "ทีมวิทยากรผู้เชี่ยวชาญขึ้นทะเบียนถูกต้องตามกฎหมาย",
+      "instructors.title": "ประวัติผู้สอนและวิทยากรผู้ทรงคุณวุฒิ",
+      "instructors.subtitle": "ทำความรู้จักทีมวิทยากรผู้มีประสบการณ์ตรงในภาคอุตสาหกรรมและขึ้นทะเบียนตามประกาศกรมสวัสดิการฯ",
+      "instructors.searchPlaceholder": "ค้นหาชื่อวิทยากร ความเชี่ยวชาญ หรือหลักสูตรที่สอน...",
+      "instructors.foundCount": "พบ {n} ท่าน",
+      "instructors.empty": "ไม่พบข้อมูลผู้สอนที่ตรงกับคำค้นหา",
+      "instructors.resetFilter": "แสดงผู้สอนทั้งหมด",
+      "instructors.expYears": "ประสบการณ์ {n}+ ปี",
+      "instructors.coursesTaught": "หลักสูตรที่สอน",
+      "instructors.detailBtn": "ดูประวัติวิทยากร",
+      "instructors.bioHeading": "ประวัติและประสบการณ์การทำงาน",
+      "instructors.certHeading": "วุฒิบัตร / ใบรับรอง / ทะเบียนวิทยากร",
+      "instructors.coursesHeading": "หลักสูตรที่รับผิดชอบสอน",
+      "instructors.licenseLabel": "เลขทะเบียน / คุณวุฒิ",
+      "instructors.expLabel": "ประสบการณ์",
+      "instructors.hidden": "ซ่อนอยู่",
+      "instructors.adminEdit": "แก้ไขผู้สอน"
     },
     en: {
       "nav.home": "Home",
@@ -220,6 +238,7 @@
       "nav.schedule": "Schedule",
       "nav.assessment": "Compliance Quiz",
       "nav.laws": "Safety Laws",
+      "nav.instructors": "Instructors",
       "nav.contact": "Contact",
       "nav.registerCta": "Register / Quote",
       "utility.telPrefix": "Tel",
@@ -417,7 +436,24 @@
       "toast.langChanged": "Language switched to English",
       "toast.loggedOut": "Logged out successfully",
       "toast.regSubmitted": "Registration submitted successfully",
-      "toast.quizReset": "Quiz selections reset"
+      "toast.quizReset": "Quiz selections reset",
+      "instructors.eyebrow": "Officially Registered & Industry-Certified Trainers",
+      "instructors.title": "Instructor & Trainer Profiles",
+      "instructors.subtitle": "Meet our registered safety instructors with real industrial experience and accredited certifications.",
+      "instructors.searchPlaceholder": "Search instructor name, specialty, or license...",
+      "instructors.foundCount": "{n} instructors",
+      "instructors.empty": "No instructors match your search criteria.",
+      "instructors.resetFilter": "Show All Instructors",
+      "instructors.expYears": "{n}+ yrs experience",
+      "instructors.coursesTaught": "Courses Taught",
+      "instructors.detailBtn": "View Profile",
+      "instructors.bioHeading": "Biography & Industrial Experience",
+      "instructors.certHeading": "Certifications & Accreditations",
+      "instructors.coursesHeading": "Assigned Training Courses",
+      "instructors.licenseLabel": "Registration / License",
+      "instructors.expLabel": "Experience",
+      "instructors.hidden": "Hidden",
+      "instructors.adminEdit": "Edit Instructor"
     },
     zh: {
       "nav.home": "首页",
@@ -425,6 +461,7 @@
       "nav.schedule": "培训日程",
       "nav.assessment": "法规合规评估",
       "nav.laws": "安全法规库",
+      "nav.instructors": "讲师团队",
       "nav.contact": "联系我们",
       "nav.registerCta": "报名 / 索取报价",
       "utility.telPrefix": "电话",
@@ -622,7 +659,24 @@
       "toast.langChanged": "已切换为简体中文",
       "toast.loggedOut": "已安全退出登录",
       "toast.regSubmitted": "报名信息已成功提交",
-      "toast.quizReset": "已重置评估选项"
+      "toast.quizReset": "已重置评估选项",
+      "instructors.eyebrow": "依法注册认证的资深职业安全讲师团队",
+      "instructors.title": "讲师团队与资历介绍",
+      "instructors.subtitle": "认识拥有丰富一线工业安全经验并获泰国劳工部注册认证的专业讲师团队",
+      "instructors.searchPlaceholder": "搜索讲师姓名、专业方向或执业资质...",
+      "instructors.foundCount": "共 {n} 位讲师",
+      "instructors.empty": "未找到匹配的讲师信息",
+      "instructors.resetFilter": "显示全部讲师",
+      "instructors.expYears": "{n}+ 年经验",
+      "instructors.coursesTaught": "主讲课程",
+      "instructors.detailBtn": "查看讲师资历",
+      "instructors.bioHeading": "个人简介与行业经验",
+      "instructors.certHeading": "执业注册与专业资质证书",
+      "instructors.coursesHeading": "负责主讲课程",
+      "instructors.licenseLabel": "注册资质",
+      "instructors.expLabel": "从业经验",
+      "instructors.hidden": "已隐藏",
+      "instructors.adminEdit": "编辑讲师"
     }
   };
 
@@ -834,6 +888,61 @@
     return tr ? Object.assign({}, factor, tr) : factor;
   }
 
+  const INSTRUCTOR_TRANSLATIONS = {
+    en: {
+      "ins-01": {
+        name: "Ajarn Atthaphon Suksawat",
+        title: "Lead Safety Officer & OSH Law Specialist (Professional Safety Officer)",
+        specialty: "Supervisory / Management Safety Officer / Safety Committee / OSH Law",
+        licenseNo: "DLPW Registered Instructor • Professional Safety Officer",
+        bio: "Former HSE Manager in petrochemical and automotive manufacturing. Advises on statutory safety audits and has designed Safety Officer & Committee programs for over 200 leading enterprises."
+      },
+      "ins-02": {
+        name: "Ajarn Thanakorn Wattanapaisarn",
+        title: "Head of Practical Training — Working at Height & IRATA Level 3",
+        specialty: "Working at Height / IRATA Rope Access / Scaffolding & Rescue",
+        licenseNo: "IRATA Level 3 • Height & Scaffolding Instructor",
+        bio: "Specialist in fall arrest systems, industrial rope rescue, and scaffolding safety inspection across oil refineries, power plants, and high-rise construction."
+      },
+      "ins-03": {
+        name: "Ajarn Piyapong Charoenkit",
+        title: "High-Risk Work Specialist — Confined Space, Fire & Machinery",
+        specialty: "4-Role Confined Space / Firefighting / Electrical LOTO / Crane / Chemicals",
+        licenseNo: "Registered Confined Space & Fire Safety Instructor",
+        bio: "Hands-on emergency response and high-risk operations instructor specializing in confined space drills, basic firefighting, LOTO electrical safety, and lifting operations."
+      }
+    },
+    zh: {
+      "ins-01": {
+        name: "阿塔蓬·素萨瓦 老师（Atthaphon Suksawat）",
+        title: "首席安全员与劳工安全法规专家（高级专业安全官）",
+        specialty: "主管级/管理级安全员 / 安全委员会 / 泰国安全法规",
+        licenseNo: "泰国劳工部注册讲师 • 专业级安全官",
+        bio: "曾任大型石化及汽车制造企业 HSE 经理，长期为 200 余家企业提供职业安全合规审计及安全员、安全委员会体系培训。"
+      },
+      "ins-02": {
+        name: "塔纳空·瓦塔纳派讪 老师（Thanakorn Wattanapaisarn）",
+        title: "高空作业与 IRATA Level 3 实操总教官",
+        specialty: "高空作业 / IRATA 绳索技术 / 脚手架验收与高空救援",
+        licenseNo: "IRATA Level 3 国际监督员 • 高空及脚手架注册讲师",
+        bio: "专注炼油厂、发电厂及高层建筑的防坠落系统、工业绳索救援与脚手架安全验收实操教学。"
+      },
+      "ins-03": {
+        name: "皮亚蓬·乍伦吉 老师（Piyapong Charoenkit）",
+        title: "高危特种作业讲师（受限空间 / 消防 / 机械电气）",
+        specialty: "受限空间四角色 / 初级消防 / 电气 LOTO / 起重机 / 危化品",
+        licenseNo: "劳工部注册受限空间与消防安全教官",
+        bio: "擅长工厂应急救援与高危作业实训，涵盖受限空间实战演练、初级灭火、电气断电挂牌及吊装安全。"
+      }
+    }
+  };
+
+  function localizeInstructor(ins) {
+    if (!ins || currentLang === "th") return ins;
+    const tr = INSTRUCTOR_TRANSLATIONS[currentLang] && INSTRUCTOR_TRANSLATIONS[currentLang][ins.id];
+    return tr ? Object.assign({}, ins, tr) : ins;
+  }
+
   function localizeSiteSettings(s) {
     if (!s || currentLang === "th") return s;
     const tr = SITE_TRANSLATIONS[currentLang];
@@ -910,6 +1019,7 @@
     localizeCourse,
     localizeLaw,
     localizeFactor,
+    localizeInstructor,
     localizeSiteSettings,
     formatDate,
     formatDateRange,

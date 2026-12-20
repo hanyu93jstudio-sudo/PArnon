@@ -1,5 +1,5 @@
 /**
- * SAFESIRI Safety Course & Factory Compliance Assessment
+ * THE ONE SAFETY Course & Factory Compliance Assessment
  * Google Apps Script Backend API (Google Sheets Database)
  *
  * วิธีใช้งาน:
@@ -22,6 +22,7 @@ var SHEET_NAMES = {
   FACTORS: "ComplianceFactors",
   ASSESSMENTS: "Assessments",
   REGISTRATIONS: "Registrations",
+  GALLERY: "TrainingGallery",
   SETTINGS: "SiteSettings"
 };
 
@@ -125,6 +126,7 @@ var HEADERS = {
   ComplianceFactors: ["id", "label", "description", "defaultChecked", "lawIds", "actions", "courseIds", "inspections"],
   Assessments: ["id", "userId", "fullName", "company", "phone", "businessType", "headcount", "selectedFactorIds_json", "lawsSummary", "coursesSummary", "createdAt"],
   Registrations: ["id", "userId", "createdAt", "type", "courseId", "courseTitle", "scheduleId", "scheduleLabel", "fullName", "company", "phone", "email", "seats", "notes", "status"],
+  TrainingGallery: ["id", "title", "caption", "dateLabel", "location", "courseId", "imageUrl", "order", "active"],
   SiteSettings: ["key", "value"]
 };
 
@@ -142,12 +144,12 @@ function setupDatabase() {
     writeSheetObjects_(ss, SHEET_NAMES.USERS, HEADERS.Users, [{
       id: "usr-admin-1",
       username: "admin",
-      email: "jorpor@safesiri.com",
+      email: "contact@theonesafety.com",
       phone: "091-887-5136",
       password_hash: hash,
       salt: salt,
-      fullName: "ผู้ดูแลระบบ SAFESIRI",
-      company: "SAFESIRI",
+      fullName: "ผู้ดูแลระบบ THE ONE SAFETY",
+      company: "THE ONE SAFETY",
       role: "admin",
       createdAt: new Date().toISOString()
     }]);
@@ -162,22 +164,39 @@ function setupDatabase() {
       logoUrl: "assets/the-one-logo.jpg",
       announcementEnabled: true,
       announcementText: "เปิดรับสมัครรอบอบรม จป. คปอ. และทำงานบนที่สูง ประจำเดือนนี้ — ออกใบกำกับภาษีและลดหย่อนภาษีได้ 200% ตามกฎหมาย",
-      heroEyebrow: "ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน • ใบอนุญาต จป. 13-66-043 • ISO 9001:2015",
+      heroEyebrow: "ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน • มาตรฐานกรมสวัสดิการฯ & สากล",
       heroTitle: "หลักสูตรอบรมความปลอดภัยในการทำงาน ครบวงจรตามกฎหมายและมาตรฐานสากล",
       heroDescription: "บริการจัดอบรมทั้งรูปแบบ Public Training ณ ศูนย์ฝึกอบรมมาตรฐาน และ In-House Training ณ สถานประกอบการของท่าน",
       primaryPhone: "091-887-5136",
       inhousePhone: "083-939-9514",
       irataPhone: "082-838-9541",
-      email: "jorpor@safesiri.com",
-      lineId: "@safesiri",
+      email: "contact@theonesafety.com",
+      lineId: "@theonesafety",
+      facebookUrl: "",
+      facebookLabel: "ติดตามเพจ Facebook",
       address: "อาคาร A ชั้น 3 ศูนย์การค้า ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ ศูนย์รังสิต) จ.ปทุมธานี 12120",
       taxBenefitNote: "สถานประกอบการสามารถนำค่าใช้จ่ายในการฝึกอบรมไปลดหย่อนภาษีได้ 200% ตามกฎหมาย",
+      licenses: [
+        { id: "lic-1", label: "ใบอนุญาตศูนย์ฝึกอบรม จป.", number: "จป. 13-66-043", issuer: "กรมสวัสดิการและคุ้มครองแรงงาน" },
+        { id: "lic-2", label: "ระบบบริหารคุณภาพมาตรฐานสากล", number: "ISO 9001:2015", issuer: "มาตรฐานรับรองคุณภาพ" }
+      ],
       stats: [
         { label: "ใบอนุญาตกรมสวัสดิการฯ", value: "จป. 13-66-043" },
         { label: "ระบบคุณภาพสากล", value: "ISO 9001:2015" },
-        { label: "ศูนย์ฝึกอบรมทั่วประเทศ", value: "7+ จังหวัด" },
         { label: "หลักสูตรมาตรฐาน", value: "30+ หลักสูตร" }
-      ]
+      ],
+      visibleMenus: {
+        gallery: true,
+        courses: true,
+        schedule: true,
+        assessment: true,
+        laws: true,
+        inhouse: true,
+        contact: true,
+        headerRegister: true,
+        memberAuth: true,
+        floatingFacebook: true
+      }
     };
     saveSiteSettings_(ss, defaultSettings);
   }
@@ -191,6 +210,10 @@ function readSiteSettings_(ss) {
     var val = r.value;
     if (r.key === "stats") {
       try { val = JSON.parse(String(val)); } catch (_e) { val = []; }
+    } else if (r.key === "licenses") {
+      try { val = JSON.parse(String(val)); } catch (_e) { val = []; }
+    } else if (r.key === "visibleMenus") {
+      try { val = JSON.parse(String(val)); } catch (_e) { val = {}; }
     } else if (r.key === "announcementEnabled") {
       val = (val === true || val === "TRUE" || val === "true");
     }
@@ -269,7 +292,8 @@ function buildPublicPayload_(ss) {
     courses: readSheetObjects_(ss, SHEET_NAMES.COURSES),
     schedules: readSheetObjects_(ss, SHEET_NAMES.SCHEDULES),
     safetyLaws: readSheetObjects_(ss, SHEET_NAMES.LAWS),
-    complianceFactors: readSheetObjects_(ss, SHEET_NAMES.FACTORS)
+    complianceFactors: readSheetObjects_(ss, SHEET_NAMES.FACTORS),
+    trainingGallery: readSheetObjects_(ss, SHEET_NAMES.GALLERY)
   };
 }
 
@@ -278,7 +302,7 @@ function doGet(e) {
   var ss = getSpreadsheet_();
 
   if (action === "health") {
-    return jsonOutput_({ ok: true, mode: "gas", service: "SAFESIRI Google Sheets API" });
+    return jsonOutput_({ ok: true, mode: "gas", service: "THE ONE SAFETY Google Sheets API" });
   }
 
   if (action === "public_data") {
@@ -463,6 +487,7 @@ function doPost(e) {
       if (Array.isArray(payload.safetyLaws)) writeSheetObjects_(ss, SHEET_NAMES.LAWS, HEADERS.SafetyLaws, payload.safetyLaws);
       if (Array.isArray(payload.complianceFactors)) writeSheetObjects_(ss, SHEET_NAMES.FACTORS, HEADERS.ComplianceFactors, payload.complianceFactors);
       if (Array.isArray(payload.registrations)) writeSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS, HEADERS.Registrations, payload.registrations);
+      if (Array.isArray(payload.trainingGallery)) writeSheetObjects_(ss, SHEET_NAMES.GALLERY, HEADERS.TrainingGallery, payload.trainingGallery);
       return jsonOutput_({ ok: true });
     }
 

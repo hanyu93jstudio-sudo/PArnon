@@ -64,6 +64,7 @@ function Send-BytesResponse {
   )
   $Response.StatusCode = $StatusCode
   $Response.ContentType = $ContentType
+  $Response.Headers["Cache-Control"] = "no-cache"
   $Response.ContentLength64 = $Bytes.Length
   $Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
   $Response.OutputStream.Close()
@@ -90,7 +91,7 @@ try {
   throw
 }
 
-Write-Host "Safesiri Course App running at $prefix" -ForegroundColor Green
+Write-Host "The One Safety Course App running at $prefix" -ForegroundColor Green
 Write-Host "Database file: $DbPath" -ForegroundColor Cyan
 Write-Host "Press Ctrl+C to stop the server." -ForegroundColor Yellow
 

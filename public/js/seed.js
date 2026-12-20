@@ -1,5 +1,5 @@
 (function () {
-  window.SafesiriSeed = {
+  window.TheOneSafetySeed = {
     version: 1,
     adminAuth: {
       username: "admin",
@@ -12,22 +12,49 @@
       logoUrl: "assets/the-one-logo.jpg",
       announcementEnabled: true,
       announcementText: "เปิดรับสมัครรอบอบรม จป. คปอ. และทำงานบนที่สูง ประจำเดือนนี้ — ออกใบกำกับภาษีและลดหย่อนภาษีได้ 200% ตามกฎหมาย",
-      heroEyebrow: "ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน • ใบอนุญาต จป. 13-66-043 • ISO 9001:2015",
+      heroEyebrow: "ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน • มาตรฐานกรมสวัสดิการฯ & สากล",
       heroTitle: "หลักสูตรอบรมความปลอดภัยในการทำงาน ครบวงจรตามกฎหมายและมาตรฐานสากล",
       heroDescription: "บริการจัดอบรมทั้งรูปแบบ Public Training ณ ศูนย์ฝึกอบรมมาตรฐาน และ In-House Training ณ สถานประกอบการของท่าน โดยทีมวิทยากรผู้เชี่ยวชาญที่ขึ้นทะเบียนอย่างถูกต้อง",
       primaryPhone: "091-887-5136",
       inhousePhone: "083-939-9514",
       irataPhone: "082-838-9541",
-      email: "jorpor@safesiri.com",
-      lineId: "@safesiri",
+      email: "contact@theonesafety.com",
+      lineId: "@theonesafety",
+      facebookUrl: "",
+      facebookLabel: "ติดตามเพจ Facebook",
       address: "อาคาร A ชั้น 3 ศูนย์การค้า ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ ศูนย์รังสิต) ถ.เชียงราก ต.คลองหนึ่ง อ.คลองหลวง จ.ปทุมธานี 12120",
       taxBenefitNote: "สถานประกอบการสามารถนำค่าใช้จ่ายในการฝึกอบรมไปลดหย่อนภาษีได้ 200% ตาม พ.ร.บ.ส่งเสริมการพัฒนาฝีมือแรงงาน",
+      licenses: [
+        {
+          id: "lic-1",
+          label: "ใบอนุญาตศูนย์ฝึกอบรม จป.",
+          number: "จป. 13-66-043",
+          issuer: "กรมสวัสดิการและคุ้มครองแรงงาน"
+        },
+        {
+          id: "lic-2",
+          label: "ระบบบริหารคุณภาพมาตรฐานสากล",
+          number: "ISO 9001:2015",
+          issuer: "มาตรฐานรับรองคุณภาพ"
+        }
+      ],
       stats: [
         { label: "ใบอนุญาตกรมสวัสดิการฯ", value: "จป. 13-66-043" },
         { label: "ระบบคุณภาพสากล", value: "ISO 9001:2015" },
-        { label: "ศูนย์ฝึกอบรมทั่วประเทศ", value: "7+ จังหวัด" },
         { label: "หลักสูตรมาตรฐาน", value: "30+ หลักสูตร" }
-      ]
+      ],
+      visibleMenus: {
+        gallery: true,
+        courses: true,
+        schedule: true,
+        assessment: true,
+        laws: true,
+        inhouse: true,
+        contact: true,
+        headerRegister: true,
+        memberAuth: true,
+        floatingFacebook: true
+      }
     },
     categories: [
       { id: "cat-jorpor", name: "จป. และ คปอ. ตามกฎหมาย", slug: "jorpor", color: "#273142", description: "เจ้าหน้าที่ความปลอดภัยในการทำงานทุกระดับ และคณะกรรมการความปลอดภัยฯ", order: 1 },
@@ -167,6 +194,41 @@
         actions: ["อบรมการทำงานบนที่สูงและใช้ Full Body Harness"],
         courseIds: ["crs-wah-basic"],
         inspections: ["ตรวจเช็กอุปกรณ์กันตกและนั่งร้านก่อนใช้งาน"]
+      }
+    ],
+    trainingGallery: [
+      {
+        id: "gal-1",
+        title: "การฝึกปฏิบัติงานบนที่สูงและระบบกันตก (Working at Height)",
+        caption: "ฝึกสวมใส่ Full Body Harness การตรวจเช็กอุปกรณ์และจุดยึด Anchor Point บนโครงสร้างจำลองมาตรฐานสากล",
+        dateLabel: "ธ.ค. 2569",
+        location: "ศูนย์ฝึกอบรม จ.ปทุมธานี",
+        courseId: "crs-wah-basic",
+        imageUrl: "assets/training-height.png",
+        order: 1,
+        active: true
+      },
+      {
+        id: "gal-2",
+        title: "การฝึกดับเพลิงขั้นต้นและระงับเหตุฉุกเฉินภาคสนาม (In-House)",
+        caption: "ฝึกใช้อุปกรณ์ดับเพลิงชนิด CO2 และผงเคมีแห้งควบคุมเพลิงจริง ณ สถานประกอบการลูกค้าอย่างปลอดภัย",
+        dateLabel: "พ.ย. 2569",
+        location: "นิคมฯ จ.ชลบุรี",
+        courseId: "crs-fire",
+        imageUrl: "assets/training-fire.png",
+        order: 2,
+        active: true
+      },
+      {
+        id: "gal-3",
+        title: "การอบรม จป.หัวหน้างาน และการช่วยฟื้นคืนชีพ (CPR & First Aid)",
+        caption: "บรรยายกฎหมายความปลอดภัย พร้อมฝึกปฏิบัติปั๊มหัวใจ CPR และการใช้เครื่อง AED ร่วมกับทีมวิทยากร",
+        dateLabel: "พ.ย. 2569",
+        location: "ศูนย์ฝึกอบรม ทียู โดม รังสิต",
+        courseId: "crs-chem-firstaid",
+        imageUrl: "assets/training-classroom.png",
+        order: 3,
+        active: true
       }
     ],
     members: [],

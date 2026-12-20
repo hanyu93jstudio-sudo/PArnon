@@ -1,18 +1,26 @@
 (function () {
-  const LOCAL_STORAGE_KEY = "safesiri_safety_course_db_v1";
-  const SESSION_KEY = "safesiri_admin_session_v1";
-  const USER_SESSION_KEY = "safesiri_user_session_v1";
-  const TOKEN_KEY = "safesiri_auth_token_v1";
-  const GAS_URL_OVERRIDE_KEY = "safesiri_gas_url_v1";
+  const LOCAL_STORAGE_KEY = "the_one_safety_course_db_v1";
+  const SESSION_KEY = "the_one_safety_admin_session_v1";
+  const USER_SESSION_KEY = "the_one_safety_user_session_v1";
+  const TOKEN_KEY = "the_one_safety_auth_token_v1";
+  const GAS_URL_OVERRIDE_KEY = "the_one_safety_gas_url_v1";
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
 
   function normalizeDb(raw) {
-    const base = clone(window.SafesiriSeed);
+    const base = clone(window.TheOneSafetySeed);
     const merged = Object.assign({}, base, raw || {});
     merged.siteSettings = Object.assign({}, base.siteSettings, (raw && raw.siteSettings) || {});
+    merged.siteSettings.visibleMenus = Object.assign(
+      {},
+      base.siteSettings.visibleMenus,
+      (raw && raw.siteSettings && raw.siteSettings.visibleMenus) || {}
+    );
+    merged.siteSettings.licenses = Array.isArray(raw && raw.siteSettings && raw.siteSettings.licenses)
+      ? raw.siteSettings.licenses
+      : (Array.isArray(base.siteSettings.licenses) ? base.siteSettings.licenses : []);
     merged.adminAuth = Object.assign({}, base.adminAuth, (raw && raw.adminAuth) || {});
     merged.categories = Array.isArray(raw && raw.categories) && raw.categories.length ? raw.categories : base.categories;
     merged.courses = Array.isArray(raw && raw.courses) && raw.courses.length ? raw.courses : base.courses;
@@ -22,6 +30,9 @@
     merged.complianceFactors = Array.isArray(raw && raw.complianceFactors) && raw.complianceFactors.length ? raw.complianceFactors : base.complianceFactors;
     merged.members = Array.isArray(raw && raw.members) ? raw.members : [];
     merged.assessments = Array.isArray(raw && raw.assessments) ? raw.assessments : [];
+    merged.trainingGallery = Array.isArray(raw && raw.trainingGallery)
+      ? raw.trainingGallery
+      : (Array.isArray(base.trainingGallery) ? base.trainingGallery : []);
     return merged;
   }
 
@@ -89,7 +100,7 @@
 
   function getGasUrl() {
     const override = (localStorage.getItem(GAS_URL_OVERRIDE_KEY) || "").trim();
-    const fromCfg = (window.SafesiriConfig && window.SafesiriConfig.GAS_WEB_APP_URL) || "";
+    const fromCfg = (window.TheOneSafetyConfig && window.TheOneSafetyConfig.GAS_WEB_APP_URL) || "";
     return (override || fromCfg).trim();
   }
 
@@ -120,7 +131,7 @@
     return json;
   }
 
-  window.SafesiriStorage = {
+  window.TheOneSafetyStorage = {
     mode: "local",
 
     getGasUrl,
@@ -195,7 +206,7 @@
       } catch (_err) {
         // Ignore corrupt cache
       }
-      const seeded = normalizeDb(window.SafesiriSeed);
+      const seeded = normalizeDb(window.TheOneSafetySeed);
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(seeded));
       return seeded;
     },
@@ -210,7 +221,8 @@
           schedules: normalized.schedules,
           safetyLaws: normalized.safetyLaws,
           complianceFactors: normalized.complianceFactors,
-          registrations: normalized.registrations
+          registrations: normalized.registrations,
+          trainingGallery: normalized.trainingGallery
         });
         return normalized;
       }
@@ -236,7 +248,8 @@
         schedules: normalized.schedules,
         safetyLaws: normalized.safetyLaws,
         complianceFactors: normalized.complianceFactors,
-        registrations: normalized.registrations
+        registrations: normalized.registrations,
+        trainingGallery: normalized.trainingGallery
       });
     },
 
@@ -302,10 +315,10 @@
           const adminUser = {
             id: "usr-admin-1",
             username: db.adminAuth.username,
-            email: db.siteSettings.email || "admin@safesiri.com",
+            email: db.siteSettings.email || "admin@theonesafety.com",
             phone: db.siteSettings.primaryPhone || "",
             fullName: "ผู้ดูแลระบบ (Admin)",
-            company: db.siteSettings.brandName || "SAFESIRI",
+            company: db.siteSettings.brandName || "THE ONE SAFETY",
             role: "admin"
           };
           this.setSession(adminUser, "local-admin");
@@ -397,7 +410,7 @@
         if (!res.ok) throw new Error("รีเซ็ตข้อมูลไม่สำเร็จ");
         return normalizeDb(await res.json());
       }
-      const fresh = normalizeDb(window.SafesiriSeed);
+      const fresh = normalizeDb(window.TheOneSafetySeed);
       if (this.mode === "gas") {
         await this.syncToGas(fresh);
         return fresh;

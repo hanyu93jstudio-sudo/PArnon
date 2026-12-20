@@ -1,5 +1,5 @@
 (function () {
-  const { escapeHtml, formatMoney, formatThaiDateRange, getScheduleStatusMeta, showToast } = window.SafesiriUI;
+  const { escapeHtml, formatMoney, formatThaiDateRange, getScheduleStatusMeta, showToast } = window.TheOneSafetyUI;
 
   const REG_STATUS_LABELS = {
     pending: "รอดำเนินการ",
@@ -10,13 +10,55 @@
 
   let activeTab = "courses";
   let adminCourseFilter = "";
+  let editingGalleryId = null;
   let editingScheduleId = null;
   let editingCategoryId = null;
   let editingLawId = null;
   let editingFactorId = null;
 
+  function compressGalleryImageFile(file, isGasMode) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพได้"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("ไฟล์รูปภาพไม่ถูกต้อง"));
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const attempts = isGasMode
+            ? [
+                { maxW: 960, q: 0.78 },
+                { maxW: 760, q: 0.68 },
+                { maxW: 600, q: 0.56 },
+                { maxW: 480, q: 0.45 }
+              ]
+            : [{ maxW: 1440, q: 0.85 }];
+
+          let resultUrl = "";
+          for (let i = 0; i < attempts.length; i += 1) {
+            const { maxW, q } = attempts[i];
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            canvas.width = w;
+            canvas.height = h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resultUrl = canvas.toDataURL("image/jpeg", q);
+            if (!isGasMode || resultUrl.length <= 45000) break;
+          }
+          resolve(resultUrl);
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function updateTabCounts(db) {
     document.getElementById("tab-count-courses").textContent = String(db.courses.length);
+    document.getElementById("tab-count-gallery").textContent = String((db.trainingGallery || []).length);
     document.getElementById("tab-count-schedules").textContent = String(db.schedules.length);
     document.getElementById("tab-count-categories").textContent = String(db.categories.length);
     document.getElementById("tab-count-laws").textContent = String((db.safetyLaws || []).length);
@@ -79,6 +121,149 @@
             </tr>
           </thead>
           <tbody>${rows || `<tr><td colspan="6" class="table-empty-cell">ไม่พบหลักสูตร</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderGalleryTab(db) {
+    const slides = (db.trainingGallery || [])
+      .slice()
+      .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    const editingItem = editingGalleryId ? slides.find((g) => g.id === editingGalleryId) : null;
+    const previewUrl = editingItem ? editingItem.imageUrl : "";
+
+    const courseOptions =
+      `<option value="">-- ไม่ระบุหลักสูตร --</option>` +
+      db.courses
+        .map((c) => `<option value="${escapeHtml(c.id)}" ${editingItem && editingItem.courseId === c.id ? "selected" : ""}>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+        .join("");
+
+    const rows = slides
+      .map((item, idx) => {
+        const linkedCourse = item.courseId ? db.courses.find((c) => c.id === item.courseId) : null;
+        return `
+          <tr>
+            <td>
+              <img class="admin-gallery-thumb" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title || "")}">
+            </td>
+            <td>
+              <strong>#${Number(item.order || idx + 1)}</strong>
+              <div class="inline-actions-compact" style="margin-top:0.25rem;">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="move-gallery-up" data-id="${escapeHtml(item.id)}" ${idx === 0 ? "disabled" : ""} aria-label="เลื่อนขึ้น">↑</button>
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="move-gallery-down" data-id="${escapeHtml(item.id)}" ${idx === slides.length - 1 ? "disabled" : ""} aria-label="เลื่อนลง">↓</button>
+              </div>
+            </td>
+            <td>
+              <strong>${escapeHtml(item.title)}</strong><br>
+              <small class="muted-sub">${escapeHtml(item.caption || "-")}</small>
+              ${linkedCourse ? `<br><span class="badge badge-subtle">${escapeHtml(linkedCourse.code)}</span>` : ""}
+            </td>
+            <td>
+              <span>${escapeHtml(item.dateLabel || "-")}</span><br>
+              <small class="muted-sub">${escapeHtml(item.location || "-")}</small>
+            </td>
+            <td>
+              ${item.active === false ? `<span class="badge badge-danger">ซ่อนอยู่</span>` : `<span class="badge badge-teal">แสดงผล</span>`}
+            </td>
+            <td>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-gallery" data-id="${escapeHtml(item.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="toggle-gallery" data-id="${escapeHtml(item.id)}">${item.active === false ? "เปิด" : "ซ่อน"}</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-gallery" data-id="${escapeHtml(item.id)}">ลบ</button>
+              </div>
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    return `
+      <div class="admin-card">
+        <h3>${editingItem ? "แก้ไขภาพสไลด์การอบรม" : "เพิ่มภาพสไลด์การอบรมที่ผ่านมา"}</h3>
+        <form id="admin-gallery-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingItem ? editingItem.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gal-title">หัวข้อภาพ / ชื่อกิจกรรมการอบรม <span class="req">*</span></label>
+              <input id="gal-title" name="title" type="text" required placeholder="เช่น อบรมการทำงานบนที่สูง และกู้ภัยภาคปฏิบัติ" value="${escapeHtml(editingItem ? editingItem.title : "")}">
+            </div>
+            <div class="form-group">
+              <label for="gal-course">เชื่อมโยงหลักสูตร (ถ้ามี)</label>
+              <select id="gal-course" name="courseId">${courseOptions}</select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="gal-caption">คำบรรยายใต้ภาพ / รายละเอียดรุ่นอบรม</label>
+            <textarea id="gal-caption" name="caption" rows="2" placeholder="เช่น ฝึกปฏิบัติการใช้อุปกรณ์กันตก Full Body Harness ณ บริษัท ตัวอย่าง จำกัด">${escapeHtml(editingItem ? (editingItem.caption || "") : "")}</textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gal-date">ช่วงเวลา / เดือน-ปี ที่อบรม</label>
+              <input id="gal-date" name="dateLabel" type="text" placeholder="เช่น ธ.ค. 2569" value="${escapeHtml(editingItem ? (editingItem.dateLabel || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="gal-location">สถานที่ / จังหวัด</label>
+              <input id="gal-location" name="location" type="text" placeholder="เช่น จ.ชลบุรี / ศูนย์รังสิต" value="${escapeHtml(editingItem ? (editingItem.location || "") : "")}">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="gal-image-url">ลิงก์รูปภาพ (URL, path หรืออัปโหลด) <span class="req">*</span></label>
+              <input id="gal-image-url" name="imageUrl" type="text" required placeholder="https://... หรือ assets/..." value="${escapeHtml(previewUrl)}">
+            </div>
+            <div class="form-group">
+              <label for="admin-gallery-file">อัปโหลดรูปจากเครื่อง (ย่อขนาดอัตโนมัติ)</label>
+              <input id="admin-gallery-file" type="file" accept="image/*">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>ตัวอย่างภาพที่จะแสดงในสไลด์</label>
+              <div id="admin-gallery-preview-wrap" class="admin-gallery-preview-wrap">
+                ${previewUrl ? `<img src="${escapeHtml(previewUrl)}" alt="ตัวอย่างภาพ">` : `<span>ยังไม่ได้เลือกรูปภาพ</span>`}
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="gal-order">ลำดับการแสดงผล</label>
+              <input id="gal-order" name="order" type="number" min="1" value="${Number(editingItem ? editingItem.order : slides.length + 1)}">
+              <div style="margin-top:0.75rem;">
+                <label><input type="checkbox" name="active" ${!editingItem || editingItem.active !== false ? "checked" : ""}> เปิดแสดงในสไลด์หน้าเว็บ</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="inline-actions">
+            <button type="submit" id="admin-gallery-submit-btn" class="btn btn-accent btn-sm">${editingItem ? "บันทึกการแก้ไขภาพ" : "+ เพิ่มภาพสไลด์"}</button>
+            ${editingItem ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-gallery">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
+      <div class="admin-toolbar">
+        <strong>รายการภาพสไลด์การอบรมทั้งหมด (${slides.length} ภาพ)</strong>
+        <label class="btn btn-navy btn-sm">
+          + อัปโหลดหลายภาพพร้อมกัน
+          <input id="admin-gallery-multi-file" type="file" accept="image/*" multiple hidden>
+        </label>
+      </div>
+
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ภาพตัวอย่าง</th>
+              <th>ลำดับ</th>
+              <th>หัวข้อและคำบรรยาย</th>
+              <th>วันที่ / สถานที่</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>${rows || `<tr><td colspan="6" class="table-empty-cell">ยังไม่มีภาพสไลด์การอบรม</td></tr>`}</tbody>
         </table>
       </div>
     `;
@@ -329,9 +514,50 @@
     `;
   }
 
+  const MENU_VISIBILITY_ITEMS = [
+    { key: "gallery", label: "ภาพการอบรม (สไลด์โชว์)", desc: "เมนูด้านบน และเซกชันภาพบรรยากาศการอบรมที่ผ่านมา" },
+    { key: "courses", label: "หลักสูตรอบรม", desc: "เมนูด้านบน ช่องค้นหา Hero และแค็ตตาล็อกหลักสูตร" },
+    { key: "schedule", label: "ตารางอบรมประจำเดือน", desc: "เมนูด้านบน ลิงก์ดูทั้งหมด และตารางรอบอบรม" },
+    { key: "assessment", label: "ประเมินกฎหมายโรงงาน", desc: "เมนูด้านบน ปุ่มใน Hero และแบบทดสอบประเมินโรงงาน" },
+    { key: "laws", label: "ค้นหากฎหมาย", desc: "เมนูด้านบน ลิงก์ใน Hero และคลังสืบค้นกฎหมาย" },
+    { key: "inhouse", label: "บริการ In-House & ลดหย่อนภาษี", desc: "แบนเนอร์แนะนำการจัดอบรมภายในองค์กร" },
+    { key: "contact", label: "ติดต่อเรา (Footer)", desc: "เมนูด้านบน และข้อมูลที่อยู่/เบอร์โทรด้านล่าง" },
+    { key: "headerRegister", label: "ปุ่ม \"สมัครอบรม / ขอใบเสนอราคา\"", desc: "ปุ่ม CTA บนแถบเมนูนำทางหลัก" },
+    { key: "memberAuth", label: "ระบบสมาชิก (สมัคร/เข้าสู่ระบบ)", desc: "ปุ่มสมัครสมาชิกและเข้าสู่ระบบบนแถบบนสุด" },
+    { key: "floatingFacebook", label: "ปุ่มโลโก้ Facebook มุมขวาล่าง", desc: "ปุ่มโลโก้ลอยมุมขวาล่างสำหรับแนบลิงก์เพจ Facebook" }
+  ];
+
   function renderSettingsTab(db) {
     const s = db.siteSettings;
-    const statsInputs = (s.stats || [0, 1, 2, 3])
+    const vm = Object.assign({
+      gallery: true,
+      courses: true,
+      schedule: true,
+      assessment: true,
+      laws: true,
+      inhouse: true,
+      contact: true,
+      headerRegister: true,
+      memberAuth: true,
+      floatingFacebook: true
+    }, s.visibleMenus || {});
+
+    const menuCardsHtml = MENU_VISIBILITY_ITEMS.map((item) => {
+      const checked = vm[item.key] !== false;
+      return `
+        <label class="admin-menu-toggle-card ${checked ? "is-enabled" : "is-disabled"}">
+          <input type="checkbox" name="menu_${escapeHtml(item.key)}" data-menu-toggle="${escapeHtml(item.key)}" ${checked ? "checked" : ""}>
+          <div class="admin-menu-toggle-copy">
+            <div class="admin-menu-toggle-head">
+              <strong>${escapeHtml(item.label)}</strong>
+              <span class="badge ${checked ? "badge-teal" : "badge-danger"}">${checked ? "แสดงหน้าเว็บ" : "ซ่อนอยู่"}</span>
+            </div>
+            <small class="muted-sub">${escapeHtml(item.desc)}</small>
+          </div>
+        </label>`;
+    }).join("");
+
+    const statsInputs = ((s.stats && s.stats.length) ? s.stats : [0, 1, 2])
       .map(
         (st, idx) => `
         <div class="form-row">
@@ -347,7 +573,60 @@
       )
       .join("");
 
+    const licensesList = Array.isArray(s.licenses) ? s.licenses : [];
+    const licensesRowsHtml = licensesList
+      .map(
+        (lic, idx) => `
+        <div class="admin-license-row" data-license-row>
+          <input type="hidden" data-lic-field="id" value="${escapeHtml(lic.id || `lic-${idx + 1}`)}">
+          <div class="form-group">
+            <label>ชื่อใบอนุญาต / มาตรฐาน</label>
+            <input type="text" data-lic-field="label" value="${escapeHtml(lic.label || "")}" placeholder="เช่น ใบอนุญาตศูนย์ฝึกอบรม จป.">
+          </div>
+          <div class="form-group">
+            <label>เลขที่ใบอนุญาต <span class="req">*</span></label>
+            <input type="text" data-lic-field="number" required value="${escapeHtml(lic.number || "")}" placeholder="เช่น จป. 13-66-043">
+          </div>
+          <div class="form-group">
+            <label>หน่วยงานรับรอง / หมายเหตุ</label>
+            <input type="text" data-lic-field="issuer" value="${escapeHtml(lic.issuer || "")}" placeholder="เช่น กรมสวัสดิการและคุ้มครองแรงงาน">
+          </div>
+          <div class="admin-license-remove-cell">
+            <button type="button" class="btn btn-sm btn-danger-outline" data-license-remove>ลบ</button>
+          </div>
+        </div>`
+      )
+      .join("");
+
     return `
+      <div class="admin-card">
+        <h3>จัดการเลขที่ใบอนุญาตและการรับรอง (${licensesList.length} รายการ • เพิ่มได้ไม่จำกัด)</h3>
+        <p class="admin-sync-note">แต่ละใบอนุญาตจะถูกแยกแสดงเป็นการ์ดขอบเงินเมทัลลิคบนหน้าแรก แถบบน และส่วนท้ายเว็บ</p>
+        <form id="admin-licenses-form" class="form-stack">
+          <div id="admin-licenses-list" class="admin-licenses-list">
+            ${licensesRowsHtml}
+          </div>
+          <div class="inline-actions">
+            <button type="button" id="admin-add-license-row-btn" class="btn btn-navy btn-sm">+ เพิ่มใบอนุญาตใหม่</button>
+            <button type="submit" id="admin-licenses-submit-btn" class="btn btn-accent btn-sm">บันทึกเลขที่ใบอนุญาต</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="admin-card">
+        <h3>เลือกเมนูและส่วนที่ต้องการแสดงบนหน้าเว็บ (Admin Menu Control)</h3>
+        <p class="admin-sync-note">ติ๊กเลือกเมนูและเซกชันที่ต้องการให้ผู้เยี่ยมชมเห็นบนหน้าเว็บไซต์ เมื่อกดบันทึกจะซ่อนหรือแสดงทันที</p>
+        <form id="admin-menus-form" class="form-stack">
+          <div class="admin-menu-visibility-grid">
+            ${menuCardsHtml}
+          </div>
+          <div class="inline-actions">
+            <button type="submit" id="admin-menus-submit-btn" class="btn btn-accent btn-sm">บันทึกการแสดงเมนู</button>
+            <button type="button" id="admin-menus-show-all-btn" class="btn btn-outline btn-sm">เปิดแสดงทุกเมนู</button>
+          </div>
+        </form>
+      </div>
+
       <div class="admin-card">
         <h3>ข้อมูลหน้าเว็บ &amp; ช่องทางติดต่อ (อัปเดตสดทันที)</h3>
         <form id="admin-settings-form" class="form-stack">
@@ -420,6 +699,17 @@
             </div>
           </div>
 
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-facebook-url">ลิงก์ Facebook Page (โลโก้มุมขวาล่าง &amp; Footer)</label>
+              <input id="set-facebook-url" name="facebookUrl" type="text" value="${escapeHtml(s.facebookUrl || "")}" placeholder="https://www.facebook.com/yourpage (เว้นว่างไว้เติมทีหลังได้)">
+            </div>
+            <div class="form-group">
+              <label for="set-facebook-label">ข้อความปุ่ม Facebook</label>
+              <input id="set-facebook-label" name="facebookLabel" type="text" value="${escapeHtml(s.facebookLabel || "ติดตามเพจ Facebook")}" placeholder="ติดตามเพจ Facebook">
+            </div>
+          </div>
+
           <div class="form-group">
             <label for="set-address">ที่อยู่ศูนย์ฝึกอบรม</label>
             <textarea id="set-address" name="address" rows="2">${escapeHtml(s.address)}</textarea>
@@ -455,13 +745,13 @@
       <div class="admin-card">
         <h3>เชื่อมต่อ Google Sheets เป็น Database (Google Apps Script Web App)</h3>
         <p class="admin-sync-note">
-          โหมดปัจจุบัน: <strong>${escapeHtml(window.SafesiriStorage.mode === "gas" ? "Google Sheets API" : (window.SafesiriStorage.mode === "server" ? "Local Server (db.json)" : "Local Browser"))}</strong>
+          โหมดปัจจุบัน: <strong>${escapeHtml(window.TheOneSafetyStorage.mode === "gas" ? "Google Sheets API" : (window.TheOneSafetyStorage.mode === "server" ? "Local Server (db.json)" : "Local Browser"))}</strong>
           • คู่มือติดตั้งดูได้ที่ไฟล์ <code>gas/README-GOOGLE-SHEETS.md</code> และสคริปต์ <code>gas/Code.gs</code>
         </p>
         <form id="admin-gas-form" class="form-stack">
           <div class="form-group">
             <label for="gas-url-input">Google Apps Script Web App URL (เว้นว่างเพื่อใช้ระบบในเครื่อง)</label>
-            <input id="gas-url-input" name="gasUrl" type="url" value="${escapeHtml(window.SafesiriStorage.getGasUrl())}" placeholder="https://script.google.com/macros/s/.../exec">
+            <input id="gas-url-input" name="gasUrl" type="url" value="${escapeHtml(window.TheOneSafetyStorage.getGasUrl())}" placeholder="https://script.google.com/macros/s/.../exec">
           </div>
           <div class="inline-actions">
             <button type="submit" class="btn btn-navy btn-sm">บันทึกการเชื่อมต่อและโหลดข้อมูลใหม่</button>
@@ -746,6 +1036,223 @@
     `;
   }
 
+  function bindDirectGalleryFormHandler(getState, commitDb) {
+    const galForm = document.getElementById("admin-gallery-form");
+    if (!galForm || galForm.dataset.bound === "1") return;
+    galForm.dataset.bound = "1";
+
+    async function submitGalleryForm() {
+      if (!galForm.reportValidity()) return;
+      const { db } = getState();
+      const fd = new FormData(galForm);
+      const existingId = String(fd.get("id") || "");
+      const imageUrl = String(fd.get("imageUrl") || "").trim();
+      const title = String(fd.get("title") || "").trim();
+      if (!imageUrl || !title) {
+        showToast("กรุณาระบุหัวข้อและรูปภาพ", "error");
+        return;
+      }
+      const nextDb = JSON.parse(JSON.stringify(db));
+      nextDb.trainingGallery = nextDb.trainingGallery || [];
+      const item = {
+        id: existingId || window.TheOneSafetyStorage.generateId("gal"),
+        title,
+        caption: String(fd.get("caption") || "").trim(),
+        dateLabel: String(fd.get("dateLabel") || "").trim(),
+        location: String(fd.get("location") || "").trim(),
+        courseId: String(fd.get("courseId") || ""),
+        imageUrl,
+        order: Math.max(1, Number(fd.get("order") || nextDb.trainingGallery.length + 1)),
+        active: fd.get("active") === "on"
+      };
+      const idx = nextDb.trainingGallery.findIndex((g) => g.id === item.id);
+      if (idx >= 0) nextDb.trainingGallery[idx] = item;
+      else nextDb.trainingGallery.push(item);
+
+      try {
+        await commitDb(nextDb);
+        editingGalleryId = null;
+        renderAdminConsole(getState().db);
+        showToast(existingId ? "อัปเดตภาพสไลด์เรียบร้อยแล้ว" : "เพิ่มภาพสไลด์ใหม่เรียบร้อยแล้ว");
+      } catch (err) {
+        showToast(err.message || "บันทึกข้อมูลภาพสไลด์ไม่สำเร็จ", "error");
+      }
+    }
+
+    galForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      await submitGalleryForm();
+    });
+
+    const submitBtn = document.getElementById("admin-gallery-submit-btn");
+    if (submitBtn) {
+      submitBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await submitGalleryForm();
+      });
+    }
+  }
+
+  function bindDirectMenusFormHandler(getState, commitDb) {
+    const menusForm = document.getElementById("admin-menus-form");
+    if (!menusForm || menusForm.dataset.bound === "1") return;
+    menusForm.dataset.bound = "1";
+
+    menusForm.addEventListener("change", (e) => {
+      const cb = e.target.closest('input[data-menu-toggle]');
+      if (!cb) return;
+      const card = cb.closest(".admin-menu-toggle-card");
+      if (!card) return;
+      card.classList.toggle("is-enabled", cb.checked);
+      card.classList.toggle("is-disabled", !cb.checked);
+      const badge = card.querySelector(".badge");
+      if (badge) {
+        badge.className = `badge ${cb.checked ? "badge-teal" : "badge-danger"}`;
+        badge.textContent = cb.checked ? "แสดงหน้าเว็บ" : "ซ่อนอยู่";
+      }
+    });
+
+    async function saveMenus(forceShowAll) {
+      const { db } = getState();
+      const nextDb = JSON.parse(JSON.stringify(db));
+      nextDb.siteSettings = nextDb.siteSettings || {};
+      const nextVisible = {};
+      MENU_VISIBILITY_ITEMS.forEach((item) => {
+        if (forceShowAll) {
+          nextVisible[item.key] = true;
+        } else {
+          const cb = menusForm.querySelector(`input[name="menu_${item.key}"]`);
+          nextVisible[item.key] = cb ? cb.checked : true;
+        }
+      });
+      nextDb.siteSettings.visibleMenus = nextVisible;
+      try {
+        await commitDb(nextDb);
+        renderAdminConsole(getState().db);
+        showToast(forceShowAll ? "เปิดแสดงทุกเมนูบนหน้าเว็บแล้ว" : "บันทึกการแสดงเมนูหน้าเว็บเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast(err.message || "บันทึกการตั้งค่าเมนูไม่สำเร็จ", "error");
+      }
+    }
+
+    menusForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      await saveMenus(false);
+    });
+
+    const submitBtn = document.getElementById("admin-menus-submit-btn");
+    if (submitBtn) {
+      submitBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await saveMenus(false);
+      });
+    }
+
+    const showAllBtn = document.getElementById("admin-menus-show-all-btn");
+    if (showAllBtn) {
+      showAllBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await saveMenus(true);
+      });
+    }
+  }
+
+  function bindDirectLicensesFormHandler(getState, commitDb) {
+    const licForm = document.getElementById("admin-licenses-form");
+    const listEl = document.getElementById("admin-licenses-list");
+    if (!licForm || !listEl || licForm.dataset.bound === "1") return;
+    licForm.dataset.bound = "1";
+
+    const addBtn = document.getElementById("admin-add-license-row-btn");
+    if (addBtn) {
+      addBtn.addEventListener("click", () => {
+        const row = document.createElement("div");
+        row.className = "admin-license-row";
+        row.setAttribute("data-license-row", "");
+        row.innerHTML = `
+          <input type="hidden" data-lic-field="id" value="${escapeHtml(window.TheOneSafetyStorage.generateId("lic"))}">
+          <div class="form-group">
+            <label>ชื่อใบอนุญาต / มาตรฐาน</label>
+            <input type="text" data-lic-field="label" value="" placeholder="เช่น ใบอนุญาตศูนย์ฝึกอบรม จป.">
+          </div>
+          <div class="form-group">
+            <label>เลขที่ใบอนุญาต <span class="req">*</span></label>
+            <input type="text" data-lic-field="number" required value="" placeholder="เช่น จป. ...">
+          </div>
+          <div class="form-group">
+            <label>หน่วยงานรับรอง / หมายเหตุ</label>
+            <input type="text" data-lic-field="issuer" value="" placeholder="เช่น กรมสวัสดิการและคุ้มครองแรงงาน">
+          </div>
+          <div class="admin-license-remove-cell">
+            <button type="button" class="btn btn-sm btn-danger-outline" data-license-remove>ลบ</button>
+          </div>`;
+        listEl.appendChild(row);
+        const firstInput = row.querySelector('[data-lic-field="label"]');
+        if (firstInput) firstInput.focus();
+      });
+    }
+
+    listEl.addEventListener("click", (e) => {
+      const rmBtn = e.target.closest("[data-license-remove]");
+      if (!rmBtn) return;
+      const row = rmBtn.closest("[data-license-row]");
+      if (row) row.remove();
+    });
+
+    async function saveLicenses() {
+      if (!licForm.reportValidity()) return;
+      const { db } = getState();
+      const nextDb = JSON.parse(JSON.stringify(db));
+      nextDb.siteSettings = nextDb.siteSettings || {};
+      const nextLicenses = [];
+      listEl.querySelectorAll("[data-license-row]").forEach((row, idx) => {
+        const id = (row.querySelector('[data-lic-field="id"]') || {}).value || window.TheOneSafetyStorage.generateId("lic");
+        const label = String((row.querySelector('[data-lic-field="label"]') || {}).value || "").trim();
+        const number = String((row.querySelector('[data-lic-field="number"]') || {}).value || "").trim();
+        const issuer = String((row.querySelector('[data-lic-field="issuer"]') || {}).value || "").trim();
+        if (number || label) {
+          nextLicenses.push({
+            id: id || `lic-${idx + 1}`,
+            label: label || `ใบอนุญาตที่ ${nextLicenses.length + 1}`,
+            number,
+            issuer
+          });
+        }
+      });
+      nextDb.siteSettings.licenses = nextLicenses;
+      try {
+        await commitDb(nextDb);
+        renderAdminConsole(getState().db);
+        showToast(`บันทึกเลขที่ใบอนุญาต (${nextLicenses.length} รายการ) เรียบร้อยแล้ว`);
+      } catch (err) {
+        showToast(err.message || "บันทึกเลขที่ใบอนุญาตไม่สำเร็จ", "error");
+      }
+    }
+
+    licForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      await saveLicenses();
+    });
+
+    const submitBtn = document.getElementById("admin-licenses-submit-btn");
+    if (submitBtn) {
+      submitBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await saveLicenses();
+      });
+    }
+  }
+
+  let savedGetState = null;
+  let savedCommitDb = null;
+
   function renderAdminConsole(db) {
     updateTabCounts(db);
     document.querySelectorAll(".admin-tab").forEach((btn) => {
@@ -754,13 +1261,25 @@
 
     const body = document.getElementById("admin-console-body");
     if (activeTab === "courses") body.innerHTML = renderCoursesTab(db);
+    else if (activeTab === "gallery") {
+      body.innerHTML = renderGalleryTab(db);
+      if (savedGetState && savedCommitDb) {
+        bindDirectGalleryFormHandler(savedGetState, savedCommitDb);
+      }
+    }
     else if (activeTab === "schedules") body.innerHTML = renderSchedulesTab(db);
     else if (activeTab === "categories") body.innerHTML = renderCategoriesTab(db);
     else if (activeTab === "laws") body.innerHTML = renderLawsTab(db);
     else if (activeTab === "factors") body.innerHTML = renderFactorsTab(db);
     else if (activeTab === "registrations") body.innerHTML = renderRegistrationsTab(db);
     else if (activeTab === "members") body.innerHTML = renderMembersTab(db);
-    else body.innerHTML = renderSettingsTab(db);
+    else {
+      body.innerHTML = renderSettingsTab(db);
+      if (savedGetState && savedCommitDb) {
+        bindDirectLicensesFormHandler(savedGetState, savedCommitDb);
+        bindDirectMenusFormHandler(savedGetState, savedCommitDb);
+      }
+    }
   }
 
   function openCourseEditor(db, courseId) {
@@ -811,6 +1330,8 @@
   }
 
   function initAdminHandlers(getState, commitDb) {
+    savedGetState = getState;
+    savedCommitDb = commitDb;
     const consoleDialog = document.getElementById("admin-console-dialog");
     const editorDialog = document.getElementById("course-editor-dialog");
     const body = document.getElementById("admin-console-body");
@@ -842,7 +1363,7 @@
       const formats = Array.from(document.querySelectorAll('input[name="edit-format"]:checked')).map((el) => el.value);
 
       const courseData = {
-        id: existingId || window.SafesiriStorage.generateId("crs"),
+        id: existingId || window.TheOneSafetyStorage.generateId("crs"),
         code: document.getElementById("edit-course-code").value.trim(),
         categoryId: document.getElementById("edit-course-category").value,
         title: document.getElementById("edit-course-title").value.trim(),
@@ -885,6 +1406,14 @@
           reInput.focus();
           reInput.setSelectionRange(caret, caret);
         }
+      } else if (e.target.id === "gal-image-url") {
+        const val = e.target.value.trim();
+        const wrap = document.getElementById("admin-gallery-preview-wrap");
+        if (wrap) {
+          wrap.innerHTML = val
+            ? `<img src="${escapeHtml(val)}" alt="ตัวอย่างภาพ">`
+            : `<span>ยังไม่ได้เลือกรูปภาพ</span>`;
+        }
       }
     });
 
@@ -902,6 +1431,59 @@
           } catch (err) {
             showToast(`อัปเดตสถานะไม่สำเร็จ: ${err.message}`, "error");
           }
+        }
+      }
+      if (e.target.id === "admin-gallery-file") {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const isGas = window.TheOneSafetyStorage.mode === "gas";
+          const dataUrl = await compressGalleryImageFile(file, isGas);
+          const urlInput = document.getElementById("gal-image-url");
+          const titleInput = document.getElementById("gal-title");
+          const wrap = document.getElementById("admin-gallery-preview-wrap");
+          if (urlInput) urlInput.value = dataUrl;
+          if (wrap) wrap.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="ตัวอย่างภาพ">`;
+          if (titleInput && !titleInput.value.trim()) {
+            titleInput.value = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ");
+          }
+          showToast("เตรียมรูปภาพเรียบร้อยแล้ว กดปุ่มบันทึกเพื่อแสดงบนหน้าเว็บ");
+        } catch (err) {
+          showToast(`อัปโหลดรูปภาพไม่สำเร็จ: ${err.message}`, "error");
+        }
+      }
+      if (e.target.id === "admin-gallery-multi-file") {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        try {
+          const isGas = window.TheOneSafetyStorage.mode === "gas";
+          const nextDb = JSON.parse(JSON.stringify(getState().db));
+          nextDb.trainingGallery = nextDb.trainingGallery || [];
+          let nextOrder = nextDb.trainingGallery.reduce((m, item) => Math.max(m, Number(item.order || 0)), 0) + 1;
+          for (let i = 0; i < files.length; i += 1) {
+            const file = files[i];
+            const dataUrl = await compressGalleryImageFile(file, isGas);
+            const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ").trim();
+            nextDb.trainingGallery.push({
+              id: window.TheOneSafetyStorage.generateId("gal"),
+              title: cleanName || `ภาพการอบรม #${nextOrder}`,
+              caption: "",
+              dateLabel: "",
+              location: "",
+              courseId: "",
+              imageUrl: dataUrl,
+              order: nextOrder,
+              active: true
+            });
+            nextOrder += 1;
+          }
+          await commitDb(nextDb);
+          renderAdminConsole(getState().db);
+          showToast(`เพิ่มภาพสไลด์ใหม่ ${files.length} ภาพเรียบร้อยแล้ว`);
+        } catch (err) {
+          showToast(`อัปโหลดหลายภาพไม่สำเร็จ: ${err.message}`, "error");
+        } finally {
+          e.target.value = "";
         }
       }
       if (e.target.id === "import-json-input") {
@@ -949,6 +1531,47 @@
           await commitDb(nextDb);
           renderAdminConsole(getState().db);
           showToast("ลบหลักสูตรเรียบร้อยแล้ว");
+        } else if (action === "edit-gallery") {
+          editingGalleryId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-gallery") {
+          editingGalleryId = null;
+          renderAdminConsole(db);
+        } else if (action === "toggle-gallery") {
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const slide = (nextDb.trainingGallery || []).find((g) => g.id === id);
+          if (slide) {
+            slide.active = slide.active === false;
+            await commitDb(nextDb);
+            renderAdminConsole(getState().db);
+            showToast(slide.active ? "เปิดแสดงภาพในสไลด์แล้ว" : "ซ่อนภาพจากสไลด์แล้ว");
+          }
+        } else if (action === "delete-gallery") {
+          if (!window.confirm("ต้องการลบภาพสไลด์นี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.trainingGallery = (nextDb.trainingGallery || []).filter((g) => g.id !== id);
+          await commitDb(nextDb);
+          if (editingGalleryId === id) editingGalleryId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบภาพสไลด์เรียบร้อยแล้ว");
+        } else if (action === "move-gallery-up" || action === "move-gallery-down") {
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const sorted = (nextDb.trainingGallery || [])
+            .slice()
+            .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+          const pos = sorted.findIndex((g) => g.id === id);
+          const swapWith = action === "move-gallery-up" ? pos - 1 : pos + 1;
+          if (pos >= 0 && swapWith >= 0 && swapWith < sorted.length) {
+            const temp = sorted[pos];
+            sorted[pos] = sorted[swapWith];
+            sorted[swapWith] = temp;
+            sorted.forEach((item, index) => {
+              item.order = index + 1;
+            });
+            nextDb.trainingGallery = sorted;
+            await commitDb(nextDb);
+            renderAdminConsole(getState().db);
+          }
         } else if (action === "edit-schedule") {
           editingScheduleId = id;
           renderAdminConsole(db);
@@ -1027,19 +1650,19 @@
               REG_STATUS_LABELS[r.status] || r.status
             ].map(csvCell).join(","));
           });
-          downloadFile("safesiri-registrations.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+          downloadFile("the-one-safety-registrations.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
         } else if (action === "sync-to-gas") {
-          if (!window.SafesiriStorage.getGasUrl()) {
+          if (!window.TheOneSafetyStorage.getGasUrl()) {
             showToast("กรุณากรอกและบันทึก Google Apps Script Web App URL ก่อน", "error");
             return;
           }
-          await window.SafesiriStorage.syncToGas(db);
+          await window.TheOneSafetyStorage.syncToGas(db);
           showToast("ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อยแล้ว");
         } else if (action === "export-json") {
-          downloadFile("safesiri-backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
+          downloadFile("the-one-safety-backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
         } else if (action === "reset-default") {
           if (!window.confirm("รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้น?")) return;
-          const resetDb = await window.SafesiriStorage.resetToDefault();
+          const resetDb = await window.TheOneSafetyStorage.resetToDefault();
           await commitDb(resetDb, true);
           renderAdminConsole(getState().db);
           showToast("รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว");
@@ -1054,7 +1677,36 @@
       const { db } = getState();
 
       try {
-        if (e.target.id === "admin-schedule-form") {
+        if (e.target.id === "admin-gallery-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const imageUrl = String(fd.get("imageUrl") || "").trim();
+          const title = String(fd.get("title") || "").trim();
+          if (!imageUrl || !title) {
+            showToast("กรุณาระบุหัวข้อและรูปภาพ", "error");
+            return;
+          }
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.trainingGallery = nextDb.trainingGallery || [];
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("gal"),
+            title,
+            caption: String(fd.get("caption") || "").trim(),
+            dateLabel: String(fd.get("dateLabel") || "").trim(),
+            location: String(fd.get("location") || "").trim(),
+            courseId: String(fd.get("courseId") || ""),
+            imageUrl,
+            order: Math.max(1, Number(fd.get("order") || nextDb.trainingGallery.length + 1)),
+            active: fd.get("active") === "on"
+          };
+          const idx = nextDb.trainingGallery.findIndex((g) => g.id === item.id);
+          if (idx >= 0) nextDb.trainingGallery[idx] = item;
+          else nextDb.trainingGallery.push(item);
+          await commitDb(nextDb);
+          editingGalleryId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "อัปเดตภาพสไลด์เรียบร้อยแล้ว" : "เพิ่มภาพสไลด์ใหม่เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-schedule-form") {
           const fd = new FormData(e.target);
           const existingId = String(fd.get("id") || "");
           const startDate = String(fd.get("startDate") || "");
@@ -1064,7 +1716,7 @@
             return;
           }
           const item = {
-            id: existingId || window.SafesiriStorage.generateId("sch"),
+            id: existingId || window.TheOneSafetyStorage.generateId("sch"),
             courseId: String(fd.get("courseId")),
             format: String(fd.get("format") || "Public"),
             startDate,
@@ -1089,7 +1741,7 @@
           const existingId = String(fd.get("id") || "");
           const name = String(fd.get("name") || "").trim();
           const item = {
-            id: existingId || window.SafesiriStorage.generateId("cat"),
+            id: existingId || window.TheOneSafetyStorage.generateId("cat"),
             name,
             slug: name.toLowerCase().replace(/\s+/g, "-"),
             order: Number(fd.get("order") || 99),
@@ -1121,12 +1773,15 @@
           s.irataPhone = String(fd.get("irataPhone") || "").trim();
           s.email = String(fd.get("email") || "").trim();
           s.lineId = String(fd.get("lineId") || "").trim();
+          s.facebookUrl = String(fd.get("facebookUrl") || "").trim();
+          s.facebookLabel = String(fd.get("facebookLabel") || "ติดตามเพจ Facebook").trim();
           s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
           s.address = String(fd.get("address") || "").trim();
-          s.stats = [0, 1, 2, 3].map((idx) => ({
+          const statCount = Math.max((s.stats || []).length, 3);
+          s.stats = Array.from({ length: statCount }, (_, idx) => ({
             label: String(fd.get(`statLabel${idx}`) || "").trim(),
             value: String(fd.get(`statValue${idx}`) || "").trim()
-          }));
+          })).filter((st) => st.label || st.value);
           await commitDb(nextDb);
           renderAdminConsole(getState().db);
           showToast("อัปเดตข้อมูลหน้าเว็บไซต์เรียบร้อยแล้ว");
@@ -1134,7 +1789,7 @@
           const fd = new FormData(e.target);
           const currentPw = String(fd.get("currentPassword") || "");
           const newPw = String(fd.get("newPassword") || "");
-          const updatedDb = await window.SafesiriStorage.changeAdminPassword(db, currentPw, newPw);
+          const updatedDb = await window.TheOneSafetyStorage.changeAdminPassword(db, currentPw, newPw);
           await commitDb(updatedDb, true);
           e.target.reset();
           showToast("เปลี่ยนรหัสผ่าน Admin เรียบร้อยแล้ว");
@@ -1143,7 +1798,7 @@
           const existingId = String(fd.get("id") || "");
           const courseIds = Array.from(e.target.querySelectorAll('input[name="lawCourseIds"]:checked')).map((el) => el.value);
           const item = {
-            id: existingId || window.SafesiriStorage.generateId("law"),
+            id: existingId || window.TheOneSafetyStorage.generateId("law"),
             code: String(fd.get("code") || "").trim(),
             category: String(fd.get("category") || "งานอันตรายเฉพาะทาง"),
             title: String(fd.get("title") || "").trim(),
@@ -1169,7 +1824,7 @@
           const lawIds = Array.from(e.target.querySelectorAll('input[name="facLawIds"]:checked')).map((el) => el.value);
           const courseIds = Array.from(e.target.querySelectorAll('input[name="facCourseIds"]:checked')).map((el) => el.value);
           const item = {
-            id: existingId || window.SafesiriStorage.generateId("fac"),
+            id: existingId || window.TheOneSafetyStorage.generateId("fac"),
             label: String(fd.get("label") || "").trim(),
             description: String(fd.get("description") || "").trim(),
             defaultChecked: fd.get("defaultChecked") === "on",
@@ -1190,11 +1845,11 @@
         } else if (e.target.id === "admin-gas-form") {
           const fd = new FormData(e.target);
           const url = String(fd.get("gasUrl") || "").trim();
-          window.SafesiriStorage.setGasUrl(url);
-          const reloaded = await window.SafesiriStorage.load();
+          window.TheOneSafetyStorage.setGasUrl(url);
+          const reloaded = await window.TheOneSafetyStorage.load();
           await commitDb(reloaded, true);
           renderAdminConsole(getState().db);
-          if (url && window.SafesiriStorage.mode !== "gas") {
+          if (url && window.TheOneSafetyStorage.mode !== "gas") {
             showToast("ไม่สามารถเชื่อมต่อ Google Sheets URL ที่ระบุได้ (ระบบกลับไปใช้โหมดเดิม)", "error");
           } else {
             showToast(url ? "บันทึก GAS URL และเชื่อมต่อ Google Sheets แล้ว" : "สลับกลับไปใช้ฐานข้อมูลในเครื่องแล้ว");
@@ -1206,8 +1861,9 @@
     });
   }
 
-  window.SafesiriAdmin = {
-    openConsole(db) {
+  window.TheOneSafetyAdmin = {
+    openConsole(db, tabName) {
+      if (tabName) activeTab = tabName;
       renderAdminConsole(db);
       document.getElementById("admin-console-dialog").showModal();
     },

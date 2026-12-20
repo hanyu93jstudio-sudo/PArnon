@@ -1,10 +1,12 @@
 (function () {
-  const { renderAll, openCourseDetailModal, populateRegistrationForm, openMemberPortalModal, evaluateFactoryAssessment, renderAssessmentResults, renderLawsSection, formatThaiDateRange, showToast } = window.SafesiriUI;
+  const { renderAll, getActiveGallerySlides, renderTrainingGallery, updateTrainingSliderPosition, openGalleryLightbox, openCourseDetailModal, populateRegistrationForm, openMemberPortalModal, evaluateFactoryAssessment, renderAssessmentResults, renderLawsSection, formatThaiDateRange, showToast } = window.TheOneSafetyUI;
 
   const state = {
     db: null,
-    currentUser: window.SafesiriStorage.getCurrentUser(),
-    isAdmin: window.SafesiriStorage.isAdminLoggedIn(),
+    currentUser: window.TheOneSafetyStorage.getCurrentUser(),
+    isAdmin: window.TheOneSafetyStorage.isAdminLoggedIn(),
+    galleryIndex: 0,
+    galleryPaused: false,
     selectedCategory: "ALL",
     selectedFormat: "ALL",
     searchQuery: "",
@@ -18,6 +20,29 @@
   };
 
   let pendingAfterAuth = null;
+  let galleryAutoplayTimer = null;
+  let galleryHoverPaused = false;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function stopGalleryAutoplay() {
+    if (galleryAutoplayTimer) {
+      clearInterval(galleryAutoplayTimer);
+      galleryAutoplayTimer = null;
+    }
+  }
+
+  function startGalleryAutoplay() {
+    stopGalleryAutoplay();
+    if (prefersReducedMotion || state.galleryPaused || galleryHoverPaused || !state.db) return;
+    const slides = getActiveGallerySlides(state.db);
+    if (slides.length <= 1) return;
+    galleryAutoplayTimer = setInterval(() => {
+      const activeSlides = getActiveGallerySlides(state.db);
+      if (activeSlides.length <= 1) return;
+      state.galleryIndex = (state.galleryIndex + 1) % activeSlides.length;
+      updateTrainingSliderPosition(state.db, state);
+    }, 5500);
+  }
 
   function getState() {
     return state;
@@ -27,9 +52,10 @@
     if (skipSave) {
       state.db = nextDb;
     } else {
-      state.db = await window.SafesiriStorage.save(nextDb);
+      state.db = await window.TheOneSafetyStorage.save(nextDb);
     }
     renderAll(state.db, state);
+    startGalleryAutoplay();
   }
 
   function wireDialogCloseAndBackdrop() {
@@ -49,7 +75,7 @@
 
   function openAdminEntry() {
     if (state.isAdmin) {
-      window.SafesiriAdmin.openConsole(state.db);
+      window.TheOneSafetyAdmin.openConsole(state.db);
     } else {
       document.getElementById("login-error").hidden = true;
       document.getElementById("login-password").value = "";
@@ -77,7 +103,7 @@
     if (!state.currentUser) return;
     const res = evaluateFactoryAssessment(state.db, state);
     const payload = {
-      id: window.SafesiriStorage.generateId("asm"),
+      id: window.TheOneSafetyStorage.generateId("asm"),
       userId: state.currentUser.id,
       fullName: state.currentUser.fullName,
       company: state.currentUser.company || "-",
@@ -89,19 +115,90 @@
       coursesSummary: res.courses.map((c) => c.code).join(", "),
       createdAt: new Date().toISOString()
     };
-    state.db = await window.SafesiriStorage.saveAssessment(state.db, payload);
+    state.db = await window.TheOneSafetyStorage.saveAssessment(state.db, payload);
   }
 
   async function init() {
-    state.db = await window.SafesiriStorage.load();
-    state.currentUser = window.SafesiriStorage.getCurrentUser();
-    state.isAdmin = window.SafesiriStorage.isAdminLoggedIn();
+    state.db = await window.TheOneSafetyStorage.load();
+    state.currentUser = window.TheOneSafetyStorage.getCurrentUser();
+    state.isAdmin = window.TheOneSafetyStorage.isAdminLoggedIn();
     (state.db.complianceFactors || []).forEach((f) => {
       if (f.defaultChecked) state.quizSelectedFactors.add(f.id);
     });
     renderAll(state.db, state);
+    startGalleryAutoplay();
     wireDialogCloseAndBackdrop();
-    window.SafesiriAdmin.initAdminHandlers(getState, commitDb);
+    window.TheOneSafetyAdmin.initAdminHandlers(getState, commitDb);
+
+    // Training Gallery Slider interactions (hover pause, touch swipe, keyboard, lightbox)
+    const sliderRoot = document.getElementById("training-slider-root");
+    if (sliderRoot) {
+      let touchStartX = 0;
+      sliderRoot.addEventListener("mouseenter", () => {
+        galleryHoverPaused = true;
+        stopGalleryAutoplay();
+      });
+      sliderRoot.addEventListener("mouseleave", () => {
+        galleryHoverPaused = false;
+        startGalleryAutoplay();
+      });
+      sliderRoot.addEventListener("focusin", () => {
+        galleryHoverPaused = true;
+        stopGalleryAutoplay();
+      });
+      sliderRoot.addEventListener("focusout", (e) => {
+        if (!sliderRoot.contains(e.relatedTarget)) {
+          galleryHoverPaused = false;
+          startGalleryAutoplay();
+        }
+      });
+      sliderRoot.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      sliderRoot.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 42) {
+          state.galleryIndex += dx < 0 ? 1 : -1;
+          updateTrainingSliderPosition(state.db, state);
+          startGalleryAutoplay();
+        }
+      }, { passive: true });
+      sliderRoot.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          state.galleryIndex += 1;
+          updateTrainingSliderPosition(state.db, state);
+          startGalleryAutoplay();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          state.galleryIndex -= 1;
+          updateTrainingSliderPosition(state.db, state);
+          startGalleryAutoplay();
+        }
+      });
+    }
+
+    const lightboxDlg = document.getElementById("gallery-lightbox-dialog");
+    const lightboxPrev = document.getElementById("lightbox-prev-btn");
+    const lightboxNext = document.getElementById("lightbox-next-btn");
+    if (lightboxPrev) {
+      lightboxPrev.addEventListener("click", () => openGalleryLightbox(state.db, state, state.galleryIndex - 1));
+    }
+    if (lightboxNext) {
+      lightboxNext.addEventListener("click", () => openGalleryLightbox(state.db, state, state.galleryIndex + 1));
+    }
+    if (lightboxDlg) {
+      lightboxDlg.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          openGalleryLightbox(state.db, state, state.galleryIndex + 1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          openGalleryLightbox(state.db, state, state.galleryIndex - 1);
+        }
+      });
+    }
 
     // Mobile nav toggle
     const navToggle = document.getElementById("mobile-nav-toggle");
@@ -228,12 +325,43 @@
       if (!trigger) return;
       const action = trigger.dataset.action;
 
-      if (action === "open-member-auth") {
+      if (action === "gallery-prev") {
+        state.galleryIndex -= 1;
+        updateTrainingSliderPosition(state.db, state);
+        startGalleryAutoplay();
+      } else if (action === "gallery-next") {
+        state.galleryIndex += 1;
+        updateTrainingSliderPosition(state.db, state);
+        startGalleryAutoplay();
+      } else if (action === "gallery-goto") {
+        state.galleryIndex = Number(trigger.dataset.slideIndex || 0);
+        updateTrainingSliderPosition(state.db, state);
+        startGalleryAutoplay();
+      } else if (action === "gallery-toggle-autoplay") {
+        state.galleryPaused = !state.galleryPaused;
+        renderTrainingGallery(state.db, state);
+        if (state.galleryPaused) stopGalleryAutoplay();
+        else startGalleryAutoplay();
+      } else if (action === "open-gallery-lightbox") {
+        openGalleryLightbox(state.db, state, Number(trigger.dataset.slideIndex || state.galleryIndex));
+      } else if (action === "open-gallery-admin" && state.isAdmin) {
+        window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
+      } else if (action === "floating-facebook-unlinked") {
+        if (state.isAdmin) {
+          window.TheOneSafetyAdmin.openConsole(state.db, "settings");
+          setTimeout(() => {
+            const fbInput = document.getElementById("set-facebook-url");
+            if (fbInput) fbInput.focus();
+          }, 80);
+        } else {
+          showToast("กำลังอัปเดตลิงก์เพจ Facebook เร็วๆ นี้");
+        }
+      } else if (action === "open-member-auth") {
         openMemberAuthModal(trigger.dataset.mode || "register", trigger.dataset.after || null);
       } else if (action === "open-member-portal") {
         openMemberPortalModal(state.db, state.currentUser);
       } else if (action === "member-logout") {
-        await window.SafesiriStorage.logoutUser();
+        await window.TheOneSafetyStorage.logoutUser();
         state.currentUser = null;
         state.isAdmin = false;
         renderAll(state.db, state);
@@ -291,7 +419,7 @@
           currentUser: state.currentUser
         });
       } else if (action === "admin-edit-course" && state.isAdmin) {
-        window.SafesiriAdmin.openCourseEditor(state.db, trigger.dataset.courseId);
+        window.TheOneSafetyAdmin.openCourseEditor(state.db, trigger.dataset.courseId);
       } else if (action === "admin-toggle-course" && state.isAdmin) {
         try {
           const nextDb = JSON.parse(JSON.stringify(state.db));
@@ -347,7 +475,7 @@
       errEl.hidden = true;
       const fd = new FormData(e.target);
       try {
-        const result = await window.SafesiriStorage.registerMember(state.db, {
+        const result = await window.TheOneSafetyStorage.registerMember(state.db, {
           fullName: fd.get("fullName"),
           company: fd.get("company"),
           phone: fd.get("phone"),
@@ -369,7 +497,7 @@
       errEl.hidden = true;
       const fd = new FormData(e.target);
       try {
-        const result = await window.SafesiriStorage.loginUser(state.db, fd.get("identifier"), fd.get("password"));
+        const result = await window.TheOneSafetyStorage.loginUser(state.db, fd.get("identifier"), fd.get("password"));
         e.target.reset();
         await handleAuthSuccess(result);
         showToast("เข้าสู่ระบบเรียบร้อยแล้ว");
@@ -390,7 +518,7 @@
       const sch = state.db.schedules.find((s) => s.id === scheduleId);
 
       const entry = {
-        id: window.SafesiriStorage.generateId("reg"),
+        id: window.TheOneSafetyStorage.generateId("reg"),
         userId: state.currentUser ? state.currentUser.id : "",
         createdAt: new Date().toISOString(),
         type,
@@ -410,7 +538,7 @@
       };
 
       try {
-        state.db = await window.SafesiriStorage.addRegistration(state.db, entry);
+        state.db = await window.TheOneSafetyStorage.addRegistration(state.db, entry);
         renderAll(state.db, state);
         e.target.reset();
         document.getElementById("registration-dialog").close();
@@ -424,13 +552,25 @@
     document.getElementById("admin-entry-btn").addEventListener("click", openAdminEntry);
     document.getElementById("footer-admin-link").addEventListener("click", openAdminEntry);
     document.getElementById("open-admin-console-btn").addEventListener("click", () => {
-      window.SafesiriAdmin.openConsole(state.db);
+      window.TheOneSafetyAdmin.openConsole(state.db);
     });
     document.getElementById("quick-add-course-btn").addEventListener("click", () => {
-      window.SafesiriAdmin.openCourseEditor(state.db, null);
+      window.TheOneSafetyAdmin.openCourseEditor(state.db, null);
     });
+    const quickGalleryBtn = document.getElementById("quick-add-gallery-btn");
+    if (quickGalleryBtn) {
+      quickGalleryBtn.addEventListener("click", () => {
+        window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
+      });
+    }
+    const manageGalleryBtn = document.getElementById("gallery-admin-manage-btn");
+    if (manageGalleryBtn) {
+      manageGalleryBtn.addEventListener("click", () => {
+        window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
+      });
+    }
     document.getElementById("admin-logout-btn").addEventListener("click", async () => {
-      await window.SafesiriStorage.logoutUser();
+      await window.TheOneSafetyStorage.logoutUser();
       state.isAdmin = false;
       state.currentUser = null;
       renderAll(state.db, state);
@@ -444,7 +584,7 @@
       const errEl = document.getElementById("login-error");
 
       try {
-        const res = await window.SafesiriStorage.loginUser(state.db, username, password);
+        const res = await window.TheOneSafetyStorage.loginUser(state.db, username, password);
         if (!res.user || res.user.role !== "admin") {
           throw new Error("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ (Admin)");
         }
@@ -454,7 +594,7 @@
         state.isAdmin = true;
         document.getElementById("admin-login-dialog").close();
         renderAll(state.db, state);
-        window.SafesiriAdmin.openConsole(state.db);
+        window.TheOneSafetyAdmin.openConsole(state.db);
         showToast("เข้าสู่ระบบ Admin สำเร็จ");
       } catch (err) {
         errEl.textContent = err.message || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";

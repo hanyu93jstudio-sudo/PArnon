@@ -69,12 +69,53 @@ html {
   scroll-behavior: smooth;
 }
 
+@keyframes metallic-sheen-sweep {
+  0%, 58% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 0.92;
+  }
+  84% {
+    transform: translateX(340%) skewX(-22deg);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translateX(340%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes metallic-glint-twinkle {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes metallic-aura-pulse {
+  0%, 100% {
+    opacity: 0.38;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -182,12 +223,15 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 
 /* Utility Bar (Brushed Titanium & Metallic Gold Rim) */
 .utility-bar {
-  background: linear-gradient(90deg, #0D0F14 0%, #191D26 50%, #0D0F14 100%);
-  color: #D5D9E1;
+  background: linear-gradient(90deg, #090B10 0%, #1C212C 28%, #10131A 52%, #202633 78%, #090B10 100%);
+  color: #E2E7F0;
   font-size: 0.82rem;
-  padding: 0.45rem 0;
-  border-bottom: 1.5px solid rgba(207, 160, 59, 0.55);
-  box-shadow: inset 0 -1px 0 rgba(255, 240, 198, 0.12);
+  padding: 0.5rem 0;
+  border-bottom: 1.5px solid #CFA03B;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(255, 232, 166, 0.35),
+    0 4px 16px rgba(10, 12, 16, 0.25);
 }
 
 .utility-inner {
@@ -312,14 +356,14 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(235, 239, 246, 0.86) 100%);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border-bottom: 1px solid rgba(197, 150, 56, 0.42);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 233, 243, 0.9) 48%, rgba(250, 252, 255, 0.95) 75%, rgba(218, 226, 238, 0.9) 100%);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border-bottom: 1.5px solid rgba(207, 160, 59, 0.62);
   box-shadow:
-    0 6px 22px rgba(15, 17, 21, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(181, 192, 208, 0.45);
+    0 10px 30px -6px rgba(15, 17, 21, 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1.5px 0 rgba(164, 177, 198, 0.55);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -345,16 +389,30 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 }
 
 .brand-seal {
-  width: 50px;
-  height: 50px;
+  position: relative;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  padding: 2px;
-  background: linear-gradient(135deg, #FFFFFF 0%, #AAB4C4 35%, #D9A73E 68%, #F8E5A8 100%);
+  padding: 2.5px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #AEB9C9 28%, #FCE5A2 50%, #B88318 74%, #FFFFFF 100%);
+  border: 1px solid rgba(197, 150, 56, 0.72);
   box-shadow:
-    0 4px 12px rgba(15, 17, 21, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 6px 18px rgba(15, 17, 21, 0.24),
+    0 0 14px rgba(207, 160, 59, 0.32),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
   flex-shrink: 0;
   overflow: hidden;
+}
+
+.brand-seal::before {
+  content: "";
+  position: absolute;
+  inset: -30% auto -30% -40%;
+  width: 55%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.88) 50%, transparent 80%);
+  animation: metallic-sheen-sweep 4.8s var(--ease-out-quart) infinite;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .brand-seal img {
@@ -373,7 +431,7 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 
 .brand-text strong {
   font-family: "Plus Jakarta Sans", var(--font-sans);
-  font-size: 1.28rem;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   display: inline-flex;
@@ -383,20 +441,20 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 
 .brand-word-silver {
   color: #49515E;
-  background: linear-gradient(180deg, #8E97A6 0%, #3E4552 46%, #747E8E 65%, #232832 100%);
+  background: linear-gradient(180deg, #B9C3D3 0%, #4A5260 36%, #9AA5B6 56%, #1D2129 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.98)) drop-shadow(0 2px 4px rgba(15, 17, 21, 0.14));
 }
 
 .brand-word-gold {
   color: #9A6B12;
-  background: linear-gradient(180deg, #E2B34B 0%, #996910 48%, #D3A032 68%, #734C07 100%);
+  background: linear-gradient(180deg, #FFE69B 0%, #B37E14 38%, #F4CA64 58%, #6D4705 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.92)) drop-shadow(0 2px 5px rgba(133, 92, 16, 0.28));
 }
 
 .site-footer .brand-word-silver {
@@ -469,9 +527,12 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 
 /* Announcement Bar (Metallic Champagne Gold Ribbon) */
 .announcement-bar {
-  background: linear-gradient(90deg, #F6E9C8 0%, #FDF9EE 50%, #F4E6C0 100%);
-  border-bottom: 1px solid rgba(197, 150, 56, 0.55);
-  padding: 0.52rem 0;
+  background: linear-gradient(90deg, #EAD39B 0%, #FFF9E9 32%, #F1DCAB 52%, #FFFCEF 74%, #E7CB89 100%);
+  border-bottom: 1.5px solid rgba(197, 150, 56, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 14px -4px rgba(133, 92, 16, 0.16);
+  padding: 0.54rem 0;
 }
 
 .announcement-inner {
@@ -532,47 +593,88 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 }
 
 .btn-accent {
-  background: linear-gradient(135deg, #BA861F 0%, #865A0B 52%, #A67415 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #CFA035 0%, #8C5E0B 34%, #B9831B 52%, #6D4605 80%, #A97515 100%);
   color: #FFFFFF;
-  border-color: #704B09;
+  text-shadow: 0 1px 2px rgba(48, 30, 2, 0.55);
+  border-color: #6B4606;
   box-shadow:
-    0 4px 12px -2px rgba(133, 92, 16, 0.34),
-    inset 0 1px 0 rgba(255, 243, 206, 0.45),
-    inset 0 -1px 0 rgba(68, 43, 4, 0.3);
+    0 8px 22px -4px rgba(168, 118, 22, 0.56),
+    0 2px 6px rgba(15, 17, 21, 0.18),
+    inset 0 1.5px 0 rgba(255, 245, 206, 0.78),
+    inset 0 -1.5px 0 rgba(64, 39, 3, 0.45);
+}
+.btn-accent::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -35%;
+  width: 52%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 249, 220, 0.65) 50%, transparent 85%);
+  animation: metallic-sheen-sweep 5.4s var(--ease-out-quart) infinite;
+  pointer-events: none;
 }
 .btn-accent:hover {
-  background: linear-gradient(135deg, #A37215 0%, #704A08 55%, #8F620F 100%);
-  border-color: #CFA03B;
+  background: linear-gradient(135deg, #DCA93A 0%, #7B5007 38%, #A57213 56%, #5D3A04 85%, #9B6B11 100%);
+  border-color: #F2D794;
+  transform: translateY(-1px);
   box-shadow:
-    0 8px 18px -2px rgba(133, 92, 16, 0.42),
-    inset 0 1px 0 rgba(255, 245, 214, 0.5);
+    0 12px 26px -4px rgba(178, 126, 24, 0.65),
+    0 0 16px rgba(242, 215, 148, 0.38),
+    inset 0 1.5px 0 rgba(255, 249, 222, 0.88),
+    inset 0 -1.5px 0 rgba(64, 39, 3, 0.5);
 }
 
 .btn-navy {
-  background: linear-gradient(180deg, #2B303B 0%, #14171D 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #323947 0%, #14171E 48%, #252B36 74%, #0C0E13 100%);
   color: #FFFFFF;
-  border-color: #3F4655;
+  border-color: #6D7A91;
   box-shadow:
-    0 3px 10px rgba(15, 17, 21, 0.16),
-    inset 0 1px 0 rgba(226, 232, 240, 0.22);
+    0 8px 20px -4px rgba(15, 17, 21, 0.34),
+    inset 0 1.5px 0 rgba(235, 241, 250, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+.btn-navy::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -35%;
+  width: 48%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+  transform: translateX(-140%) skewX(-22deg);
+  transition: transform 0.68s var(--ease-out-quart);
+  pointer-events: none;
 }
 .btn-navy:hover {
-  background: linear-gradient(180deg, #20242D 0%, #0D0F14 100%);
-  border-color: var(--color-accent-bright);
+  background: linear-gradient(145deg, #272D38 0%, #0D0F14 55%, #1D222B 100%);
+  border-color: #E2BF69;
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 26px -4px rgba(15, 17, 21, 0.42),
+    0 0 12px rgba(207, 160, 59, 0.25),
+    inset 0 1.5px 0 rgba(255, 244, 212, 0.42);
+}
+.btn-navy:hover::before {
+  transform: translateX(340%) skewX(-22deg);
 }
 
 .btn-outline {
-  background: linear-gradient(180deg, #FFFFFF 0%, #E9EEF5 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #D9E1ED 42%, #FAFBFD 68%, #C4CFDF 100%);
   color: var(--color-navy);
-  border-color: #B4BFCE;
+  border-color: #8F9DB2;
   box-shadow:
-    0 1px 3px rgba(15, 17, 21, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 4px 12px -3px rgba(15, 17, 21, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(110, 122, 142, 0.35);
 }
 .btn-outline:hover {
-  background: linear-gradient(180deg, #FFFDF8 0%, #F5EBCE 100%);
-  border-color: var(--color-accent-bright);
-  color: #5C3E07;
+  background: linear-gradient(135deg, #FFFDF6 0%, #F2DFAC 48%, #FFF9E6 74%, #E3C77D 100%);
+  border-color: #B88318;
+  color: #4D3304;
+  box-shadow:
+    0 8px 18px -4px rgba(168, 118, 22, 0.28),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1);
 }
 
 .btn-outline-light {
@@ -601,17 +703,18 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   background: var(--color-danger-bg);
 }
 
-/* Hero Section (Architectural Platinum Drafting Canvas) */
+/* Hero Section (Architectural Brushed Silver & Gold Specular Canvas) */
 .hero-section {
   position: relative;
   background:
     linear-gradient(to right, rgba(139, 147, 161, 0.08) 1px, transparent 1px) 0 0 / 48px 48px,
     linear-gradient(to bottom, rgba(139, 147, 161, 0.08) 1px, transparent 1px) 0 0 / 48px 48px,
-    radial-gradient(640px circle at 84% 16%, rgba(207, 160, 59, 0.22) 0%, transparent 65%),
-    radial-gradient(520px circle at 18% 82%, rgba(164, 175, 194, 0.22) 0%, transparent 62%),
-    radial-gradient(480px circle at 12% 22%, rgba(255, 255, 255, 0.98) 0%, transparent 65%),
-    linear-gradient(180deg, #F7F9FC 0%, #E5E9F0 100%);
-  border-bottom: 1.5px solid rgba(197, 150, 56, 0.35);
+    radial-gradient(720px circle at 86% 14%, rgba(217, 167, 62, 0.34) 0%, transparent 62%),
+    radial-gradient(620px circle at 12% 84%, rgba(164, 178, 200, 0.36) 0%, transparent 60%),
+    radial-gradient(520px circle at 22% 16%, rgba(255, 255, 255, 0.98) 0%, transparent 64%),
+    linear-gradient(145deg, #F5F7FB 0%, #DEE5F0 48%, #EFF3F8 76%, #D7DFEC 100%);
+  border-bottom: 2px solid rgba(207, 160, 59, 0.65);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.85);
   padding: 2.75rem 0 3.25rem;
 }
 
@@ -627,21 +730,22 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   align-items: center;
   gap: 0.55rem;
   margin-bottom: 0.9rem;
-  padding: 0.36rem 0.9rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(232, 236, 243, 0.85) 100%);
-  border: 1px solid rgba(173, 182, 196, 0.65);
+  padding: 0.4rem 0.95rem;
+  background: linear-gradient(135deg, #FFFFFF 0%, #DCE4EF 48%, #FAFBFD 78%, #C9D3E2 100%);
+  border: 1px solid #96A4B8;
   border-radius: 999px;
   box-shadow:
-    0 4px 12px rgba(15, 17, 21, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    0 6px 16px -4px rgba(15, 17, 21, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
 }
 
 .hero-credential-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--color-accent-bright);
-  box-shadow: 0 0 8px rgba(197, 150, 56, 0.65);
+  background: radial-gradient(circle at 35% 35%, #FFF7D6 0%, #D9A73E 58%, #8E5F0B 100%);
+  box-shadow: 0 0 10px rgba(217, 167, 62, 0.85);
+  animation: metallic-glint-twinkle 2.4s ease-in-out infinite;
   flex-shrink: 0;
 }
 
@@ -680,6 +784,7 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 
 .utility-license-pill {
   position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
@@ -689,28 +794,40 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #14171E;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
   background: linear-gradient(
     135deg,
     #F8FAFD 0%,
-    #CFD7E4 32%,
+    #C7D1E0 30%,
     #FFFFFF 52%,
-    #B4C0D2 80%,
-    #E2E8F1 100%
+    #AEBBD0 78%,
+    #E6ECF5 100%
   );
-  border: 1px solid #8E9CB2;
+  border: 1px solid #96A4BA;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1.5px 0 rgba(96, 109, 130, 0.48),
-    0 3px 10px rgba(0, 0, 0, 0.38);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(90, 102, 122, 0.52),
+    0 4px 12px rgba(0, 0, 0, 0.45),
+    0 0 10px rgba(215, 225, 240, 0.16);
+}
+
+.utility-license-pill::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -35%;
+  width: 55%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0.92) 50%, transparent 85%);
+  animation: metallic-sheen-sweep 5.8s var(--ease-out-quart) infinite;
+  pointer-events: none;
 }
 
 .utility-license-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #D9A73E 0%, #8A5E0C 100%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 5px rgba(197, 150, 56, 0.55);
+  background: radial-gradient(circle at 35% 35%, #FFF8D8 0%, #D9A73E 60%, #8A5E0C 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.72), 0 0 8px rgba(217, 167, 62, 0.8);
+  animation: metallic-glint-twinkle 2.6s ease-in-out infinite;
   flex-shrink: 0;
 }
 
@@ -752,26 +869,27 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.9rem 1.05rem;
+  padding: 0.92rem 1.08rem;
   border-radius: var(--radius-md);
   background: linear-gradient(
     132deg,
-    #F7F9FC 0%,
-    #CFD8E5 22%,
-    #FFFFFF 44%,
-    #B6C2D4 72%,
-    #E4EAF3 90%,
-    #C7D1E0 100%
+    #FFFFFF 0%,
+    #C7D2E2 20%,
+    #FFFFFF 42%,
+    #AEBBD0 68%,
+    #ECEFF5 86%,
+    #C1CCDC 100%
   );
-  border: 1.5px solid #8B99AF;
-  outline: 1px solid rgba(255, 255, 255, 0.82);
+  border: 1.5px solid #808FA8;
+  outline: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    0 14px 28px -10px rgba(15, 17, 21, 0.34),
-    0 4px 10px rgba(15, 17, 21, 0.12),
-    inset 0 2px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -2px 0 rgba(95, 108, 128, 0.52),
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.72),
-    inset -1.5px 0 0 rgba(108, 120, 140, 0.36);
+    0 18px 34px -10px rgba(15, 17, 21, 0.38),
+    0 6px 14px rgba(15, 17, 21, 0.14),
+    0 0 18px rgba(255, 255, 255, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 0 rgba(88, 101, 122, 0.58),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.82),
+    inset -1.5px 0 0 rgba(98, 110, 130, 0.4);
   transition: transform 0.22s var(--ease-out-quart), box-shadow 0.22s var(--ease-out-quart), border-color 0.22s ease;
 }
 
@@ -782,13 +900,17 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   width: 55%;
   background: linear-gradient(
     105deg,
-    transparent 18%,
-    rgba(255, 255, 255, 0.88) 50%,
-    transparent 82%
+    transparent 15%,
+    rgba(255, 255, 255, 0.95) 48%,
+    rgba(255, 244, 210, 0.72) 56%,
+    transparent 85%
   );
-  transform: translateX(-110%) skewX(-18deg);
-  transition: transform 0.72s var(--ease-out-quart);
+  animation: metallic-sheen-sweep 5s var(--ease-out-quart) infinite;
   pointer-events: none;
+}
+
+.license-plaque:nth-child(even)::before {
+  animation-delay: 1.8s;
 }
 
 .license-plaque::after {
@@ -796,42 +918,38 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   position: absolute;
   inset: 3px;
   border-radius: calc(var(--radius-md) - 3px);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   pointer-events: none;
 }
 
 .license-plaque:hover {
   transform: translateY(-2px);
-  border-color: #6B788E;
+  border-color: #B88318;
   box-shadow:
-    0 18px 34px -10px rgba(15, 17, 21, 0.4),
-    0 6px 14px rgba(15, 17, 21, 0.14),
-    0 0 0 1px rgba(197, 150, 56, 0.35),
+    0 22px 40px -10px rgba(15, 17, 21, 0.44),
+    0 0 20px rgba(217, 167, 62, 0.34),
+    0 0 0 1.5px rgba(207, 160, 59, 0.48),
     inset 0 2px 0 rgba(255, 255, 255, 1),
-    inset 0 -2px 0 rgba(88, 100, 120, 0.56);
-}
-
-.license-plaque:hover::before {
-  transform: translateX(310%) skewX(-18deg);
+    inset 0 -2px 0 rgba(88, 100, 120, 0.6);
 }
 
 .license-plaque-icon {
   position: relative;
   z-index: 1;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   color: #14171E;
-  background: linear-gradient(145deg, #FFFFFF 0%, #B8C4D6 50%, #F1F5FA 78%, #98A7BC 100%);
-  border: 1px solid #7E8CA3;
+  background: linear-gradient(145deg, #FFFFFF 0%, #B2C0D4 46%, #F6F9FC 72%, #94A4BC 100%);
+  border: 1px solid #75849C;
   box-shadow:
-    0 4px 10px rgba(15, 17, 21, 0.16),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(90, 102, 122, 0.42);
+    0 6px 14px rgba(15, 17, 21, 0.2),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(82, 94, 114, 0.48);
 }
 
 .license-plaque-body {
@@ -875,27 +993,39 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 }
 
 .footer-license-chip {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  padding: 0.28rem 0.72rem;
+  padding: 0.3rem 0.76rem;
   border-radius: var(--radius-sm);
   font-size: 0.76rem;
-  color: #323946;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: #2B323F;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
   background: linear-gradient(
     135deg,
-    #F5F7FA 0%,
-    #CCD5E3 35%,
-    #FFFFFF 55%,
-    #B0BDCE 84%,
-    #DCE3EE 100%
+    #F8FAFD 0%,
+    #C7D1E0 34%,
+    #FFFFFF 54%,
+    #AAB8CD 82%,
+    #E2E8F2 100%
   );
   border: 1px solid #8A98AE;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1.5px 0 rgba(90, 102, 122, 0.46),
-    0 4px 12px rgba(0, 0, 0, 0.34);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(88, 100, 120, 0.5),
+    0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+.footer-license-chip::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -35%;
+  width: 52%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0.9) 50%, transparent 85%);
+  animation: metallic-sheen-sweep 6.4s var(--ease-out-quart) infinite;
+  pointer-events: none;
 }
 
 .footer-license-chip strong {
@@ -958,17 +1088,35 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   border-bottom-color: var(--color-accent-bright);
 }
 
-/* Obsidian Live Operations Panel (Distinct from light surface cards) */
+/* Obsidian Live Operations Panel (Distinct metallic dark stage with gold rim glow) */
 .hero-panel {
-  background: linear-gradient(160deg, #171A22 0%, #0F1116 100%);
-  border: 1px solid rgba(203, 213, 225, 0.28);
-  border-top: 2px solid var(--color-accent-bright);
-  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(360px circle at 92% 6%, rgba(217, 167, 62, 0.22) 0%, transparent 62%),
+    radial-gradient(300px circle at 8% 94%, rgba(164, 178, 200, 0.14) 0%, transparent 60%),
+    linear-gradient(155deg, #1E232E 0%, #0E1015 55%, #171B23 100%);
+  border: 1px solid rgba(196, 208, 226, 0.36);
+  border-top: 2.5px solid #E3BA58;
+  border-radius: 10px;
   padding: 1.35rem;
   color: #E5E9F0;
   box-shadow:
-    0 22px 46px -14px rgba(10, 12, 16, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 26px 54px -12px rgba(10, 12, 16, 0.48),
+    0 0 24px rgba(207, 160, 59, 0.14),
+    inset 0 1px 0 rgba(255, 245, 214, 0.28);
+}
+
+.hero-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 38%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #FFF7D6 50%, transparent 100%);
+  animation: metallic-sheen-sweep 5.2s var(--ease-out-quart) infinite;
+  pointer-events: none;
 }
 
 .hero-panel-header {
@@ -1066,15 +1214,20 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 }
 
 .stat-tile {
-  padding: 0.65rem 0.8rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  padding: 0.7rem 0.85rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(168, 180, 200, 0.04) 55%, rgba(207, 160, 59, 0.1) 100%);
+  border: 1px solid rgba(203, 213, 225, 0.26);
+  border-top-color: rgba(242, 215, 148, 0.48);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 6px 14px -6px rgba(0, 0, 0, 0.45);
 }
 
 .stat-tile strong {
   display: block;
-  color: #FFFFFF;
+  color: #FCE9B8;
+  text-shadow: 0 1px 6px rgba(207, 160, 59, 0.35);
   font-size: 0.96rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1132,21 +1285,23 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 38px;
-  height: 32px;
-  padding: 0 0.5rem;
+  min-width: 40px;
+  height: 34px;
+  padding: 0 0.55rem;
   margin-top: 0.15rem;
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: #6B480A;
-  background: linear-gradient(135deg, #FCF5E1 0%, #E7ECF4 52%, #F5E6BE 100%);
-  border: 1px solid rgba(197, 150, 56, 0.65);
-  border-radius: 4px;
+  color: #4D3304;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, #FFFDF4 0%, #D9E2EE 38%, #F8E4A8 72%, #E1B755 100%);
+  border: 1px solid #C29132;
+  border-radius: 5px;
   box-shadow:
-    0 2px 6px rgba(133, 92, 16, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    0 5px 14px -4px rgba(133, 92, 16, 0.35),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(128, 88, 14, 0.3);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
@@ -1662,23 +1817,37 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   padding: 1.5rem 1rem;
 }
 
-/* In-House Banner (Obsidian Carbon + Liquid Smoked Glass) */
+/* In-House Banner (Obsidian Carbon + Liquid Smoked Glass + Gold Specular) */
 .inhouse-banner {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(500px circle at 90% 15%, rgba(197, 150, 56, 0.22) 0%, transparent 60%),
-    linear-gradient(135deg, #16181D 0%, #232730 100%);
+    radial-gradient(560px circle at 90% 14%, rgba(217, 167, 62, 0.3) 0%, transparent 60%),
+    radial-gradient(420px circle at 10% 88%, rgba(168, 180, 200, 0.16) 0%, transparent 60%),
+    linear-gradient(135deg, #13161C 0%, #262B36 52%, #151820 100%);
   color: #FFFFFF;
-  border: 1px solid rgba(197, 150, 56, 0.38);
-  border-left: 4px solid var(--color-accent-bright);
-  border-radius: 6px;
+  border: 1px solid rgba(207, 160, 59, 0.55);
+  border-left: 4px solid #E2B852;
+  border-radius: 8px;
   padding: 2.25rem;
   display: grid;
   grid-template-columns: 1.5fr 0.92fr;
   gap: 2rem;
   align-items: center;
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    0 24px 52px -14px rgba(10, 12, 16, 0.42),
+    0 0 24px rgba(207, 160, 59, 0.12),
+    inset 0 1px 0 rgba(255, 245, 214, 0.22);
+}
+
+.inhouse-banner::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -35%;
+  width: 36%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 246, 214, 0.12) 50%, transparent 80%);
+  animation: metallic-sheen-sweep 7.2s var(--ease-out-quart) infinite;
+  pointer-events: none;
 }
 
 .inhouse-eyebrow {
@@ -1735,10 +1904,13 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 
 /* Footer */
 .site-footer {
-  background: var(--color-navy-dark);
+  background:
+    radial-gradient(600px circle at 15% 10%, rgba(207, 160, 59, 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #141720 0%, #0A0C10 100%);
   color: #C5CAD4;
   padding: 2.75rem 0 1.5rem;
-  border-top: 1px solid rgba(197, 150, 56, 0.45);
+  border-top: 2px solid #CFA03B;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 214, 0.22);
 }
 
 .footer-grid {
@@ -3275,15 +3447,15 @@ dialog.modal.gallery-lightbox-dialog[open] {
 
 .floating-facebook-medallion {
   position: relative;
-  width: 58px;
-  height: 58px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(145deg, #FFFFFF 0%, #CFD6E2 48%, #F8FAFC 75%, #B8C2D1 100%);
-  border: 1px solid rgba(150, 161, 179, 0.85);
+  background: linear-gradient(135deg, #FFFFFF 0%, #BAC6D8 28%, #FCE5A2 52%, #C28C1D 76%, #FFFFFF 100%);
+  border: 1.5px solid #CFA03B;
   box-shadow:
-    0 12px 28px -6px rgba(15, 17, 21, 0.3),
-    0 3px 8px rgba(15, 17, 21, 0.14),
+    0 14px 32px -6px rgba(15, 17, 21, 0.4),
+    0 0 18px rgba(217, 167, 62, 0.36),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
   display: inline-flex;
   align-items: center;
@@ -3291,12 +3463,23 @@ dialog.modal.gallery-lightbox-dialog[open] {
   transition: transform 0.2s var(--ease-out-quart), box-shadow 0.2s var(--ease-out-quart), border-color 0.2s ease;
 }
 
+.floating-facebook-medallion::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 215, 148, 0.45) 0%, rgba(197, 150, 56, 0) 70%);
+  animation: metallic-aura-pulse 3.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
 .floating-facebook-btn:hover .floating-facebook-medallion {
-  transform: translateY(-2px) scale(1.03);
-  border-color: rgba(197, 150, 56, 0.85);
+  transform: translateY(-2px) scale(1.05);
+  border-color: #FCE5A2;
   box-shadow:
-    0 16px 34px -6px rgba(15, 17, 21, 0.34),
-    0 0 0 2px rgba(197, 150, 56, 0.28),
+    0 18px 36px -6px rgba(15, 17, 21, 0.44),
+    0 0 24px rgba(242, 215, 148, 0.56),
     inset 0 1.5px 0 rgba(255, 255, 255, 1);
 }
 

@@ -200,6 +200,46 @@ function setupDatabase() {
     };
     saveSiteSettings_(ss, defaultSettings);
   }
+
+  // Seed default TrainingGallery showcase slides if empty
+  var galleryRows = readSheetObjects_(ss, SHEET_NAMES.GALLERY);
+  if (galleryRows.length === 0) {
+    writeSheetObjects_(ss, SHEET_NAMES.GALLERY, HEADERS.TrainingGallery, [
+      {
+        id: "gal-1",
+        title: "การฝึกปฏิบัติงานบนที่สูงและระบบกันตก (Working at Height)",
+        caption: "ฝึกสวมใส่ Full Body Harness การตรวจเช็กอุปกรณ์และจุดยึด Anchor Point บนโครงสร้างจำลองมาตรฐานสากล",
+        dateLabel: "ธ.ค. 2569",
+        location: "ศูนย์ฝึกอบรม จ.ปทุมธานี",
+        courseId: "crs-wah-basic",
+        imageUrl: "assets/training-height.png",
+        order: 1,
+        active: true
+      },
+      {
+        id: "gal-2",
+        title: "การฝึกดับเพลิงขั้นต้นและระงับเหตุฉุกเฉินภาคสนาม (In-House)",
+        caption: "ฝึกใช้อุปกรณ์ดับเพลิงชนิด CO2 และผงเคมีแห้งควบคุมเพลิงจริง ณ สถานประกอบการลูกค้าอย่างปลอดภัย",
+        dateLabel: "พ.ย. 2569",
+        location: "นิคมฯ จ.ชลบุรี",
+        courseId: "crs-fire",
+        imageUrl: "assets/training-fire.png",
+        order: 2,
+        active: true
+      },
+      {
+        id: "gal-3",
+        title: "การอบรม จป.หัวหน้างาน และการช่วยฟื้นคืนชีพ (CPR & First Aid)",
+        caption: "บรรยายกฎหมายความปลอดภัย พร้อมฝึกปฏิบัติปั๊มหัวใจ CPR และการใช้เครื่อง AED ร่วมกับทีมวิทยากร",
+        dateLabel: "พ.ย. 2569",
+        location: "ศูนย์ฝึกอบรม ทียู โดม รังสิต",
+        courseId: "crs-chem-firstaid",
+        imageUrl: "assets/training-classroom.png",
+        order: 3,
+        active: true
+      }
+    ]);
+  }
 }
 
 function readSiteSettings_(ss) {

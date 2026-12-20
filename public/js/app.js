@@ -40,6 +40,7 @@
   };
 
   let pendingAfterAuth = null;
+  let pendingAfterAdminLogin = null;
   let galleryAutoplayTimer = null;
   let galleryHoverPaused = false;
   const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -172,9 +173,9 @@
     wireDialogCloseAndBackdrop();
     window.TheOneSafetyAdmin.initAdminHandlers(getState, commitDb);
 
-    // Auto-open welcome training showcase slide pop-up on site entry
+    // Pop-up slide is OFF by default; only opens automatically if Admin explicitly enabled galleryPopup
     const entryMenus = (state.db.siteSettings && state.db.siteSettings.visibleMenus) || {};
-    if (getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup !== false) {
+    if (getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup === true) {
       openGalleryLightbox(state.db, state, 0);
     }
 
@@ -441,8 +442,13 @@
         else startGalleryAutoplay();
       } else if (action === "open-gallery-lightbox") {
         openGalleryLightbox(state.db, state, Number(trigger.dataset.slideIndex || state.galleryIndex));
-      } else if (action === "open-gallery-admin" && state.isAdmin) {
-        window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
+      } else if (action === "open-gallery-admin") {
+        if (state.isAdmin) {
+          window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
+        } else {
+          pendingAfterAdminLogin = "gallery";
+          openAdminEntry();
+        }
       } else if (action === "floating-facebook-unlinked") {
         if (state.isAdmin) {
           window.TheOneSafetyAdmin.openConsole(state.db, "settings");
@@ -882,12 +888,6 @@
         window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
       });
     }
-    const manageGalleryBtn = document.getElementById("gallery-admin-manage-btn");
-    if (manageGalleryBtn) {
-      manageGalleryBtn.addEventListener("click", () => {
-        window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
-      });
-    }
     document.getElementById("admin-logout-btn").addEventListener("click", async () => {
       await window.TheOneSafetyStorage.logoutUser();
       state.isAdmin = false;
@@ -913,7 +913,9 @@
         state.isAdmin = true;
         closeDialog("admin-login-dialog");
         renderAll(state.db, state);
-        window.TheOneSafetyAdmin.openConsole(state.db);
+        const targetTab = pendingAfterAdminLogin || undefined;
+        pendingAfterAdminLogin = null;
+        window.TheOneSafetyAdmin.openConsole(state.db, targetTab);
         showToast("เข้าสู่ระบบ Admin THE ONE SAFETY สำเร็จ");
       } catch (err) {
         errEl.textContent = err.message || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";

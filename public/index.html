@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261220h">
+  <link rel="stylesheet" href="styles.css?v=20261220i">
 </head>
 <body>
   <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
@@ -80,7 +80,7 @@
       </button>
 
       <nav id="primary-nav" class="primary-nav" aria-label="เมนูหลัก">
-        <a href="#gallery-section" class="nav-link" data-menu-key="gallery" data-i18n="nav.gallery">ภาพการอบรม</a>
+        <a href="#hero-gallery-wrap" class="nav-link" data-menu-key="gallery" data-i18n="nav.gallery">ภาพการอบรม</a>
         <a href="#courses-section" class="nav-link" data-menu-key="courses" data-i18n="nav.courses">หลักสูตรอบรม</a>
         <a href="#schedule-section" class="nav-link" data-menu-key="schedule" data-i18n="nav.schedule">ตารางอบรม</a>
         <a href="#assessment-section" class="nav-link" data-menu-key="assessment" data-i18n="nav.assessment">ประเมินกฎหมายโรงงาน</a>
@@ -105,9 +105,19 @@
     <section id="top" class="hero-section">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="hero-credential-line">
-            <span class="hero-credential-dot" aria-hidden="true"></span>
-            <p id="hero-eyebrow" class="hero-eyebrow"></p>
+          <p id="hero-eyebrow" class="sr-only"></p>
+          <div id="hero-gallery-wrap" class="hero-gallery-wrap" data-menu-key="gallery" aria-labelledby="gallery-section-title">
+            <div class="hero-gallery-bar">
+              <div class="hero-gallery-heading">
+                <span class="hero-credential-dot" aria-hidden="true"></span>
+                <span id="gallery-section-title" class="hero-gallery-title" data-i18n="gallery.title">ภาพกิจกรรมการอบรมที่ผ่านมา</span>
+              </div>
+              <div class="gallery-header-actions">
+                <span id="gallery-slide-counter" class="gallery-counter tabular-nums" aria-live="polite">01 / 01</span>
+                <button id="gallery-admin-manage-btn" type="button" class="btn btn-outline btn-sm hero-gallery-edit-btn" data-action="open-gallery-admin" data-i18n="gallery.manage">+ เพิ่ม / จัดการภาพสไลด์</button>
+              </div>
+            </div>
+            <div id="training-slider-root" class="training-slider-shell hero-gallery-shell"></div>
           </div>
           <h1 id="hero-title" class="hero-title"></h1>
           <p id="hero-description" class="hero-description"></p>
@@ -144,34 +154,12 @@
       </div>
     </section>
 
-    <!-- Past Training Showcase Slider Section -->
-    <section id="gallery-section" class="section gallery-showcase-section" aria-labelledby="gallery-section-title" data-menu-section="gallery">
-      <div class="container">
-        <div class="section-header section-header--dark">
-          <div class="section-header-main">
-            <span class="section-index">01</span>
-            <div>
-              <span class="section-eyebrow section-eyebrow--dark" data-i18n="gallery.eyebrow">ภาพบรรยากาศจริงจากหน้างาน</span>
-              <h2 id="gallery-section-title" data-i18n="gallery.title">ภาพกิจกรรมการอบรมที่ผ่านมา</h2>
-              <p class="section-subtitle" data-i18n="gallery.subtitle">ประมวลภาพการฝึกอบรมทั้งภาคทฤษฎีและภาคปฏิบัติ ณ ศูนย์ฝึกอบรมและสถานประกอบการ</p>
-            </div>
-          </div>
-          <div class="gallery-header-actions">
-            <span id="gallery-slide-counter" class="gallery-counter tabular-nums" aria-live="polite">01 / 01</span>
-            <button id="gallery-admin-manage-btn" type="button" class="btn btn-navy btn-sm" hidden data-i18n="gallery.manage">+ เพิ่ม / จัดการภาพสไลด์</button>
-          </div>
-        </div>
-
-        <div id="training-slider-root" class="training-slider-shell"></div>
-      </div>
-    </section>
-
     <!-- Course Catalog Section -->
     <section id="courses-section" class="section" data-menu-section="courses">
       <div class="container">
         <div class="section-header">
           <div class="section-header-main">
-            <span class="section-index">02</span>
+            <span class="section-index">01</span>
             <div>
               <h2 data-i18n="courses.title">หลักสูตรอบรมความปลอดภัยในการทำงาน</h2>
               <p class="section-subtitle" data-i18n="courses.subtitle">เลือกดูตามหมวดหมู่ รูปแบบการจัดอบรม หรือค้นหาตามกฎหมายที่เกี่ยวข้อง</p>
@@ -214,7 +202,7 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header-main">
-            <span class="section-index">03</span>
+            <span class="section-index">02</span>
             <div>
               <h2 data-i18n="schedule.title">ตารางอบรมประจำเดือน (Public &amp; Online)</h2>
               <p class="section-subtitle" data-i18n="schedule.subtitle">ตรวจสอบวันที่เปิดอบรม ศูนย์ฝึกอบรม และจำนวนที่นั่งคงเหลือแบบเรียลไทม์</p>
@@ -260,7 +248,7 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header-main">
-            <span class="section-index">04</span>
+            <span class="section-index">03</span>
             <div>
               <span class="section-eyebrow" data-i18n="quiz.eyebrow">เครื่องมือประเมินความสอดคล้องกฎหมายเบื้องต้น</span>
               <h2 data-i18n="quiz.title">แบบทดสอบประเมินโรงงาน: เข้าข่ายกฎหมายใด? ต้องทำและอบรมอะไรบ้าง?</h2>
@@ -317,7 +305,7 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header-main">
-            <span class="section-index">05</span>
+            <span class="section-index">04</span>
             <div>
               <h2 data-i18n="laws.title">คลังค้นหากฎหมายความปลอดภัยในการทำงาน</h2>
               <p class="section-subtitle" data-i18n="laws.subtitle">สืบค้น พ.ร.บ. และกฎกระทรวงความปลอดภัยฯ พร้อมสรุปข้อกำหนด รายการตรวจรับรอง และหลักสูตรที่เกี่ยวข้อง</p>
@@ -356,7 +344,7 @@
       <div class="container">
         <div class="section-header">
           <div class="section-header-main">
-            <span class="section-index">06</span>
+            <span class="section-index">05</span>
             <div>
               <span class="section-eyebrow" data-i18n="instructors.eyebrow">ทีมวิทยากรผู้เชี่ยวชาญขึ้นทะเบียนถูกต้องตามกฎหมาย</span>
               <h2 data-i18n="instructors.title">ประวัติผู้สอนและวิทยากรผู้ทรงคุณวุฒิ</h2>
@@ -887,12 +875,12 @@
   <!-- Toast Live Region -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="js/config.js?v=20261220h" defer></script>
-  <script src="js/seed.js?v=20261220h" defer></script>
-  <script src="js/i18n.js?v=20261220h" defer></script>
-  <script src="js/storage.js?v=20261220h" defer></script>
-  <script src="js/ui.js?v=20261220h" defer></script>
-  <script src="js/admin.js?v=20261220h" defer></script>
-  <script src="js/app.js?v=20261220h" defer></script>
+  <script src="js/config.js?v=20261220i" defer></script>
+  <script src="js/seed.js?v=20261220i" defer></script>
+  <script src="js/i18n.js?v=20261220i" defer></script>
+  <script src="js/storage.js?v=20261220i" defer></script>
+  <script src="js/ui.js?v=20261220i" defer></script>
+  <script src="js/admin.js?v=20261220i" defer></script>
+  <script src="js/app.js?v=20261220i" defer></script>
 </body>
 </html>

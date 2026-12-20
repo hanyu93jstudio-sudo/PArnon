@@ -268,7 +268,8 @@
     annBar.hidden = !s.announcementEnabled || !s.announcementText;
     document.getElementById("announcement-text").textContent = s.announcementText || "";
 
-    document.getElementById("hero-eyebrow").textContent = s.heroEyebrow || "";
+    const heroEyebrowEl = document.getElementById("hero-eyebrow");
+    if (heroEyebrowEl) heroEyebrowEl.textContent = s.heroEyebrow || "";
     document.getElementById("hero-title").textContent = s.heroTitle || "";
     document.getElementById("hero-description").textContent = s.heroDescription || "";
     document.getElementById("tax-benefit-text").textContent = s.taxBenefitNote || "";
@@ -388,7 +389,7 @@
 
     const visibleMenus = Object.assign({
       gallery: true,
-      galleryPopup: true,
+      galleryPopup: false,
       courses: true,
       schedule: true,
       assessment: true,
@@ -1346,7 +1347,8 @@
     if (!root) return;
 
     if (manageBtn) {
-      manageBtn.hidden = !state.isAdmin;
+      manageBtn.hidden = false;
+      manageBtn.textContent = state.isAdmin ? t("gallery.manage") : "⚙ จัดการภาพ (Admin)";
     }
 
     const slides = getActiveGallerySlides(db);

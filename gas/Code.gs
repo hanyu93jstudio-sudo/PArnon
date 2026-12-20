@@ -262,7 +262,7 @@ function setupDatabase() {
       ],
       visibleMenus: {
         gallery: true,
-        galleryPopup: true,
+        galleryPopup: false,
         courses: true,
         schedule: true,
         assessment: true,

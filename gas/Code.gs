@@ -274,7 +274,6 @@ function setupDatabase() {
         headerRegister: true,
         memberAuth: true,
         heroLicenses: true,
-        heroPanel: true,
         floatingFacebook: true
       }
     };

@@ -341,45 +341,6 @@
       }
     }
 
-    const statsGrid = document.getElementById("hero-stats-grid");
-    statsGrid.innerHTML = (s.stats || [])
-      .filter((st) => st && (st.value || st.label))
-      .map(
-        (st) => `
-        <div class="stat-tile">
-          <strong>${escapeHtml(st.value)}</strong>
-          <span>${escapeHtml(st.label)}</span>
-        </div>`
-      )
-      .join("");
-
-    const upcomingList = document.getElementById("hero-upcoming-list");
-    const openRounds = db.schedules
-      .filter((sch) => sch.status !== "closed")
-      .slice()
-      .sort((a, b) => a.startDate.localeCompare(b.startDate))
-      .slice(0, 3);
-
-    if (openRounds.length === 0) {
-      upcomingList.innerHTML = `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">${escapeHtml(t("hero.noRounds"))}</span></li>`;
-    } else {
-      upcomingList.innerHTML = openRounds
-        .map((sch) => {
-          const rawCourse = db.courses.find((c) => c.id === sch.courseId);
-          const course = rawCourse && i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
-          return `
-            <li class="upcoming-mini-item">
-              <div>
-                <span class="upcoming-mini-date">${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</span>
-                <span class="upcoming-mini-title">${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</span>
-                <span class="upcoming-mini-meta">${escapeHtml(sch.province)} • ${escapeHtml(t("hero.seatsLeft", { n: Number(sch.seatsLeft) }))}</span>
-              </div>
-              <button type="button" class="btn btn-sm btn-outline" data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(sch.courseId)}">${escapeHtml(t("hero.bookBtn"))}</button>
-            </li>`;
-        })
-        .join("");
-    }
-
     const adminBar = document.getElementById("admin-session-bar");
     const adminEntryBtn = document.getElementById("admin-entry-btn");
     adminBar.hidden = !state.isAdmin;
@@ -401,7 +362,6 @@
       headerRegister: true,
       memberAuth: true,
       heroLicenses: true,
-      heroPanel: true,
       floatingFacebook: true
     }, rawSettings.visibleMenus || {});
 

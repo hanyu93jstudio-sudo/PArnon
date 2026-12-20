@@ -778,9 +778,13 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.24fr 0.92fr;
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
   align-items: start;
+}
+
+.hero-copy {
+  min-width: 0;
 }
 
 .hero-credential-line {
@@ -865,7 +869,7 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 
 .hero-gallery-wrap .training-slider-viewport {
   aspect-ratio: 16 / 9;
-  max-height: 310px;
+  max-height: 430px;
   border-radius: 9px;
 }
 

@@ -649,7 +649,6 @@
     { key: "headerRegister", label: "ปุ่ม \"สมัครอบรม / ขอใบเสนอราคา\"", desc: "ปุ่ม CTA บนแถบเมนูนำทางหลัก" },
     { key: "memberAuth", label: "ระบบสมาชิก (สมัคร/เข้าสู่ระบบ)", desc: "ปุ่มสมัครสมาชิกและเข้าสู่ระบบบนแถบบนสุด" },
     { key: "heroLicenses", label: "กรอบใบอนุญาตบน Hero", desc: "ป้ายเลขที่ใบอนุญาตสีเงินเมทัลลิคในส่วนบนหน้าแรก" },
-    { key: "heroPanel", label: "การ์ดรอบอบรม & สถิติ (Hero)", desc: "แผงด้านขวาใน Hero แสดงรอบอบรมใกล้เปิดรับและตัวเลขสถิติ" },
     { key: "floatingFacebook", label: "ปุ่มโลโก้ Facebook มุมขวาล่าง", desc: "ปุ่มโลโก้ลอยมุมขวาล่างสำหรับแนบลิงก์เพจ Facebook" }
   ];
 
@@ -669,7 +668,6 @@
       headerRegister: true,
       memberAuth: true,
       heroLicenses: true,
-      heroPanel: true,
       floatingFacebook: true
     }, s.visibleMenus || {});
 

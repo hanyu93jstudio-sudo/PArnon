@@ -158,19 +158,18 @@ try {
           $currentRaw = [System.IO.File]::ReadAllText($DbPath, $Utf8NoBom)
           $db = $currentRaw | ConvertFrom-Json
 
-          $regs = New-Object System.Collections.ArrayList
-          if ($null -ne $db.registrations) {
-            foreach ($r in $db.registrations) { [void]$regs.Add($r) }
-          }
-          [void]$regs.Insert(0, $entry)
-          $db.registrations = @($regs)
-
           if ($entry.type -eq "Public" -and -not [string]::IsNullOrWhiteSpace($entry.scheduleId) -and $null -ne $db.schedules) {
             $requestedSeats = [int]$entry.seats
             if ($requestedSeats -lt 1) { $requestedSeats = 1 }
             foreach ($sch in $db.schedules) {
               if ($sch.id -eq $entry.scheduleId) {
-                $newLeft = [Math]::Max(0, ([int]$sch.seatsLeft) - $requestedSeats)
+                $curLeft = [int]$sch.seatsLeft
+                if ($requestedSeats -gt $curLeft) {
+                  Send-JsonResponse -Response $res -StatusCode 400 -JsonText "{`"ok`":false,`"error`":`"ที่นั่งคงเหลือไม่เพียงพอ (เหลือ $curLeft ที่นั่ง)`"}"
+                  $db = $null
+                  break
+                }
+                $newLeft = [Math]::Max(0, $curLeft - $requestedSeats)
                 $sch.seatsLeft = $newLeft
                 if ($newLeft -eq 0) {
                   $sch.status = "full"
@@ -180,7 +179,15 @@ try {
                 break
               }
             }
+            if ($null -eq $db) { continue }
           }
+
+          $regs = New-Object System.Collections.ArrayList
+          if ($null -ne $db.registrations) {
+            foreach ($r in $db.registrations) { [void]$regs.Add($r) }
+          }
+          [void]$regs.Insert(0, $entry)
+          $db.registrations = @($regs)
 
           $updatedJson = $db | ConvertTo-Json -Depth 12
           $tempPath = "$DbPath.tmp"
@@ -255,6 +262,161 @@ try {
         } finally {
           [System.Threading.Monitor]::Exit($DbLock)
         }
+        continue
+      }
+
+      if ($path -eq "/api/members/profile" -and $req.HttpMethod -eq "POST") {
+        $body = Read-RequestBody -Request $req
+        $payload = $body | ConvertFrom-Json
+        $userId = if ($payload.userId) { $payload.userId.Trim() } else { "" }
+        $fullName = if ($payload.fullName) { $payload.fullName.Trim() } else { "" }
+        $phone = if ($payload.phone) { $payload.phone.Trim() } else { "" }
+        $company = if ($payload.company) { $payload.company.Trim() } else { "" }
+        if ([string]::IsNullOrWhiteSpace($userId) -or [string]::IsNullOrWhiteSpace($fullName) -or [string]::IsNullOrWhiteSpace($phone)) {
+          Send-JsonResponse -Response $res -StatusCode 400 -JsonText '{"ok":false,"error":"กรุณากรอกชื่อ-นามสกุลและเบอร์โทรศัพท์"}'
+          continue
+        }
+
+        [System.Threading.Monitor]::Enter($DbLock)
+        try {
+          $currentRaw = [System.IO.File]::ReadAllText($DbPath, $Utf8NoBom)
+          $db = $currentRaw | ConvertFrom-Json
+          $foundUser = $null
+          if ($null -ne $db.members) {
+            foreach ($m in $db.members) {
+              if ($m.id -eq $userId) {
+                $m.fullName = $fullName
+                $m.phone = $phone
+                $m.company = $company
+                $foundUser = [PSCustomObject]@{
+                  id = $m.id; email = $m.email; phone = $m.phone
+                  fullName = $m.fullName; company = $m.company; role = $m.role; createdAt = $m.createdAt
+                }
+                break
+              }
+            }
+          }
+          if ($null -eq $foundUser) {
+            Send-JsonResponse -Response $res -StatusCode 404 -JsonText '{"ok":false,"error":"ไม่พบบัญชีสมาชิก"}'
+            continue
+          }
+          $updatedJson = $db | ConvertTo-Json -Depth 12
+          $tempPath = "$DbPath.tmp"
+          [System.IO.File]::WriteAllText($tempPath, $updatedJson, $Utf8NoBom)
+          Move-Item -Path $tempPath -Destination $DbPath -Force
+          $respJson = ([PSCustomObject]@{ ok = $true; user = $foundUser }) | ConvertTo-Json -Depth 6
+          Send-JsonResponse -Response $res -StatusCode 200 -JsonText $respJson
+        } finally {
+          [System.Threading.Monitor]::Exit($DbLock)
+        }
+        continue
+      }
+
+      if ($path -eq "/api/members/change-password" -and $req.HttpMethod -eq "POST") {
+        $body = Read-RequestBody -Request $req
+        $payload = $body | ConvertFrom-Json
+        $userId = if ($payload.userId) { $payload.userId.Trim() } else { "" }
+        $curHash = if ($payload.currentHash) { $payload.currentHash.Trim() } else { "" }
+        $newHash = if ($payload.newHash) { $payload.newHash.Trim() } else { "" }
+        if ([string]::IsNullOrWhiteSpace($userId) -or [string]::IsNullOrWhiteSpace($curHash) -or [string]::IsNullOrWhiteSpace($newHash)) {
+          Send-JsonResponse -Response $res -StatusCode 400 -JsonText '{"ok":false,"error":"ข้อมูลไม่ครบถ้วน"}'
+          continue
+        }
+        [System.Threading.Monitor]::Enter($DbLock)
+        try {
+          $currentRaw = [System.IO.File]::ReadAllText($DbPath, $Utf8NoBom)
+          $db = $currentRaw | ConvertFrom-Json
+          $ok = $false
+          if ($null -ne $db.members) {
+            foreach ($m in $db.members) {
+              if ($m.id -eq $userId) {
+                if ($m.passwordHash -ne $curHash) { break }
+                $m.passwordHash = $newHash
+                $ok = $true
+                break
+              }
+            }
+          }
+          if (-not $ok) {
+            Send-JsonResponse -Response $res -StatusCode 400 -JsonText '{"ok":false,"error":"รหัสผ่านปัจจุบันไม่ถูกต้อง"}'
+            continue
+          }
+          $updatedJson = $db | ConvertTo-Json -Depth 12
+          $tempPath = "$DbPath.tmp"
+          [System.IO.File]::WriteAllText($tempPath, $updatedJson, $Utf8NoBom)
+          Move-Item -Path $tempPath -Destination $DbPath -Force
+          Send-JsonResponse -Response $res -StatusCode 200 -JsonText '{"ok":true}'
+        } finally {
+          [System.Threading.Monitor]::Exit($DbLock)
+        }
+        continue
+      }
+
+      if ($path -eq "/api/members/reset-password" -and $req.HttpMethod -eq "POST") {
+        $body = Read-RequestBody -Request $req
+        $payload = $body | ConvertFrom-Json
+        $email = if ($payload.email) { $payload.email.Trim().ToLowerInvariant() } else { "" }
+        $phone = if ($payload.phone) { ($payload.phone -replace '[^0-9]', '') } else { "" }
+        $newHash = if ($payload.newHash) { $payload.newHash.Trim() } else { "" }
+        if ([string]::IsNullOrWhiteSpace($email) -or [string]::IsNullOrWhiteSpace($phone) -or [string]::IsNullOrWhiteSpace($newHash)) {
+          Send-JsonResponse -Response $res -StatusCode 400 -JsonText '{"ok":false,"error":"กรุณากรอกอีเมล เบอร์โทร และรหัสผ่านใหม่"}'
+          continue
+        }
+        [System.Threading.Monitor]::Enter($DbLock)
+        try {
+          $currentRaw = [System.IO.File]::ReadAllText($DbPath, $Utf8NoBom)
+          $db = $currentRaw | ConvertFrom-Json
+          $matched = $false
+          if ($null -ne $db.members) {
+            foreach ($m in $db.members) {
+              $mPhone = if ($m.phone) { ($m.phone -replace '[^0-9]', '') } else { "" }
+              if ($m.email -and $m.email.ToLowerInvariant() -eq $email -and $mPhone -eq $phone) {
+                $m.passwordHash = $newHash
+                $matched = $true
+                break
+              }
+            }
+          }
+          if (-not $matched) {
+            Send-JsonResponse -Response $res -StatusCode 404 -JsonText '{"ok":false,"error":"ไม่พบบัญชีที่อีเมลและเบอร์โทรศัพท์ตรงกัน"}'
+            continue
+          }
+          $updatedJson = $db | ConvertTo-Json -Depth 12
+          $tempPath = "$DbPath.tmp"
+          [System.IO.File]::WriteAllText($tempPath, $updatedJson, $Utf8NoBom)
+          Move-Item -Path $tempPath -Destination $DbPath -Force
+          Send-JsonResponse -Response $res -StatusCode 200 -JsonText '{"ok":true}'
+        } finally {
+          [System.Threading.Monitor]::Exit($DbLock)
+        }
+        continue
+      }
+
+      if ($path -eq "/api/roster" -and $req.HttpMethod -eq "POST") {
+        $body = Read-RequestBody -Request $req
+        $entry = $body | ConvertFrom-Json
+        if ($null -eq $entry -or [string]::IsNullOrWhiteSpace($entry.fullName)) {
+          Send-JsonResponse -Response $res -StatusCode 400 -JsonText '{"ok":false,"error":"กรุณาระบุชื่อผู้เข้าอบรม"}'
+          continue
+        }
+        [System.Threading.Monitor]::Enter($DbLock)
+        try {
+          $currentRaw = [System.IO.File]::ReadAllText($DbPath, $Utf8NoBom)
+          $db = $currentRaw | ConvertFrom-Json
+          $list = New-Object System.Collections.ArrayList
+          if ($null -ne $db.roster) {
+            foreach ($r in $db.roster) { [void]$list.Add($r) }
+          }
+          [void]$list.Insert(0, $entry)
+          $db | Add-Member -NotePropertyName "roster" -NotePropertyValue @($list) -Force
+          $updatedJson = $db | ConvertTo-Json -Depth 12
+          $tempPath = "$DbPath.tmp"
+          [System.IO.File]::WriteAllText($tempPath, $updatedJson, $Utf8NoBom)
+          Move-Item -Path $tempPath -Destination $DbPath -Force
+        } finally {
+          [System.Threading.Monitor]::Exit($DbLock)
+        }
+        Send-JsonResponse -Response $res -StatusCode 201 -JsonText '{"ok":true}'
         continue
       }
 

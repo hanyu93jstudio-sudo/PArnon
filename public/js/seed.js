@@ -12,7 +12,7 @@
       logoUrl: "assets/the-one-logo.jpg",
       announcementEnabled: true,
       announcementText: "เปิดรับสมัครรอบอบรม จป. คปอ. และทำงานบนที่สูง ประจำเดือนนี้ — ออกใบกำกับภาษีและลดหย่อนภาษีได้ 200% ตามกฎหมาย",
-      heroEyebrow: "ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน • มาตรฐานกรมสวัสดิการฯ & สากล",
+      heroEyebrow: "ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน • ใบอนุญาต จป.หัวหน้างาน 1301-03-2569-0154 • จป.บริหาร 1302-03-2569-0148 • ISO 9001:2015",
       heroTitle: "หลักสูตรอบรมความปลอดภัยในการทำงาน ครบวงจรตามกฎหมายและมาตรฐานสากล",
       heroDescription: "บริการจัดอบรมทั้งรูปแบบ Public Training ณ ศูนย์ฝึกอบรมมาตรฐาน และ In-House Training ณ สถานประกอบการของท่าน โดยทีมวิทยากรผู้เชี่ยวชาญที่ขึ้นทะเบียนอย่างถูกต้อง",
       primaryPhone: "091-887-5136",
@@ -20,26 +20,38 @@
       irataPhone: "082-838-9541",
       email: "contact@theonesafety.com",
       lineId: "@theonesafety",
-      facebookUrl: "",
+      facebookUrl: "https://www.facebook.com/share/19xTabPrc2/?mibextid=wwXIf",
       facebookLabel: "ติดตามเพจ Facebook",
       address: "อาคาร A ชั้น 3 ศูนย์การค้า ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ ศูนย์รังสิต) ถ.เชียงราก ต.คลองหนึ่ง อ.คลองหลวง จ.ปทุมธานี 12120",
       taxBenefitNote: "สถานประกอบการสามารถนำค่าใช้จ่ายในการฝึกอบรมไปลดหย่อนภาษีได้ 200% ตาม พ.ร.บ.ส่งเสริมการพัฒนาฝีมือแรงงาน",
+      notifyEmail: "contact@theonesafety.com",
+      sendCustomerEmail: true,
+      notifyTelegramToken: "",
+      notifyTelegramChatId: "",
+      notifyLineToken: "",
+      notifyLineTargetId: "",
       licenses: [
         {
           id: "lic-1",
-          label: "ใบอนุญาตศูนย์ฝึกอบรม จป.",
-          number: "จป. 13-66-043",
+          label: "ใบอนุญาต จป.หัวหน้างาน",
+          number: "1301-03-2569-0154",
           issuer: "กรมสวัสดิการและคุ้มครองแรงงาน"
         },
         {
           id: "lic-2",
+          label: "ใบอนุญาต จป.บริหาร",
+          number: "1302-03-2569-0148",
+          issuer: "กรมสวัสดิการและคุ้มครองแรงงาน"
+        },
+        {
+          id: "lic-3",
           label: "ระบบบริหารคุณภาพมาตรฐานสากล",
           number: "ISO 9001:2015",
           issuer: "มาตรฐานรับรองคุณภาพ"
         }
       ],
       stats: [
-        { label: "ใบอนุญาตกรมสวัสดิการฯ", value: "จป. 13-66-043" },
+        { label: "ใบอนุญาตกรมสวัสดิการฯ", value: "1301-03-2569-0154 / 1302-03-2569-0148" },
         { label: "ระบบคุณภาพสากล", value: "ISO 9001:2015" },
         { label: "หลักสูตรมาตรฐาน", value: "30+ หลักสูตร" }
       ],
@@ -49,6 +61,7 @@
         schedule: true,
         assessment: true,
         laws: true,
+        instructors: true,
         inhouse: true,
         contact: true,
         headerRegister: true,
@@ -234,6 +247,147 @@
       }
     ],
     members: [],
-    assessments: []
+    assessments: [],
+    roster: [
+      {
+        id: "rst-1001",
+        registrationId: "reg-1001",
+        userId: "",
+        company: "บริษัท ไทยอินดัสเตรียล พาร์ท จำกัด",
+        employeeCode: "EMP-042",
+        fullName: "นายกิตติพงษ์ ชัยชนะ",
+        phone: "081-555-0142",
+        email: "kittipong@example.co.th",
+        courseId: "crs-jorpor-sup",
+        courseTitle: "เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับหัวหน้างาน (จป.หัวหน้างาน)",
+        scheduleId: "sch-001",
+        trainingDate: "2026-12-16",
+        attendance: "registered",
+        certificateNo: "",
+        issuedDate: "",
+        expiryDate: "",
+        notes: "รุ่น 16-17 ธ.ค. 2569 รังสิต"
+      },
+      {
+        id: "rst-1002",
+        registrationId: "",
+        userId: "",
+        company: "บริษัท ไทยอินดัสเตรียล พาร์ท จำกัด",
+        employeeCode: "EMP-018",
+        fullName: "นางสาวปวีณา สุขสวัสดิ์",
+        phone: "089-444-0118",
+        email: "paweena@example.co.th",
+        courseId: "crs-confined",
+        courseTitle: "ความปลอดภัยในการทำงานในที่อับอากาศ (ครบ 4 ผู้)",
+        scheduleId: "",
+        trainingDate: "2026-01-20",
+        attendance: "passed",
+        certificateNo: "THO-CS-2569-018",
+        issuedDate: "2026-01-21",
+        expiryDate: "2027-01-20",
+        notes: "บทบาท: ผู้ควบคุมงาน (ใกล้ครบกำหนดทบทวน)"
+      },
+      {
+        id: "rst-1003",
+        registrationId: "",
+        userId: "",
+        company: "บริษัท อีสเทิร์น โลจิสติกส์ จำกัด",
+        employeeCode: "EMP-205",
+        fullName: "นายอนุชา ใจมั่น",
+        phone: "086-777-0205",
+        email: "",
+        courseId: "crs-crane",
+        courseTitle: "ความปลอดภัยในการทำงานปั้นจั่น (ผู้บังคับ ผู้ให้สัญญาณ ผู้ยึดเกาะวัสดุ และผู้ควบคุม)",
+        scheduleId: "",
+        trainingDate: "2024-11-10",
+        attendance: "passed",
+        certificateNo: "THO-CR-2567-205",
+        issuedDate: "2024-11-11",
+        expiryDate: "2026-11-10",
+        notes: "เกินกำหนดทบทวนความรู้ ควรส่งอบรมซ้ำ"
+      }
+    ],
+    instructors: [
+      {
+        id: "ins-01",
+        name: "อาจารย์อรรถพล สุขสวัสดิ์",
+        title: "วิทยากรผู้เชี่ยวชาญด้าน จป. และกฎหมายความปลอดภัย (จป.วิชาชีพ)",
+        specialty: "จป.หัวหน้างาน / จป.บริหาร / คปอ. / กฎหมายความปลอดภัย",
+        licenseNo: "วิทยากรขึ้นทะเบียนกรมสวัสดิการฯ • จป.วิชาชีพ",
+        experienceYears: 14,
+        bio: "อดีตผู้จัดการฝ่ายอาชีวอนามัยและความปลอดภัยโรงงานอุตสาหกรรมปิโตรเคมีและยานยนต์ ให้คำปรึกษาการตรวจประเมินความสอดคล้องกฎหมายความปลอดภัย (Safety Audit) และออกแบบหลักสูตร จป. และ คปอ. ให้องค์กรชั้นนำกว่า 200 แห่ง",
+        certifications: [
+          "วิทยากรขึ้นทะเบียนตามประกาศกรมสวัสดิการและคุ้มครองแรงงาน",
+          "วุฒิบัตร จป.ระดับวิชาชีพ (อาชีวอนามัยและความปลอดภัย)",
+          "ISO 45001 Lead Auditor"
+        ],
+        courseIds: ["crs-jorpor-sup", "crs-jorpor-mgmt", "crs-kpo", "crs-jorpor-tech", "crs-newemp"],
+        customSections: [
+          {
+            title: "ประวัติการศึกษา",
+            content: "ปริญญาโท วท.ม. อาชีวอนามัยและความปลอดภัย มหาวิทยาลัยมหิดล\nปริญญาตรี วท.บ. อาชีวอนามัยและความปลอดภัย"
+          },
+          {
+            title: "ผลงานและองค์กรที่เคยบรรยาย",
+            content: "ที่ปรึกษาระบบความปลอดภัยและวิทยากรบรรยายให้โรงงานปิโตรเคมี นิคมอุตสาหกรรมมาบตาพุด และอมตะซิตี้ กว่า 200 แห่ง"
+          }
+        ],
+        photoUrl: "",
+        active: true,
+        order: 1
+      },
+      {
+        id: "ins-02",
+        name: "อาจารย์ธนากร วัฒนไพศาล",
+        title: "หัวหน้าทีมฝึกภาคปฏิบัติ งานบนที่สูง & IRATA Level 3",
+        specialty: "ทำงานบนที่สูง / IRATA Rope Access / นั่งร้าน & กู้ภัยบนที่สูง",
+        licenseNo: "IRATA Level 3 • วิทยากรงานบนที่สูงและนั่งร้าน",
+        experienceYears: 11,
+        bio: "ผู้เชี่ยวชาญด้านระบบป้องกันการตกจากที่สูง การกู้ภัยด้วยเชือก และการตรวจสอบความปลอดภัยนั่งร้านในโรงกลั่นน้ำมัน โรงไฟฟ้า และงานก่อสร้างอาคารสูง",
+        certifications: [
+          "IRATA Rope Access Level 3 Supervisor",
+          "Working at Height & Rescue Instructor",
+          "Scaffolding Inspector & Safety Supervisor"
+        ],
+        courseIds: ["crs-wah-basic", "crs-irata", "crs-scaffold"],
+        customSections: [
+          {
+            title: "ประวัติการศึกษาและวุฒิบัตรสากล",
+            content: "ปริญญาตรี วิศวกรรมศาสตร์\nIRATA Rope Access Level 3 Supervisor (ผู้ควบคุมงานเชือกระดับสากล)"
+          },
+          {
+            title: "ประสบการณ์ภาคสนาม",
+            content: "ออกแบบแผนกู้ภัยบนที่สูงและตรวจสอบโครงสร้างนั่งร้านในโรงกลั่นน้ำมันและโรงไฟฟ้าทั่วประเทศ"
+          }
+        ],
+        photoUrl: "",
+        active: true,
+        order: 2
+      },
+      {
+        id: "ins-03",
+        name: "อาจารย์ปิยะพงษ์ เจริญกิจ",
+        title: "วิทยากรงานอันตรายเฉพาะทาง ที่อับอากาศ อัคคีภัย และเครื่องจักร",
+        specialty: "ที่อับอากาศ 4 ผู้ / ดับเพลิงขั้นต้น / ไฟฟ้า / ปั้นจั่น / สารเคมี",
+        licenseNo: "วิทยากรที่อับอากาศ & ดับเพลิงขึ้นทะเบียนถูกต้อง",
+        experienceYears: 12,
+        bio: "วิทยากรหลักสูตรงานอันตรายเฉพาะทางและทีมตอบโต้เหตุฉุกเฉินในโรงงานอุตสาหกรรม ชำนาญการฝึกภาคปฏิบัติในที่อับอากาศ การดับเพลิง และความปลอดภัยไฟฟ้า (LOTO)",
+        certifications: [
+          "วิทยากรฝึกอบรมความปลอดภัยในการทำงานในที่อับอากาศ (ครบ 4 ผู้)",
+          "ครูฝึกดับเพลิงขั้นต้นและการอพยพหนีไฟตามกฎหมาย",
+          "Electrical Safety (LOTO) & Hazardous Material Response Trainer"
+        ],
+        courseIds: ["crs-confined", "crs-fire", "crs-electric", "crs-crane", "crs-forklift", "crs-chem-firstaid"],
+        customSections: [
+          {
+            title: "ความเชี่ยวชาญภาคสนามและอุปกรณ์ฝึก",
+            content: "ออกแบบสถานีฝึกจำลองที่อับอากาศ (4 ผู้) แผนซ้อมดับเพลิงและอพยพหนีไฟประจำปี และระบบ Lockout/Tagout (LOTO) สำหรับงานซ่อมบำรุง"
+          }
+        ],
+        photoUrl: "",
+        active: true,
+        order: 3
+      }
+    ]
   };
 })();

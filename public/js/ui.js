@@ -29,12 +29,21 @@
     return "";
   }
 
+  function i18n() {
+    return window.TheOneSafetyI18n;
+  }
+
+  function t(key, vars) {
+    return i18n() ? i18n().t(key, vars) : key;
+  }
+
   function formatMoney(num) {
     const n = Number(num || 0);
     return n.toLocaleString("th-TH");
   }
 
   function formatThaiDate(isoDate) {
+    if (i18n() && i18n().formatDate) return i18n().formatDate(isoDate);
     if (!isoDate) return "-";
     const parts = String(isoDate).split("-");
     if (parts.length !== 3) return isoDate;
@@ -45,6 +54,7 @@
   }
 
   function formatThaiDateRange(startDate, endDate) {
+    if (i18n() && i18n().formatDateRange) return i18n().formatDateRange(startDate, endDate);
     if (!startDate) return "-";
     if (!endDate || startDate === endDate) return formatThaiDate(startDate);
     const s = startDate.split("-");
@@ -58,6 +68,7 @@
   }
 
   function formatMonthKeyLabel(monthKey) {
+    if (i18n() && i18n().formatMonthKey) return i18n().formatMonthKey(monthKey);
     const parts = monthKey.split("-");
     if (parts.length !== 2) return monthKey;
     const year = Number(parts[0]) + 543;
@@ -66,17 +77,55 @@
   }
 
   function getScheduleStatusMeta(sch) {
-    if (!sch) return { label: "ไม่ระบุ", cls: "badge" };
+    if (!sch) return { label: "-", cls: "badge" };
     if (sch.status === "full" || Number(sch.seatsLeft) <= 0) {
-      return { label: "เต็มแล้ว", cls: "badge badge-danger" };
+      return { label: t("schedule.statusFull"), cls: "badge badge-danger" };
     }
     if (sch.status === "almost_full" || Number(sch.seatsLeft) <= 5) {
-      return { label: "ใกล้เต็ม", cls: "badge badge-amber" };
+      return { label: t("schedule.statusAlmostFull"), cls: "badge badge-amber" };
     }
     if (sch.status === "closed") {
-      return { label: "ปิดรับสมัคร", cls: "badge" };
+      return { label: t("schedule.statusClosed"), cls: "badge" };
     }
-    return { label: "เปิดรับสมัคร", cls: "badge badge-teal" };
+    return { label: t("schedule.statusOpen"), cls: "badge badge-teal" };
+  }
+
+  function getRosterExpiryMeta(expiryDate) {
+    if (!expiryDate) return { label: "ไม่มีกำหนดหมดอายุ", cls: "badge", state: "none", daysLeft: null };
+    const exp = new Date(String(expiryDate) + "T00:00:00");
+    if (Number.isNaN(exp.getTime())) return { label: expiryDate, cls: "badge", state: "none", daysLeft: null };
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diffDays = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) {
+      return { label: `หมดอายุแล้ว (${Math.abs(diffDays)} วัน)`, cls: "badge badge-danger", state: "expired", daysLeft: diffDays };
+    }
+    if (diffDays <= 60) {
+      return { label: `ใกล้หมดอายุ (${diffDays} วัน)`, cls: "badge badge-amber", state: "expiring", daysLeft: diffDays };
+    }
+    return { label: `ปกติ (เหลือ ${diffDays} วัน)`, cls: "badge badge-teal", state: "valid", daysLeft: diffDays };
+  }
+
+  const ATTENDANCE_LABELS = {
+    registered: { label: "ลงทะเบียนแล้ว", cls: "badge" },
+    attended: { label: "เข้าอบรมแล้ว", cls: "badge badge-amber" },
+    passed: { label: "สอบผ่าน / ออกวุฒิบัตร", cls: "badge badge-teal" },
+    failed: { label: "ไม่ผ่านเกณฑ์", cls: "badge badge-danger" },
+    absent: { label: "ขาดอบรม", cls: "badge badge-danger" }
+  };
+
+  function openDialog(target) {
+    const dlg = typeof target === "string" ? document.getElementById(target) : target;
+    if (!dlg) return;
+    if (!dlg.open) {
+      dlg.showModal();
+    }
+  }
+
+  function closeDialog(target) {
+    const dlg = typeof target === "string" ? document.getElementById(target) : target;
+    if (!dlg || !dlg.open) return;
+    dlg.close();
   }
 
   function showToast(message, variant) {
@@ -103,17 +152,32 @@
   }
 
   function renderSiteChrome(db, state) {
-    const s = db.siteSettings;
+    if (i18n() && i18n().applyStaticTranslations) {
+      i18n().applyStaticTranslations();
+    }
+    const rawSettings = db.siteSettings || {};
+    const s = i18n() && i18n().localizeSiteSettings
+      ? Object.assign({}, rawSettings, i18n().localizeSiteSettings(rawSettings))
+      : rawSettings;
+
     const rawLogoUrl = String(s.logoUrl || "assets/the-one-logo.jpg").trim();
     const logoSrc = rawLogoUrl === "assets/the-one-logo.jpg"
-      ? "assets/the-one-logo.jpg?v=20261220f"
+      ? "assets/the-one-logo.jpg?v=20261220g"
       : rawLogoUrl;
-    document.title = `${s.brandName} — ${s.brandSubtitle || "หลักสูตรอบรมความปลอดภัยในการทำงาน"}`;
+
+    document.title = `${s.brandName || "THE ONE"} — ${s.brandSubtitle || "SAFETY TRAINING"}`;
     document.getElementById("brand-name").innerHTML = renderBrandWordmark(s.brandName);
-    document.getElementById("brand-subtitle").textContent = s.brandSubtitle;
+    document.getElementById("brand-subtitle").textContent = s.brandSubtitle || "SAFETY TRAINING";
     const brandLogoImg = document.getElementById("brand-logo-img");
-    if (brandLogoImg) brandLogoImg.src = logoSrc;
-    const licenses = Array.isArray(s.licenses) ? s.licenses.filter((l) => l && (l.number || l.label)) : [];
+    if (brandLogoImg) {
+      brandLogoImg.src = logoSrc;
+      brandLogoImg.hidden = false;
+    }
+
+    const licenses = Array.isArray(rawSettings.licenses)
+      ? rawSettings.licenses.filter((l) => l && (l.number || l.label))
+      : [];
+
     const utilityLicenseList = document.getElementById("utility-license-list");
     if (utilityLicenseList) {
       utilityLicenseList.innerHTML = licenses
@@ -131,9 +195,8 @@
     const heroLicensesGrid = document.getElementById("hero-licenses-grid");
     const heroLicensesCount = document.getElementById("hero-licenses-count");
     if (heroLicensesWrap && heroLicensesGrid) {
-      heroLicensesWrap.hidden = licenses.length === 0;
       if (heroLicensesCount) {
-        heroLicensesCount.textContent = licenses.length ? `${licenses.length} รายการรับรอง` : "";
+        heroLicensesCount.textContent = licenses.length ? t("hero.licensesCount", { n: licenses.length }) : "";
       }
       heroLicensesGrid.innerHTML = licenses
         .map(
@@ -160,16 +223,17 @@
       footerLicensesList.innerHTML = licenses
         .map(
           (lic) => `
-          <span class="footer-license-chip">
-            <span>${escapeHtml(lic.label || "ใบอนุญาต")}:</span>
-            <strong class="tabular-nums">${escapeHtml(lic.number || "-")}</strong>
-          </span>`
+          <div class="footer-license-item">
+            <span class="footer-license-label">${escapeHtml(lic.label || "")}</span>
+            <strong class="footer-license-number tabular-nums">${escapeHtml(lic.number || "")}</strong>
+          </div>`
         )
         .join("");
     }
+
     const phoneLink = document.getElementById("utility-phone");
-    phoneLink.textContent = `โทร: ${s.primaryPhone}`;
-    phoneLink.href = `tel:${s.primaryPhone.replace(/[^0-9+]/g, "")}`;
+    phoneLink.textContent = `${t("utility.telPrefix")} ${s.primaryPhone}`;
+    phoneLink.href = `tel:${String(s.primaryPhone || "").replace(/[^0-9+]/g, "")}`;
     document.getElementById("utility-line").textContent = `LINE: ${s.lineId}`;
 
     const modeBadge = document.getElementById("storage-mode-badge");
@@ -188,14 +252,14 @@
     if (memberSlot) {
       if (state.currentUser) {
         memberSlot.innerHTML = `
-          <span class="member-greeting">สวัสดี, <strong>${escapeHtml(state.currentUser.fullName)}</strong>${state.currentUser.company ? ` (${escapeHtml(state.currentUser.company)})` : ""}</span>
-          <button type="button" class="btn-utility-admin" data-action="open-member-portal">ประวัติของฉัน</button>
-          <button type="button" class="btn-utility-admin" data-action="member-logout">ออกจากระบบ</button>
+          <span class="member-greeting">${escapeHtml(t("utility.hello"))} <strong>${escapeHtml(state.currentUser.fullName)}</strong>${state.currentUser.company ? ` (${escapeHtml(state.currentUser.company)})` : ""}</span>
+          <button type="button" class="btn-utility-admin" data-action="open-member-portal">${escapeHtml(t("utility.myHistory"))}</button>
+          <button type="button" class="btn-utility-admin" data-action="member-logout">${escapeHtml(t("utility.logout"))}</button>
         `;
       } else {
         memberSlot.innerHTML = `
-          <button type="button" class="btn-utility-admin" data-action="open-member-auth" data-mode="register">สมัครสมาชิก</button>
-          <button type="button" class="btn-utility-admin" data-action="open-member-auth" data-mode="login">เข้าสู่ระบบสมาชิก</button>
+          <button type="button" class="btn-utility-admin" data-action="open-member-auth" data-mode="register">${escapeHtml(t("utility.register"))}</button>
+          <button type="button" class="btn-utility-admin" data-action="open-member-auth" data-mode="login">${escapeHtml(t("utility.memberLogin"))}</button>
         `;
       }
     }
@@ -204,24 +268,24 @@
     annBar.hidden = !s.announcementEnabled || !s.announcementText;
     document.getElementById("announcement-text").textContent = s.announcementText || "";
 
-    document.getElementById("hero-eyebrow").textContent = s.heroEyebrow;
-    document.getElementById("hero-title").textContent = s.heroTitle;
-    document.getElementById("hero-description").textContent = s.heroDescription;
-    document.getElementById("tax-benefit-text").textContent = s.taxBenefitNote;
-    document.getElementById("inhouse-phone-display").textContent = s.inhousePhone;
+    document.getElementById("hero-eyebrow").textContent = s.heroEyebrow || "";
+    document.getElementById("hero-title").textContent = s.heroTitle || "";
+    document.getElementById("hero-description").textContent = s.heroDescription || "";
+    document.getElementById("tax-benefit-text").textContent = s.taxBenefitNote || "";
+    document.getElementById("inhouse-phone-display").textContent = s.inhousePhone || "";
 
     document.getElementById("footer-brand-name").innerHTML = renderBrandWordmark(s.brandName);
-    document.getElementById("footer-copyright-brand").textContent = s.brandName;
-    document.getElementById("footer-address").textContent = s.address;
-    document.getElementById("footer-phone-public").textContent = s.primaryPhone;
-    document.getElementById("footer-phone-inhouse").textContent = s.inhousePhone;
-    document.getElementById("footer-phone-irata").textContent = s.irataPhone;
-    document.getElementById("footer-email").textContent = s.email;
-    document.getElementById("footer-line").textContent = s.lineId;
+    document.getElementById("footer-copyright-brand").textContent = s.brandName || "THE ONE";
+    document.getElementById("footer-address").textContent = s.address || "";
+    document.getElementById("footer-phone-public").textContent = s.primaryPhone || "";
+    document.getElementById("footer-phone-inhouse").textContent = s.inhousePhone || "";
+    document.getElementById("footer-phone-irata").textContent = s.irataPhone || "";
+    document.getElementById("footer-email").textContent = s.email || "";
+    document.getElementById("footer-line").textContent = s.lineId || "";
     document.getElementById("footer-year").textContent = String(new Date().getFullYear() + 543);
 
-    const fbUrl = sanitizeExternalUrl(s.facebookUrl);
-    const fbLabel = (s.facebookLabel || "").trim() || "ติดตามเพจ Facebook";
+    const fbUrl = sanitizeExternalUrl(rawSettings.facebookUrl || s.facebookUrl);
+    const fbLabel = (rawSettings.facebookLabel || "").trim() || t("floating.fbDefault");
     const footerFbRow = document.getElementById("footer-facebook-row");
     const footerFbLink = document.getElementById("footer-facebook-link");
     if (footerFbRow && footerFbLink) {
@@ -296,19 +360,20 @@
       .slice(0, 3);
 
     if (openRounds.length === 0) {
-      upcomingList.innerHTML = `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีรอบเปิดรับสมัครในขณะนี้</span></li>`;
+      upcomingList.innerHTML = `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">${escapeHtml(t("hero.noRounds"))}</span></li>`;
     } else {
       upcomingList.innerHTML = openRounds
         .map((sch) => {
-          const course = db.courses.find((c) => c.id === sch.courseId);
+          const rawCourse = db.courses.find((c) => c.id === sch.courseId);
+          const course = rawCourse && i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
           return `
             <li class="upcoming-mini-item">
               <div>
                 <span class="upcoming-mini-date">${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</span>
                 <span class="upcoming-mini-title">${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</span>
-                <span class="upcoming-mini-meta">${escapeHtml(sch.province)} • คงเหลือ ${Number(sch.seatsLeft)} ที่นั่ง</span>
+                <span class="upcoming-mini-meta">${escapeHtml(sch.province)} • ${escapeHtml(t("hero.seatsLeft", { n: Number(sch.seatsLeft) }))}</span>
               </div>
-              <button type="button" class="btn btn-sm btn-outline" data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(sch.courseId)}">จอง</button>
+              <button type="button" class="btn btn-sm btn-outline" data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(sch.courseId)}">${escapeHtml(t("hero.bookBtn"))}</button>
             </li>`;
         })
         .join("");
@@ -318,8 +383,8 @@
     const adminEntryBtn = document.getElementById("admin-entry-btn");
     adminBar.hidden = !state.isAdmin;
     adminEntryBtn.innerHTML = state.isAdmin
-      ? `<span>เปิด Admin Console</span>`
-      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>เข้าสู่ระบบ Admin</span>`;
+      ? `<span>${escapeHtml(t("utility.adminOpen"))}</span>`
+      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>${escapeHtml(t("utility.adminLogin"))}</span>`;
 
     const visibleMenus = Object.assign({
       gallery: true,
@@ -327,6 +392,7 @@
       schedule: true,
       assessment: true,
       laws: true,
+      instructors: true,
       inhouse: true,
       contact: true,
       headerRegister: true,
@@ -334,7 +400,7 @@
       heroLicenses: true,
       heroPanel: true,
       floatingFacebook: true
-    }, s.visibleMenus || {});
+    }, rawSettings.visibleMenus || {});
 
     document.querySelectorAll("[data-menu-key]").forEach((el) => {
       const key = el.dataset.menuKey;
@@ -357,10 +423,11 @@
 
     const sortedCats = db.categories.slice().sort((a, b) => (a.order || 99) - (b.order || 99));
     const tabs = [
-      `<button type="button" role="tab" aria-selected="${state.selectedCategory === "ALL"}" class="cat-tab ${state.selectedCategory === "ALL" ? "is-active" : ""}" data-category="ALL">ทั้งหมด (${visibleCourses.length})</button>`
+      `<button type="button" role="tab" aria-selected="${state.selectedCategory === "ALL"}" class="cat-tab ${state.selectedCategory === "ALL" ? "is-active" : ""}" data-category="ALL">${escapeHtml(t("courses.all"))} (${visibleCourses.length})</button>`
     ];
 
-    sortedCats.forEach((cat) => {
+    sortedCats.forEach((rawCat) => {
+      const cat = i18n() ? i18n().localizeCategory(rawCat) : rawCat;
       const count = visibleCourses.filter((c) => c.categoryId === cat.id).length;
       const active = state.selectedCategory === cat.id;
       tabs.push(`
@@ -379,17 +446,20 @@
     const countEl = document.getElementById("course-result-count");
     const q = (state.searchQuery || "").trim().toLowerCase();
 
-    const filtered = db.courses.filter((course) => {
-      if (!state.isAdmin && course.active === false) return false;
-      if (state.selectedCategory !== "ALL" && course.categoryId !== state.selectedCategory) return false;
-      if (state.selectedFormat !== "ALL" && !(course.formats || []).includes(state.selectedFormat)) return false;
+    const filtered = db.courses.filter((rawCourse) => {
+      const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+      if (!state.isAdmin && rawCourse.active === false) return false;
+      if (state.selectedCategory !== "ALL" && rawCourse.categoryId !== state.selectedCategory) return false;
+      if (state.selectedFormat !== "ALL" && !(rawCourse.formats || []).includes(state.selectedFormat)) return false;
       if (q) {
         const haystack = [
-          course.code,
+          rawCourse.code,
+          rawCourse.title,
+          rawCourse.summary,
+          rawCourse.legalRef,
+          rawCourse.targetAudience,
           course.title,
-          course.summary,
-          course.legalRef,
-          course.targetAudience
+          course.summary
         ]
           .join(" ")
           .toLowerCase();
@@ -399,20 +469,22 @@
     });
 
     filtered.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-    countEl.textContent = `พบ ${filtered.length} หลักสูตร`;
+    countEl.textContent = t("courses.foundCount", { n: filtered.length });
 
     if (filtered.length === 0) {
       grid.innerHTML = `
         <div class="empty-state">
-          <p>ไม่พบหลักสูตรที่ตรงกับเงื่อนไขการค้นหา</p>
-          <button type="button" class="btn btn-outline btn-sm" data-action="reset-course-filters">ล้างตัวกรองทั้งหมด</button>
+          <p>${escapeHtml(t("courses.empty"))}</p>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-course-filters">${escapeHtml(t("courses.resetFilter"))}</button>
         </div>`;
       return;
     }
 
     grid.innerHTML = filtered
-      .map((course) => {
-        const cat = db.categories.find((c) => c.id === course.categoryId);
+      .map((rawCourse) => {
+        const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+        const rawCat = db.categories.find((c) => c.id === course.categoryId);
+        const cat = rawCat && i18n() ? i18n().localizeCategory(rawCat) : rawCat;
         const catColor = (cat && cat.color) || "#273142";
         const nextRound = db.schedules
           .filter((s) => s.courseId === course.id && s.status !== "closed" && s.status !== "full")
@@ -422,11 +494,11 @@
           .map((fmt) => `<span class="badge badge-subtle">${escapeHtml(fmt)}</span>`)
           .join("");
 
-        const hiddenBadge = course.active === false ? `<span class="badge badge-danger">ซ่อนอยู่</span>` : "";
+        const hiddenBadge = rawCourse.active === false ? `<span class="badge badge-danger">${escapeHtml(t("courses.hidden"))}</span>` : "";
 
         const photoHtml = course.imageUrl
           ? `<div class="course-card-media course-card-media--photo">
-               <img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" loading="lazy">
+               <img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" loading="lazy" referrerpolicy="no-referrer">
              </div>`
           : "";
 
@@ -438,10 +510,10 @@
                 <div class="course-headband-left">
                   <span class="course-code-pill">${escapeHtml(course.code)}</span>
                   <span class="cat-dot" style="background:${escapeHtml(catColor)}" aria-hidden="true"></span>
-                  <span class="course-cat-label">${escapeHtml(cat ? cat.name : "หลักสูตรความปลอดภัย")}</span>
+                  <span class="course-cat-label">${escapeHtml(cat ? cat.name : "")}</span>
                 </div>
                 <div class="course-card-tags">
-                  ${course.featured ? `<span class="course-featured-flag">แนะนำ</span>` : ""}
+                  ${course.featured ? `<span class="course-featured-flag">${escapeHtml(t("courses.featured"))}</span>` : ""}
                   ${formatBadges}
                   ${hiddenBadge}
                 </div>
@@ -459,7 +531,7 @@
                          <line x1="8" y1="2" x2="8" y2="6"></line>
                          <line x1="3" y1="10" x2="21" y2="10"></line>
                        </svg>
-                       <span>รอบถัดไป: ${escapeHtml(formatThaiDateRange(nextRound.startDate, nextRound.endDate))} (${escapeHtml(nextRound.province)})</span>
+                       <span>${escapeHtml(t("courses.nextRound", { date: formatThaiDateRange(nextRound.startDate, nextRound.endDate), province: nextRound.province }))}</span>
                      </div>`
                   : ""
               }
@@ -467,26 +539,26 @@
               <div class="course-card-footer">
                 <div class="course-meta-inline">
                   <div class="course-meta-pill">
-                    <span>ระยะเวลา</span>
+                    <span>${escapeHtml(t("courses.durationLabel"))}</span>
                     <strong>${escapeHtml(course.duration)}</strong>
                   </div>
                   <div class="course-meta-pill">
-                    <span>ค่าอบรม Public</span>
-                    <strong>${formatMoney(course.pricePublic)} บ.</strong>
+                    <span>${escapeHtml(t("courses.publicFeeLabel"))}</span>
+                    <strong>${escapeHtml(t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) }))}</strong>
                   </div>
                 </div>
 
                 <div class="course-card-actions">
-                  <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(course.id)}">รายละเอียด</button>
-                  <button type="button" class="btn btn-accent btn-sm" data-action="register-course" data-course-id="${escapeHtml(course.id)}">สมัครอบรม</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("courses.detailBtn"))}</button>
+                  <button type="button" class="btn btn-accent btn-sm" data-action="register-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("courses.registerBtn"))}</button>
                 </div>
               </div>
 
               ${
                 state.isAdmin
                   ? `<div class="course-card-admin-strip">
-                       <button type="button" class="btn btn-navy btn-sm flex-1" data-action="admin-edit-course" data-course-id="${escapeHtml(course.id)}">แก้ไขหลักสูตร</button>
-                       <button type="button" class="btn btn-outline btn-sm" data-action="admin-toggle-course" data-course-id="${escapeHtml(course.id)}">${course.active === false ? "เปิดแสดง" : "ซ่อน"}</button>
+                       <button type="button" class="btn btn-navy btn-sm flex-1" data-action="admin-edit-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("courses.adminEdit"))}</button>
+                       <button type="button" class="btn btn-outline btn-sm" data-action="admin-toggle-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(rawCourse.active === false ? t("courses.adminShow") : t("courses.adminHide"))}</button>
                      </div>`
                   : ""
               }
@@ -506,10 +578,10 @@
     const months = Array.from(new Set(db.schedules.map((s) => (s.startDate || "").slice(0, 7)).filter(Boolean))).sort();
     const provinces = Array.from(new Set(db.schedules.map((s) => s.province).filter(Boolean))).sort();
 
-    monthSelect.innerHTML = `<option value="ALL">ทุกเดือน</option>` +
+    monthSelect.innerHTML = `<option value="ALL">${escapeHtml(t("schedule.allMonths"))}</option>` +
       months.map((m) => `<option value="${escapeHtml(m)}" ${state.scheduleMonth === m ? "selected" : ""}>${escapeHtml(formatMonthKeyLabel(m))}</option>`).join("");
 
-    provinceSelect.innerHTML = `<option value="ALL">ทุกจังหวัด / รูปแบบ</option>` +
+    provinceSelect.innerHTML = `<option value="ALL">${escapeHtml(t("schedule.allLocations"))}</option>` +
       provinces.map((p) => `<option value="${escapeHtml(p)}" ${state.scheduleProvince === p ? "selected" : ""}>${escapeHtml(p)}</option>`).join("");
 
     const filtered = db.schedules
@@ -529,47 +601,40 @@
     emptyEl.hidden = true;
     tbody.innerHTML = filtered
       .map((sch) => {
-        const course = db.courses.find((c) => c.id === sch.courseId);
+        const rawCourse = db.courses.find((c) => c.id === sch.courseId);
+        const course = rawCourse && i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
         const statusMeta = getScheduleStatusMeta(sch);
         const isDisabled = sch.status === "full" || sch.status === "closed" || Number(sch.seatsLeft) <= 0;
+        const cap = Math.max(1, Number(sch.capacity || 1));
+        const pct = Math.max(0, Math.min(100, Math.round((Number(sch.seatsLeft || 0) / cap) * 100)));
 
         return `
           <tr>
-            <td data-label="วันที่อบรม">
-              <div>
-                <strong>${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</strong><br>
-                <small class="muted-sub">${escapeHtml(sch.timeRange || "09:00 - 16:00 น.")}</small>
-              </div>
+            <td data-label="${escapeHtml(t("schedule.colDate"))}">
+              <strong class="tabular-nums">${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</strong><br>
+              <small class="muted-sub">${escapeHtml(sch.timeRange || "09:00 - 16:00")}</small>
             </td>
-            <td data-label="หลักสูตร">
-              <div>
-                <strong>${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</strong><br>
-                <small class="muted-sub">${escapeHtml(course ? course.code : "")} • ${escapeHtml(sch.format || "Public")}</small>
-              </div>
+            <td data-label="${escapeHtml(t("schedule.colCourse"))}">
+              <strong>${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</strong><br>
+              <small class="muted-sub">${escapeHtml(course ? course.code : "")} • ${escapeHtml(sch.format || "Public")}</small>
             </td>
-            <td data-label="สถานที่">
-              <div>
-                ${escapeHtml(sch.location)}<br>
-                <small class="muted-sub">${escapeHtml(sch.province)}</small>
-              </div>
+            <td data-label="${escapeHtml(t("schedule.colLocation"))}">
+              ${escapeHtml(sch.location)}<br>
+              <small class="muted-sub">${escapeHtml(sch.province)}</small>
             </td>
-            <td data-label="ราคา/ท่าน">
-              <strong>${course ? `${formatMoney(course.pricePublic)} บ.` : "-"}</strong>
+            <td data-label="${escapeHtml(t("schedule.colPrice"))}">
+              <strong class="tabular-nums">${course ? `${formatMoney(course.pricePublic)} ${escapeHtml(t("courses.bahtShort"))}` : "-"}</strong>
             </td>
-            <td data-label="ที่นั่งคงเหลือ">
-              <div>
-                <strong>${Number(sch.seatsLeft)}</strong> / ${Number(sch.capacity)}
-                <div class="seat-meter" aria-hidden="true">
-                  <span class="seat-meter-fill ${Number(sch.seatsLeft) <= 5 ? "is-low" : ""}" style="width:${Math.max(4, Math.min(100, Math.round((Number(sch.seatsLeft) / Math.max(1, Number(sch.capacity))) * 100)))}%"></span>
-                </div>
-              </div>
+            <td data-label="${escapeHtml(t("schedule.colSeats"))}">
+              <strong class="tabular-nums">${Number(sch.seatsLeft)}</strong> / <span class="tabular-nums">${Number(sch.capacity)}</span>
+              <div class="seat-meter" aria-hidden="true"><span class="seat-meter-fill ${Number(sch.seatsLeft) <= 5 ? "is-low" : ""}" style="width:${pct}%"></span></div>
             </td>
-            <td data-label="สถานะ">
+            <td data-label="${escapeHtml(t("schedule.colStatus"))}">
               <span class="${statusMeta.cls}">${statusMeta.label}</span>
             </td>
-            <td data-label="ดำเนินการ">
+            <td data-label="${escapeHtml(t("schedule.colAction"))}">
               <button type="button" class="btn btn-sm ${isDisabled ? "btn-outline" : "btn-accent"}" ${isDisabled ? "disabled" : ""} data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(sch.courseId)}">
-                ${isDisabled ? "เต็มแล้ว" : "สมัครอบรม"}
+                ${escapeHtml(isDisabled ? t("schedule.statusFull") : t("courses.registerBtn"))}
               </button>
             </td>
           </tr>
@@ -579,9 +644,11 @@
   }
 
   function openCourseDetailModal(db, courseId) {
-    const course = db.courses.find((c) => c.id === courseId);
-    if (!course) return;
-    const cat = db.categories.find((c) => c.id === course.categoryId);
+    const rawCourse = db.courses.find((c) => c.id === courseId);
+    if (!rawCourse) return;
+    const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+    const rawCat = db.categories.find((c) => c.id === course.categoryId);
+    const cat = rawCat && i18n() ? i18n().localizeCategory(rawCat) : rawCat;
 
     document.getElementById("detail-course-badge").textContent = `${course.code} • ${cat ? cat.name : ""}`;
     document.getElementById("detail-course-title").textContent = course.title;
@@ -607,41 +674,46 @@
                    <div>
                      <span class="upcoming-mini-date">${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))} (${escapeHtml(sch.timeRange)})</span>
                      <span class="upcoming-mini-title">${escapeHtml(sch.location)}</span>
-                     <span class="upcoming-mini-meta">คงเหลือ ${Number(sch.seatsLeft)} ที่นั่ง • <span class="${st.cls}">${st.label}</span></span>
+                     <span class="upcoming-mini-meta">${escapeHtml(t("hero.seatsLeft", { n: Number(sch.seatsLeft) }))} • <span class="${st.cls}">${st.label}</span></span>
                    </div>
-                   <button type="button" class="btn btn-sm btn-accent" data-action="register-schedule-from-detail" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(course.id)}">จองรอบนี้</button>
+                   <button type="button" class="btn btn-sm btn-accent" data-action="register-schedule-from-detail" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("detail.bookRound"))}</button>
                  </li>`;
              })
              .join("")}
          </ul>`
-      : `<p class="muted-sub no-margin">ยังไม่มีรอบ Public ที่เปิดรับสมัครขณะนี้ สามารถสอบถามเพื่อขอจัดอบรม In-House ได้ทันที</p>`;
+      : `<p class="muted-sub no-margin">${escapeHtml(t("detail.noOpenRounds"))}</p>`;
+
+    const courseMediaHtml = course.imageUrl
+      ? `<div class="detail-course-cover"><img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" referrerpolicy="no-referrer"></div>`
+      : "";
 
     document.getElementById("course-detail-body").innerHTML = `
       <div class="detail-grid">
+        ${courseMediaHtml}
         <p class="no-margin">${escapeHtml(course.summary)}</p>
         <div class="detail-info-cards">
-          <div class="detail-info-box"><span>ระยะเวลาอบรม</span><strong>${escapeHtml(course.duration)}</strong></div>
-          <div class="detail-info-box"><span>ราคา Public</span><strong>${formatMoney(course.pricePublic)} บาท/ท่าน</strong></div>
-          <div class="detail-info-box"><span>รูปแบบ In-House</span><strong>${escapeHtml(course.priceInhouseNote || "สอบถามราคาเหมา")}</strong></div>
+          <div class="detail-info-box"><span>${escapeHtml(t("detail.duration"))}</span><strong>${escapeHtml(course.duration)}</strong></div>
+          <div class="detail-info-box"><span>${escapeHtml(t("detail.publicPrice"))}</span><strong>${escapeHtml(t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) }))}</strong></div>
+          <div class="detail-info-box"><span>${escapeHtml(t("detail.inhouseFormat"))}</span><strong>${escapeHtml(course.priceInhouseNote || "-")}</strong></div>
         </div>
         <div class="detail-section">
-          <h3>กฎหมาย / มาตรฐานอ้างอิง</h3>
+          <h3>${escapeHtml(t("detail.legalRef"))}</h3>
           <p class="no-margin">${escapeHtml(course.legalRef || "-")}</p>
         </div>
         <div class="detail-section">
-          <h3>กลุ่มเป้าหมาย / คุณสมบัติผู้เข้าอบรม</h3>
+          <h3>${escapeHtml(t("detail.audience"))}</h3>
           <p class="no-margin">${escapeHtml(course.targetAudience || "-")}</p>
         </div>
         <div class="detail-section">
-          <h3>หัวข้อการอบรม</h3>
-          <ul class="detail-list">${syllabusHtml || "<li>ตามหลักสูตรมาตรฐานกรมสวัสดิการและคุ้มครองแรงงาน</li>"}</ul>
+          <h3>${escapeHtml(t("detail.syllabus"))}</h3>
+          <ul class="detail-list">${syllabusHtml || "<li>ตามโครงสร้างมาตรฐาน</li>"}</ul>
         </div>
         <div class="detail-section">
-          <h3>สิ่งที่ผู้เข้าอบรมจะได้รับ</h3>
-          <ul class="detail-list">${deliverablesHtml || "<li>วุฒิบัตรรับรองการผ่านอบรม</li>"}</ul>
+          <h3>${escapeHtml(t("detail.deliverables"))}</h3>
+          <ul class="detail-list">${deliverablesHtml || "<li>วุฒิบัตรผ่านการอบรม</li>"}</ul>
         </div>
         <div class="detail-section">
-          <h3>รอบอบรมที่เปิดรับสมัคร</h3>
+          <h3>${escapeHtml(t("detail.openRounds"))}</h3>
           ${schedulesHtml}
         </div>
       </div>
@@ -649,7 +721,7 @@
 
     const regBtn = document.getElementById("detail-register-btn");
     regBtn.dataset.courseId = course.id;
-    document.getElementById("course-detail-dialog").showModal();
+    openDialog("course-detail-dialog");
   }
 
   function populateRegistrationForm(db, options) {
@@ -660,7 +732,10 @@
 
     const activeCourses = db.courses.filter((c) => c.active !== false);
     courseSelect.innerHTML = activeCourses
-      .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+      .map((rawC) => {
+        const c = i18n() ? i18n().localizeCourse(rawC) : rawC;
+        return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`;
+      })
       .join("");
 
     if (opts.type) typeSelect.value = opts.type;
@@ -675,11 +750,11 @@
         .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
       scheduleSelect.innerHTML =
-        `<option value="">-- ยังไม่ระบุรอบ / ให้เจ้าหน้าที่แนะนำ --</option>` +
+        `<option value="">${escapeHtml(t("reg.scheduleNone"))}</option>` +
         rounds
           .map(
             (s) =>
-              `<option value="${escapeHtml(s.id)}">${escapeHtml(formatThaiDateRange(s.startDate, s.endDate))} — ${escapeHtml(s.province)} (เหลือ ${Number(s.seatsLeft)} ที่นั่ง)</option>`
+              `<option value="${escapeHtml(s.id)}">${escapeHtml(formatThaiDateRange(s.startDate, s.endDate))} — ${escapeHtml(s.province)} (${escapeHtml(t("hero.seatsLeft", { n: Number(s.seatsLeft) }))})</option>`
           )
           .join("");
 
@@ -702,7 +777,7 @@
     typeSelect.onchange = refreshScheduleOptions;
     refreshScheduleOptions();
 
-    document.getElementById("registration-dialog").showModal();
+    openDialog("registration-dialog");
   }
 
   function renderLawsSection(db, state) {
@@ -714,18 +789,22 @@
     const q = (state.lawSearchQuery || "").trim().toLowerCase();
     const catFilter = state.lawCategory || "ALL";
 
-    const filtered = laws.filter((law) => {
-      if (catFilter !== "ALL" && law.category !== catFilter) return false;
+    const filtered = laws.filter((rawLaw) => {
+      const law = i18n() ? i18n().localizeLaw(rawLaw) : rawLaw;
+      if (catFilter !== "ALL" && rawLaw.category !== catFilter) return false;
       if (q) {
         const hay = [
+          rawLaw.code,
+          rawLaw.title,
+          rawLaw.yearBE,
+          rawLaw.category,
+          rawLaw.summary,
+          rawLaw.keywords,
           law.code,
           law.title,
-          law.yearBE,
-          law.category,
           law.summary,
-          law.keywords,
-          ...(law.actions || []),
-          ...(law.inspections || [])
+          ...(rawLaw.actions || []),
+          ...(rawLaw.inspections || [])
         ]
           .join(" ")
           .toLowerCase();
@@ -734,19 +813,20 @@
       return true;
     });
 
-    countEl.textContent = `พบ ${filtered.length} ฉบับ`;
+    countEl.textContent = t("laws.foundCount", { n: filtered.length });
 
     if (filtered.length === 0) {
       grid.innerHTML = `
         <div class="empty-state">
-          <p>ไม่พบกฎหมายที่ตรงกับคำค้นหา</p>
-          <button type="button" class="btn btn-outline btn-sm" data-action="reset-law-filters">แสดงกฎหมายทั้งหมด</button>
+          <p>${escapeHtml(t("laws.empty"))}</p>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-law-filters">${escapeHtml(t("laws.showAll"))}</button>
         </div>`;
       return;
     }
 
     grid.innerHTML = filtered
-      .map((law) => {
+      .map((rawLaw) => {
+        const law = i18n() ? i18n().localizeLaw(rawLaw) : rawLaw;
         const linkedCourses = (law.courseIds || [])
           .map((cid) => db.courses.find((c) => c.id === cid))
           .filter(Boolean);
@@ -754,30 +834,30 @@
         const actionsList = (law.actions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join("");
         const inspectionsList = (law.inspections || []).map((i) => `<li>${escapeHtml(i)}</li>`).join("");
         const courseButtons = linkedCourses
-          .map(
-            (c) =>
-              `<button type="button" class="law-course-btn" data-action="view-course" data-course-id="${escapeHtml(c.id)}">อบรม: ${escapeHtml(c.code)} ${escapeHtml(c.title)}</button>`
-          )
+          .map((rawC) => {
+            const c = i18n() ? i18n().localizeCourse(rawC) : rawC;
+            return `<button type="button" class="law-course-btn" data-action="view-course" data-course-id="${escapeHtml(c.id)}">${escapeHtml(t("laws.courseChipPrefix"))}${escapeHtml(c.code)} ${escapeHtml(c.title)}</button>`;
+          })
           .join("");
 
         return `
           <article class="law-card law-gazette-row" id="law-card-${escapeHtml(law.id)}">
             <div class="law-gazette-meta">
               <span class="law-code-tag">${escapeHtml(law.code || "กฎหมายความปลอดภัย")}</span>
-              <span class="badge">${escapeHtml(law.category || "กฎหมายความปลอดภัย")}</span>
-              ${law.yearBE ? `<span class="law-year-label tabular-nums">พ.ศ. ${escapeHtml(law.yearBE)}</span>` : ""}
+              <span class="badge">${escapeHtml(law.category || "")}</span>
+              ${law.yearBE ? `<span class="law-year-label tabular-nums">${escapeHtml(law.yearBE)}</span>` : ""}
             </div>
             <div class="law-gazette-body">
               <h3>${escapeHtml(law.title)}</h3>
               <p class="law-summary">${escapeHtml(law.summary)}</p>
               <div class="law-details-box">
                 <div>
-                  <strong>สิ่งที่สถานประกอบการต้องดำเนินการ</strong>
-                  <ul>${actionsList || "<li>ปฏิบัติตามมาตรฐานความปลอดภัยที่กฎหมายกำหนด</li>"}</ul>
+                  <strong>${escapeHtml(t("laws.actionsHeading"))}</strong>
+                  <ul>${actionsList || "<li>-</li>"}</ul>
                 </div>
                 <div>
-                  <strong>การตรวจสอบความปลอดภัย / ตรวจวัดที่เกี่ยวข้อง</strong>
-                  <ul>${inspectionsList || "<li>จัดเก็บเอกสารการตรวจประเมินให้พร้อมตรวจ</li>"}</ul>
+                  <strong>${escapeHtml(t("laws.inspectionsHeading"))}</strong>
+                  <ul>${inspectionsList || "<li>-</li>"}</ul>
                 </div>
               </div>
               ${courseButtons ? `<div class="law-course-chips">${courseButtons}</div>` : ""}
@@ -787,6 +867,221 @@
       .join("");
   }
 
+  function firstInitialChar(str) {
+    const chars = Array.from(String(str || "").trim());
+    if (!chars.length) return "";
+    if (chars.length >= 2 && /^[\u0E40-\u0E44]$/.test(chars[0])) {
+      return chars[1];
+    }
+    return chars[0] || "";
+  }
+
+  function getInstructorMonogram(name) {
+    const cleaned = String(name || "")
+      .replace(/^(อาจารย์|อ\.|ดร\.|ผศ\.|รศ\.|ศ\.|นาย|นาง|นางสาว|Ajarn|Dr\.|Mr\.|Ms\.)\s*/i, "")
+      .trim();
+    const parts = cleaned.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (firstInitialChar(parts[0]) + firstInitialChar(parts[1])).toUpperCase();
+    }
+    return firstInitialChar(cleaned || "IN").toUpperCase();
+  }
+
+  function renderInstructorAvatarMarkup(ins, name) {
+    if (ins.photoUrl) {
+      return `<img src="${escapeHtml(ins.photoUrl)}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer">`;
+    }
+    return `<span class="instructor-monogram" aria-hidden="true">${escapeHtml(getInstructorMonogram(name))}</span>`;
+  }
+
+  function renderInstructorsSection(db, state) {
+    const grid = document.getElementById("instructors-grid");
+    const countEl = document.getElementById("instructor-result-count");
+    if (!grid || !countEl) return;
+
+    const list = [...(db.instructors || [])].sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    const q = (state.instructorSearchQuery || "").trim().toLowerCase();
+
+    const filtered = list.filter((rawIns) => {
+      if (!state.isAdmin && rawIns.active === false) return false;
+      const ins = i18n() ? i18n().localizeInstructor(rawIns) : rawIns;
+      if (q) {
+        const linkedTitles = (rawIns.courseIds || [])
+          .map((cid) => {
+            const rc = db.courses.find((c) => c.id === cid);
+            if (!rc) return "";
+            const lc = i18n() ? i18n().localizeCourse(rc) : rc;
+            return `${rc.code} ${rc.title} ${lc.title}`;
+          })
+          .join(" ");
+        const customSearch = [
+          ...(rawIns.customSections || []).map((s) => `${s.title || ""} ${s.content || ""}`),
+          ...(ins.customSections || []).map((s) => `${s.title || ""} ${s.content || ""}`)
+        ].join(" ");
+        const hay = [
+          rawIns.name,
+          rawIns.title,
+          rawIns.licenseNo,
+          rawIns.specialty,
+          rawIns.bio,
+          ins.name,
+          ins.title,
+          ins.licenseNo,
+          ins.specialty,
+          ins.bio,
+          ...(rawIns.certifications || []),
+          customSearch,
+          linkedTitles
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    countEl.textContent = t("instructors.foundCount", { n: filtered.length });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <p>${escapeHtml(t("instructors.empty"))}</p>
+          <button type="button" class="btn btn-outline btn-sm" data-action="reset-instructor-filters">${escapeHtml(t("instructors.resetFilter"))}</button>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered
+      .map((rawIns) => {
+        const ins = i18n() ? i18n().localizeInstructor(rawIns) : rawIns;
+        const certsPreview = (ins.certifications || [])
+          .slice(0, 3)
+          .map((cert) => `<span class="instructor-cert-pill">${escapeHtml(cert)}</span>`)
+          .join("");
+        const topicsPreview = (ins.customSections || [])
+          .filter((s) => s && s.title)
+          .slice(0, 3)
+          .map((s) => `<span class="instructor-topic-pill">+ ${escapeHtml(s.title)}</span>`)
+          .join("");
+        const courseCount = (rawIns.courseIds || []).filter((cid) => db.courses.some((c) => c.id === cid)).length;
+        const expText = rawIns.experienceYears ? t("instructors.expYears", { n: rawIns.experienceYears }) : "";
+        const hiddenBadge = rawIns.active === false ? `<span class="badge badge-danger">${escapeHtml(t("instructors.hidden"))}</span>` : "";
+
+        return `
+          <article class="instructor-card" id="instructor-card-${escapeHtml(ins.id)}">
+            <div class="instructor-card-top">
+              <div class="instructor-avatar">${renderInstructorAvatarMarkup(rawIns, ins.name)}</div>
+              <div class="instructor-meta">
+                <h3 class="instructor-name">${escapeHtml(ins.name)}</h3>
+                <p class="instructor-role">${escapeHtml(ins.title || "")}</p>
+                ${ins.licenseNo ? `<span class="instructor-license-line">${escapeHtml(ins.licenseNo)}</span>` : ""}
+              </div>
+            </div>
+            <div class="instructor-badges">
+              ${expText ? `<span class="badge badge-amber">${escapeHtml(expText)}</span>` : ""}
+              ${courseCount ? `<span class="badge badge-subtle">${escapeHtml(t("instructors.coursesTaught"))}: ${courseCount}</span>` : ""}
+              ${hiddenBadge}
+            </div>
+            ${ins.specialty ? `<p class="instructor-specialty">${escapeHtml(ins.specialty)}</p>` : ""}
+            ${ins.bio ? `<p class="instructor-bio-snippet">${escapeHtml(ins.bio)}</p>` : ""}
+            ${(certsPreview || topicsPreview) ? `<div class="instructor-certs-preview">${topicsPreview}${certsPreview}</div>` : ""}
+            <div class="instructor-card-actions">
+              <button type="button" class="btn btn-navy btn-sm" data-action="view-instructor" data-instructor-id="${escapeHtml(ins.id)}">${escapeHtml(t("instructors.detailBtn"))}</button>
+              ${state.isAdmin ? `<button type="button" class="btn btn-outline btn-sm" data-action="admin-edit-instructor" data-instructor-id="${escapeHtml(ins.id)}">${escapeHtml(t("instructors.adminEdit"))}</button>` : ""}
+            </div>
+          </article>`;
+      })
+      .join("");
+  }
+
+  function openInstructorDetailModal(db, instructorId) {
+    const rawIns = (db.instructors || []).find((item) => item.id === instructorId);
+    if (!rawIns) return;
+    const ins = i18n() ? i18n().localizeInstructor(rawIns) : rawIns;
+
+    document.getElementById("detail-instructor-code").textContent = ins.licenseNo || "INSTRUCTOR";
+    document.getElementById("detail-instructor-title").textContent = ins.name;
+
+    const certsHtml = (ins.certifications || []).length
+      ? `<ul class="instructor-cert-list">${ins.certifications.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>`
+      : `<p class="muted-sub">-</p>`;
+
+    const linkedCourses = (rawIns.courseIds || [])
+      .map((cid) => db.courses.find((c) => c.id === cid))
+      .filter(Boolean);
+
+    const coursesHtml = linkedCourses.length
+      ? `<div class="law-course-chips">${linkedCourses
+          .map((rawC) => {
+            const c = i18n() ? i18n().localizeCourse(rawC) : rawC;
+            return `<button type="button" class="law-course-btn" data-action="view-course-from-instructor" data-course-id="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</button>`;
+          })
+          .join("")}</div>`
+      : `<p class="muted-sub">-</p>`;
+
+    const expBadge = rawIns.experienceYears
+      ? `<span class="badge badge-amber">${escapeHtml(t("instructors.expYears", { n: rawIns.experienceYears }))}</span>`
+      : "";
+
+    const renderCustomSectionContent = (rawContent) => {
+      const lines = String(rawContent || "")
+        .split("\n")
+        .map((line) => line.replace(/^[\-\*•]\s*/, "").trim())
+        .filter(Boolean);
+      if (lines.length > 1) {
+        return `<ul class="instructor-cert-list">${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`;
+      }
+      return `<p style="margin:0;line-height:1.65;color:var(--color-navy)">${escapeHtml(lines[0] || "-")}</p>`;
+    };
+
+    const customSectionsList = (ins.customSections || []).filter((s) => s && (s.title || s.content));
+    const customSectionsHtml = customSectionsList.length
+      ? `<div class="detail-grid" style="margin-top:1rem">${customSectionsList
+          .map(
+            (sec) => `
+              <div class="detail-section">
+                <h3>${escapeHtml(sec.title || "-")}</h3>
+                ${renderCustomSectionContent(sec.content)}
+              </div>`
+          )
+          .join("")}</div>`
+      : "";
+
+    document.getElementById("instructor-detail-body").innerHTML = `
+      <div class="instructor-detail-hero">
+        <div class="instructor-avatar">${renderInstructorAvatarMarkup(rawIns, ins.name)}</div>
+        <div>
+          <h3 style="margin:0 0 0.25rem;color:var(--color-navy)">${escapeHtml(ins.name)}</h3>
+          <p style="margin:0 0 0.45rem;font-weight:600;color:var(--color-accent)">${escapeHtml(ins.title || "")}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem">
+            ${expBadge}
+            ${ins.specialty ? `<span class="badge badge-subtle">${escapeHtml(ins.specialty)}</span>` : ""}
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-section">
+          <h3>${escapeHtml(t("instructors.bioHeading"))}</h3>
+          <p style="margin:0;line-height:1.65;color:var(--color-navy)">${escapeHtml(ins.bio || "-")}</p>
+        </div>
+        <div class="detail-section">
+          <h3>${escapeHtml(t("instructors.certHeading"))}</h3>
+          ${certsHtml}
+        </div>
+      </div>
+
+      ${customSectionsHtml}
+
+      <div class="detail-section" style="margin-top:1rem">
+        <h3>${escapeHtml(t("instructors.coursesHeading"))}</h3>
+        ${coursesHtml}
+      </div>
+    `;
+
+    openDialog("instructor-detail-dialog");
+  }
+
   function renderQuizFactors(db, state) {
     const grid = document.getElementById("quiz-factors-grid");
     if (!grid) return;
@@ -794,7 +1089,8 @@
     const selected = state.quizSelectedFactors || new Set();
 
     grid.innerHTML = factors
-      .map((f) => {
+      .map((rawF) => {
+        const f = i18n() ? i18n().localizeFactor(rawF) : rawF;
         const checked = selected.has(f.id);
         return `
           <label class="factor-option ${checked ? "is-checked" : ""}">
@@ -826,7 +1122,6 @@
       if (found) lawsMap.set(found.id, found);
     }
 
-    // Core JorPor & KPO calculation per Ministerial Regulation B.E. 2565
     addLawById("law-osh-act-2554");
     addLawById("law-jorpor-2565");
 
@@ -850,10 +1145,12 @@
     } else if (businessType === "2") {
       if (headcount >= 20 && headcount <= 49) {
         actionsSet.add("บัญชี 2 (20–49 คน): ต้องจัดให้มี จป.ระดับเทคนิค อย่างน้อย 1 คน และส่งอบรมภายใน 180 วัน");
-        extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิค (สำหรับกิจการบัญชี 2 ลูกจ้าง 20–49 คน)");
+        if (db.courses.some((c) => c.id === "crs-jorpor-tech")) courseIdsSet.add("crs-jorpor-tech");
+        else extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิค (สำหรับกิจการบัญชี 2 ลูกจ้าง 20–49 คน)");
       } else if (headcount >= 50 && headcount <= 99) {
         actionsSet.add("บัญชี 2 (50–99 คน): ต้องจัดให้มี จป.ระดับเทคนิคขั้นสูง อย่างน้อย 1 คน และส่งอบรมภายใน 180 วัน");
-        extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิคขั้นสูง (สำหรับกิจการบัญชี 2 ลูกจ้าง 50–99 คน)");
+        if (db.courses.some((c) => c.id === "crs-jorpor-tech-adv")) courseIdsSet.add("crs-jorpor-tech-adv");
+        else extraCoursesSet.add("หลักสูตร จป.ระดับเทคนิคขั้นสูง (สำหรับกิจการบัญชี 2 ลูกจ้าง 50–99 คน)");
       } else if (headcount >= 100) {
         actionsSet.add("บัญชี 2 (100 คนขึ้นไป): ต้องจัดให้มี จป.ระดับวิชาชีพ อย่างน้อย 1 คน");
         extraCoursesSet.add("จัดจ้าง/แต่งตั้ง จป.ระดับวิชาชีพ (สำหรับกิจการบัญชี 2 ลูกจ้าง 100 คนขึ้นไป)");
@@ -867,7 +1164,6 @@
       inspectionsSet.add("จัดเก็บรายงานการประชุม คปอ. ประจำเดือน และติดตามการแก้ไขข้อบกพร่องด้านความปลอดภัย");
     }
 
-    // Selected factory work hazards / equipment factors
     selectedFactors.forEach((factor) => {
       (factor.lawIds || []).forEach(addLawById);
       (factor.actions || []).forEach((a) => actionsSet.add(a));
@@ -897,38 +1193,38 @@
 
     const res = evaluateFactoryAssessment(db, state);
     const bizNames = {
-      "1": "บัญชี 1 (ความเสี่ยงสูง)",
-      "2": "บัญชี 2 (ความเสี่ยงปานกลาง)",
-      "3": "บัญชี 3 (กิจการทั่วไป)"
+      "1": t("quiz.biz1"),
+      "2": t("quiz.biz2"),
+      "3": t("quiz.biz3")
     };
     const hcLabels = {
-      "1": "1 คน",
-      "10": "2 – 19 คน",
-      "30": "20 – 49 คน",
-      "70": "50 – 99 คน",
-      "200": "100 – 499 คน",
-      "600": "500 คนขึ้นไป"
+      "1": t("quiz.hc1"),
+      "10": t("quiz.hc10"),
+      "30": t("quiz.hc30"),
+      "70": t("quiz.hc70"),
+      "200": t("quiz.hc200"),
+      "600": t("quiz.hc600")
     };
 
     if (!state.currentUser) {
       panel.innerHTML = `
         <div class="assessment-gate-box">
           <div>
-            <span class="badge badge-amber">กรุณาสมัครสมาชิกก่อนดูผลประเมินฉบับเต็ม</span>
-            <h3>ระบบวิเคราะห์เบื้องต้นสำหรับ ${escapeHtml(bizNames[res.businessType] || "")} (${escapeHtml(hcLabels[String(res.headcount)] || "")}) เสร็จเรียบร้อยแล้ว</h3>
-            <p class="assessment-gate-desc">สมัครสมาชิกฟรีเพียง 30 วินาที เพื่อปลดล็อกรายชื่อกฎหมายที่เข้าข่าย สิ่งที่ต้องทำ หลักสูตรอบรม รายการตรวจความปลอดภัย และบันทึกประวัติให้บริษัทของท่าน</p>
+            <span class="badge badge-amber">${escapeHtml(t("quiz.gateBadge"))}</span>
+            <h3>${escapeHtml(t("quiz.gateTitle", { biz: bizNames[res.businessType] || "", hc: hcLabels[String(res.headcount)] || "" }))}</h3>
+            <p class="assessment-gate-desc">${escapeHtml(t("quiz.gateDesc"))}</p>
           </div>
 
           <div class="assessment-gate-preview">
-            <div class="gate-stat-pill"><strong>${res.laws.length} ฉบับ</strong><span>กฎหมายที่เข้าข่าย</span></div>
-            <div class="gate-stat-pill"><strong>${res.actions.length} ข้อ</strong><span>สิ่งที่ต้องดำเนินการ</span></div>
-            <div class="gate-stat-pill"><strong>${res.courses.length + res.extraCourses.length} หลักสูตร</strong><span>หลักสูตรที่ต้องอบรม</span></div>
-            <div class="gate-stat-pill"><strong>${res.inspections.length} รายการ</strong><span>การตรวจสอบความปลอดภัย</span></div>
+            <div class="gate-stat-pill"><strong>${escapeHtml(t("quiz.unitLaws", { n: res.laws.length }))}</strong><span>${escapeHtml(t("quiz.gateLaws"))}</span></div>
+            <div class="gate-stat-pill"><strong>${escapeHtml(t("quiz.unitItems", { n: res.actions.length }))}</strong><span>${escapeHtml(t("quiz.gateActions"))}</span></div>
+            <div class="gate-stat-pill"><strong>${escapeHtml(t("quiz.unitCourses", { n: res.courses.length + res.extraCourses.length }))}</strong><span>${escapeHtml(t("quiz.gateCourses"))}</span></div>
+            <div class="gate-stat-pill"><strong>${escapeHtml(t("quiz.unitItems", { n: res.inspections.length }))}</strong><span>${escapeHtml(t("quiz.gateInspections"))}</span></div>
           </div>
 
           <div class="inline-actions">
-            <button type="button" class="btn btn-accent" data-action="open-member-auth" data-mode="register" data-after="unlock-assessment">สมัครสมาชิกฟรีเพื่อดูผลวิเคราะห์ฉบับเต็ม</button>
-            <button type="button" class="btn btn-navy" data-action="open-member-auth" data-mode="login" data-after="unlock-assessment">เข้าสู่ระบบสมาชิก</button>
+            <button type="button" class="btn btn-accent" data-action="open-member-auth" data-mode="register" data-after="unlock-assessment">${escapeHtml(t("quiz.unlockBtn"))}</button>
+            <button type="button" class="btn btn-navy" data-action="open-member-auth" data-mode="login" data-after="unlock-assessment">${escapeHtml(t("quiz.loginUnlockBtn"))}</button>
           </div>
         </div>
       `;
@@ -936,13 +1232,14 @@
     }
 
     const lawsHtml = res.laws
-      .map(
-        (l) => `
+      .map((rawL) => {
+        const l = i18n() ? i18n().localizeLaw(rawL) : rawL;
+        return `
           <li>
             <strong>${escapeHtml(l.code)}</strong> — ${escapeHtml(l.title)}
-            <a href="#law-card-${escapeHtml(l.id)}" class="link-subtle result-law-link">[ดูรายละเอียด]</a>
-          </li>`
-      )
+            <a href="#law-card-${escapeHtml(l.id)}" class="link-subtle result-law-link">[${escapeHtml(t("quiz.viewLaw"))}]</a>
+          </li>`;
+      })
       .join("");
 
     const actionsHtml = res.actions.map((a) => `<li>${escapeHtml(a)}</li>`).join("");
@@ -950,19 +1247,20 @@
 
     const coursesHtml =
       res.courses
-        .map(
-          (c) => `
+        .map((rawC) => {
+          const c = i18n() ? i18n().localizeCourse(rawC) : rawC;
+          return `
           <li class="result-course-item">
             <div>
               <strong>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</strong>
-              <small>${escapeHtml(c.duration)} • Public ${formatMoney(c.pricePublic)} บ./ท่าน</small>
+              <small>${escapeHtml(c.duration)} • Public ${formatMoney(c.pricePublic)} ${escapeHtml(t("courses.bahtShort"))}</small>
             </div>
             <div class="inline-actions-compact no-print">
-              <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(c.id)}">ดูรายละเอียด</button>
-              <button type="button" class="btn btn-accent btn-sm" data-action="register-course" data-course-id="${escapeHtml(c.id)}">สมัคร</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(c.id)}">${escapeHtml(t("quiz.viewCourse"))}</button>
+              <button type="button" class="btn btn-accent btn-sm" data-action="register-course" data-course-id="${escapeHtml(c.id)}">${escapeHtml(t("courses.registerBtn"))}</button>
             </div>
-          </li>`
-        )
+          </li>`;
+        })
         .join("") +
       res.extraCourses
         .map(
@@ -979,33 +1277,33 @@
     panel.innerHTML = `
       <div class="results-header">
         <div>
-          <h3>สรุปผลการประเมินความสอดคล้องกฎหมายโรงงานของท่าน</h3>
-          <p>${escapeHtml(bizNames[res.businessType] || "")} • จำนวนลูกจ้าง ${escapeHtml(hcLabels[String(res.headcount)] || String(res.headcount))} • เลือกปัจจัยหน้างาน ${res.selectedFactors.length} ข้อ</p>
+          <h3>${escapeHtml(t("quiz.resTitle"))}</h3>
+          <p>${escapeHtml(t("quiz.resSubtitle", { biz: bizNames[res.businessType] || "", hc: hcLabels[String(res.headcount)] || String(res.headcount), n: res.selectedFactors.length }))}</p>
         </div>
         <div class="inline-actions no-print">
-          <button type="button" class="btn btn-outline btn-sm" data-action="print-assessment">พิมพ์ / บันทึก PDF</button>
-          <button type="button" class="btn btn-accent btn-sm" data-action="quote-from-assessment">ขอใบเสนอราคาตามผลประเมินนี้</button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="print-assessment">${escapeHtml(t("quiz.printBtn"))}</button>
+          <button type="button" class="btn btn-accent btn-sm" data-action="quote-from-assessment">${escapeHtml(t("quiz.quoteBtn"))}</button>
         </div>
       </div>
 
       <div class="results-four-grid">
         <div class="result-pillar">
-          <h4>1. เข้าข่ายกฎหมายอะไรบ้าง <span class="badge">${res.laws.length} ฉบับ</span></h4>
+          <h4>${escapeHtml(t("quiz.p1Title"))} <span class="badge">${escapeHtml(t("quiz.unitLaws", { n: res.laws.length }))}</span></h4>
           <ul class="result-list">${lawsHtml}</ul>
         </div>
 
         <div class="result-pillar">
-          <h4>2. ต้องดำเนินการอะไรบ้าง <span class="badge">${res.actions.length} รายการ</span></h4>
+          <h4>${escapeHtml(t("quiz.p2Title"))} <span class="badge">${escapeHtml(t("quiz.unitItems", { n: res.actions.length }))}</span></h4>
           <ul class="result-list">${actionsHtml}</ul>
         </div>
 
         <div class="result-pillar">
-          <h4>3. ต้องอบรมหลักสูตรอะไรบ้าง <span class="badge badge-teal">${res.courses.length + res.extraCourses.length} หลักสูตร</span></h4>
+          <h4>${escapeHtml(t("quiz.p3Title"))} <span class="badge badge-teal">${escapeHtml(t("quiz.unitCourses", { n: res.courses.length + res.extraCourses.length }))}</span></h4>
           <ul class="result-course-list">${coursesHtml}</ul>
         </div>
 
         <div class="result-pillar">
-          <h4>4. ต้องตรวจสอบความปลอดภัยอะไรบ้าง <span class="badge badge-amber">${res.inspections.length} รายการ</span></h4>
+          <h4>${escapeHtml(t("quiz.p4Title"))} <span class="badge badge-amber">${escapeHtml(t("quiz.unitItems", { n: res.inspections.length }))}</span></h4>
           <ul class="result-list">${inspectionsHtml}</ul>
         </div>
       </div>
@@ -1040,7 +1338,7 @@
       if (counterEl) counterEl.textContent = "00 / 00";
       root.innerHTML = `
         <div class="gallery-empty-card">
-          <p class="no-margin">ยังไม่มีภาพบรรยากาศการอบรมที่เปิดแสดงในขณะนี้</p>
+          <p class="no-margin">${escapeHtml(t("gallery.empty"))}</p>
           ${state.isAdmin ? `<div style="margin-top:0.85rem;"><button type="button" class="btn btn-accent btn-sm" data-action="open-gallery-admin">+ เพิ่มภาพการอบรมแรก</button></div>` : ""}
         </div>`;
       return;
@@ -1054,13 +1352,14 @@
 
     const slidesHtml = slides
       .map((slide, idx) => {
-        const course = slide.courseId ? db.courses.find((c) => c.id === slide.courseId) : null;
+        const rawCourse = slide.courseId ? db.courses.find((c) => c.id === slide.courseId) : null;
+        const course = rawCourse && i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
         return `
-          <div class="training-slide" role="group" aria-roledescription="slide" aria-label="ภาพที่ ${idx + 1} จาก ${slides.length}">
+          <div class="training-slide" role="group" aria-roledescription="slide" aria-label="${escapeHtml(t("gallery.photoN", { n: idx + 1, total: slides.length }))}">
             <img
               class="training-slide-img"
               src="${escapeHtml(slide.imageUrl)}"
-              alt="${escapeHtml(slide.title || "ภาพกิจกรรมการอบรมที่ผ่านมา")}"
+              alt="${escapeHtml(slide.title || t("gallery.title"))}"
               loading="${idx === 0 ? "eager" : "lazy"}"
               data-action="open-gallery-lightbox"
               data-slide-index="${idx}"
@@ -1070,9 +1369,9 @@
               <div class="training-slide-meta">
                 ${slide.dateLabel ? `<span class="slide-meta-pill slide-meta-pill--gold">${escapeHtml(slide.dateLabel)}</span>` : ""}
                 ${slide.location ? `<span class="slide-meta-pill slide-meta-pill--silver">${escapeHtml(slide.location)}</span>` : ""}
-                ${course ? `<button type="button" class="slide-course-link" data-action="view-course" data-course-id="${escapeHtml(course.id)}">หลักสูตร: ${escapeHtml(course.code)} →</button>` : ""}
+                ${course ? `<button type="button" class="slide-course-link" data-action="view-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("gallery.coursePrefix"))}: ${escapeHtml(course.code)} →</button>` : ""}
               </div>
-              <h3 class="training-slide-title">${escapeHtml(slide.title || "กิจกรรมการฝึกอบรมความปลอดภัย")}</h3>
+              <h3 class="training-slide-title">${escapeHtml(slide.title || t("gallery.title"))}</h3>
               ${slide.caption ? `<p class="training-slide-caption">${escapeHtml(slide.caption)}</p>` : ""}
             </div>
           </div>`;
@@ -1091,7 +1390,7 @@
                  class="training-thumb-btn ${idx === currentIdx ? "is-active" : ""}"
                  data-action="gallery-goto"
                  data-slide-index="${idx}"
-                 aria-label="ดูภาพที่ ${idx + 1}: ${escapeHtml(slide.title || "")}"
+                 aria-label="${escapeHtml(slide.title || t("gallery.photoN", { n: idx + 1, total: slides.length }))}"
                >
                  <img class="training-thumb-img" src="${escapeHtml(slide.imageUrl)}" alt="" loading="lazy">
                  <span class="training-thumb-label">${escapeHtml(slide.title || `ภาพที่ ${idx + 1}`)}</span>
@@ -1102,26 +1401,26 @@
       : "";
 
     const navControlsHtml = slides.length > 1
-      ? `<button type="button" class="slider-nav-btn slider-nav-prev" data-action="gallery-prev" aria-label="ภาพก่อนหน้า">
+      ? `<button type="button" class="slider-nav-btn slider-nav-prev" data-action="gallery-prev" aria-label="Previous">
            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
          </button>
-         <button type="button" class="slider-nav-btn slider-nav-next" data-action="gallery-next" aria-label="ภาพถัดไป">
+         <button type="button" class="slider-nav-btn slider-nav-next" data-action="gallery-next" aria-label="Next">
            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
          </button>`
       : "";
 
     const pauseBtnHtml = slides.length > 1
       ? `<button type="button" class="slider-pill-btn" data-action="gallery-toggle-autoplay" aria-pressed="${Boolean(state.galleryPaused)}">
-           ${state.galleryPaused ? "▶ เล่นสไลด์" : "⏸ หยุดชั่วคราว"}
+           ${escapeHtml(state.galleryPaused ? t("gallery.play") : t("gallery.pause"))}
          </button>`
       : "";
 
     root.innerHTML = `
-      <div class="training-slider-viewport" role="region" aria-roledescription="carousel" aria-label="สไลด์ภาพกิจกรรมการอบรมที่ผ่านมา" tabindex="0">
+      <div class="training-slider-viewport" role="region" aria-roledescription="carousel" aria-label="${escapeHtml(t("gallery.title"))}" tabindex="0">
         <div class="slider-top-controls">
           ${pauseBtnHtml}
-          <button type="button" class="slider-pill-btn" data-action="open-gallery-lightbox" data-slide-index="${currentIdx}" aria-label="ขยายดูภาพขนาดเต็ม">
-            ⤢ ขยายภาพ
+          <button type="button" class="slider-pill-btn" data-action="open-gallery-lightbox" data-slide-index="${currentIdx}" aria-label="${escapeHtml(t("gallery.expand"))}">
+            ${escapeHtml(t("gallery.expand"))}
           </button>
         </div>
         ${navControlsHtml}
@@ -1168,11 +1467,11 @@
 
     const slide = slides[idx];
     const metaParts = [slide.dateLabel, slide.location].filter(Boolean);
-    document.getElementById("lightbox-meta").textContent = metaParts.length ? metaParts.join(" • ") : `ภาพที่ ${idx + 1} / ${total}`;
-    document.getElementById("lightbox-title").textContent = slide.title || "ภาพกิจกรรมการอบรมที่ผ่านมา";
+    document.getElementById("lightbox-meta").textContent = metaParts.length ? metaParts.join(" • ") : t("gallery.photoN", { n: idx + 1, total });
+    document.getElementById("lightbox-title").textContent = slide.title || t("gallery.title");
     const imgEl = document.getElementById("lightbox-image");
     imgEl.src = slide.imageUrl;
-    imgEl.alt = slide.title || "ภาพกิจกรรมการอบรมที่ผ่านมา";
+    imgEl.alt = slide.title || t("gallery.title");
     document.getElementById("lightbox-caption").textContent = slide.caption || "";
 
     const prevBtn = document.getElementById("lightbox-prev-btn");
@@ -1180,8 +1479,62 @@
     if (prevBtn) prevBtn.hidden = total <= 1;
     if (nextBtn) nextBtn.hidden = total <= 1;
 
-    const dlg = document.getElementById("gallery-lightbox-dialog");
-    if (dlg && !dlg.open) dlg.showModal();
+    openDialog("gallery-lightbox-dialog");
+  }
+
+  function openBookingReceiptModal(db, regEntry, notifications) {
+    if (!regEntry) return;
+    const s = db.siteSettings || {};
+    const course = db.courses.find((c) => c.id === regEntry.courseId);
+    const seats = Math.max(1, Number(regEntry.seats || 1));
+    const unitPrice = course ? Number(course.pricePublic || 0) : 0;
+    const estTotal = regEntry.type === "In-House"
+      ? (course && course.priceInhouseNote ? course.priceInhouseNote : "เจ้าหน้าที่ประเมินราคาตามจำนวนผู้เข้าอบรมและสถานที่")
+      : (unitPrice > 0 ? `${formatMoney(unitPrice * seats)} บาท (${formatMoney(unitPrice)} บ. × ${seats} ท่าน)` : "ตามอัตราที่กำหนด");
+
+    const refCode = regEntry.bookingRef || regEntry.id;
+    const notifyNotes = [];
+    if (notifications) {
+      if (notifications.customerEmail) notifyNotes.push("ส่งอีเมลยืนยันไปยังผู้ติดต่อแล้ว");
+      if (notifications.adminEmail || notifications.telegram || notifications.line) notifyNotes.push("แจ้งเตือนทีมงานฝ่ายอบรมเรียบร้อยแล้ว");
+    }
+
+    document.getElementById("copy-booking-ref-btn").dataset.bookingRef = refCode;
+    document.getElementById("booking-receipt-body").innerHTML = `
+      <div class="receipt-sheet">
+        <div class="receipt-head">
+          <div>
+            <strong>${escapeHtml(s.brandName || "THE ONE")} — ${escapeHtml(s.brandSubtitle || "SAFETY TRAINING")}</strong>
+            <p>${escapeHtml(s.address || "")}</p>
+            <p>โทร: ${escapeHtml(s.primaryPhone || "")} • อีเมล: ${escapeHtml(s.email || "")} • LINE: ${escapeHtml(s.lineId || "")}</p>
+          </div>
+          <div class="receipt-ref-box">
+            <span>รหัสอ้างอิง (Booking Ref)</span>
+            <strong>${escapeHtml(refCode)}</strong>
+            <small>วันที่: ${escapeHtml(formatThaiDate(String(regEntry.createdAt || "").slice(0, 10)))}</small>
+          </div>
+        </div>
+
+        <div class="receipt-grid">
+          <div><span>รูปแบบการอบรม</span><strong>${escapeHtml(regEntry.type)}</strong></div>
+          <div><span>จำนวนผู้เข้าอบรม</span><strong>${seats} ท่าน</strong></div>
+          <div><span>หลักสูตร</span><strong>${escapeHtml(regEntry.courseTitle || (course ? course.title : "-"))}</strong></div>
+          <div><span>รอบอบรม / กำหนดการ</span><strong>${escapeHtml(regEntry.scheduleLabel || "-")}</strong></div>
+          <div><span>ชื่อผู้ติดต่อ</span><strong>${escapeHtml(regEntry.fullName)}</strong></div>
+          <div><span>บริษัท / หน่วยงาน</span><strong>${escapeHtml(regEntry.company || "-")}</strong></div>
+          <div><span>เบอร์โทร / อีเมล</span><strong>${escapeHtml(regEntry.phone)}${regEntry.email ? " • " + escapeHtml(regEntry.email) : ""}</strong></div>
+          <div><span>ประมาณการค่าใช้จ่ายเบื้องต้น</span><strong>${escapeHtml(estTotal)}</strong></div>
+        </div>
+
+        ${regEntry.notes ? `<div class="receipt-notes"><strong>หมายเหตุ:</strong> ${escapeHtml(regEntry.notes)}</div>` : ""}
+
+        <div class="receipt-footnote">
+          <p>${escapeHtml(s.taxBenefitNote || "")}</p>
+          <p>${notifyNotes.length ? escapeHtml(notifyNotes.join(" • ")) : "เจ้าหน้าที่จะติดต่อกลับเพื่อยืนยันที่นั่ง/ออกใบเสนอราคาทางการภายใน 24 ชั่วโมง"}</p>
+        </div>
+      </div>
+    `;
+    openDialog("booking-receipt-dialog");
   }
 
   window.TheOneSafetyUI = {
@@ -1190,6 +1543,10 @@
     formatThaiDate,
     formatThaiDateRange,
     getScheduleStatusMeta,
+    getRosterExpiryMeta,
+    ATTENDANCE_LABELS,
+    openDialog,
+    closeDialog,
     showToast,
     renderAll(db, state) {
       renderSiteChrome(db, state);
@@ -1200,6 +1557,7 @@
       renderQuizFactors(db, state);
       renderAssessmentResults(db, state);
       renderLawsSection(db, state);
+      renderInstructorsSection(db, state);
     },
     getActiveGallerySlides,
     renderTrainingGallery,
@@ -1208,57 +1566,231 @@
     evaluateFactoryAssessment,
     renderAssessmentResults,
     renderLawsSection,
+    renderInstructorsSection,
     openCourseDetailModal,
+    openInstructorDetailModal,
     populateRegistrationForm,
-    openMemberPortalModal(db, user) {
+    openBookingReceiptModal,
+    openMemberPortalModal(db, user, activeMemberTab) {
       if (!user) return;
+      const tab = activeMemberTab || "overview";
       document.getElementById("member-portal-subtitle").textContent = `${user.fullName} • ${user.company || "-"} (${user.email})`;
+      document.querySelectorAll("#member-portal-tabs [data-member-tab]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.memberTab === tab);
+      });
+
       const myAssessments = (db.assessments || []).filter((a) => user.role === "admin" || a.userId === user.id);
       const myRegs = (db.registrations || []).filter((r) => user.role === "admin" || r.userId === user.id);
+      const userCompNorm = String(user.company || "").trim().toLowerCase();
+      const myRoster = (db.roster || []).filter((item) => {
+        if (user.role === "admin") return true;
+        if (item.userId && item.userId === user.id) return true;
+        return Boolean(userCompNorm && String(item.company || "").trim().toLowerCase() === userCompNorm);
+      });
 
-      const asmHtml = myAssessments.length
-        ? myAssessments
-            .map(
-              (a) => `
-              <li class="upcoming-mini-item">
-                <div>
-                  <span class="upcoming-mini-date">${escapeHtml(String(a.createdAt || "").slice(0, 10))} • บัญชี ${escapeHtml(a.businessType)} (ลูกจ้าง ${Number(a.headcount)} คน)</span>
-                  <span class="upcoming-mini-title">${escapeHtml(a.lawsSummary || "ผลการประเมินโรงงาน")}</span>
-                  <span class="upcoming-mini-meta">หลักสูตรที่เกี่ยวข้อง: ${escapeHtml(a.coursesSummary || "-")}</span>
-                </div>
-              </li>`
-            )
-            .join("")
-        : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการทำแบบทดสอบโรงงานที่บันทึกไว้</span></li>`;
+      const body = document.getElementById("member-portal-body");
 
-      const regHtml = myRegs.length
-        ? myRegs
-            .map(
-              (r) => `
-              <li class="upcoming-mini-item">
-                <div>
-                  <span class="upcoming-mini-date">${escapeHtml(r.type)} • ${Number(r.seats)} ท่าน • สถานะ: ${escapeHtml(r.status)}</span>
-                  <span class="upcoming-mini-title">${escapeHtml(r.courseTitle)}</span>
-                  <span class="upcoming-mini-meta">${escapeHtml(r.scheduleLabel || "-")}</span>
-                </div>
-              </li>`
-            )
-            .join("")
-        : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการสมัครอบรมหรือขอใบเสนอราคา</span></li>`;
+      if (tab === "overview") {
+        const asmHtml = myAssessments.length
+          ? myAssessments
+              .map(
+                (a) => `
+                <li class="upcoming-mini-item">
+                  <div>
+                    <span class="upcoming-mini-date">${escapeHtml(String(a.createdAt || "").slice(0, 10))} • บัญชี ${escapeHtml(a.businessType)} (ลูกจ้าง ${Number(a.headcount)} คน)</span>
+                    <span class="upcoming-mini-title">${escapeHtml(a.lawsSummary || "ผลการประเมินโรงงาน")}</span>
+                    <span class="upcoming-mini-meta">หลักสูตรที่เกี่ยวข้อง: ${escapeHtml(a.coursesSummary || "-")}</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.35rem;flex-shrink:0">
+                    <button type="button" class="btn btn-sm btn-navy" data-action="load-saved-assessment" data-assessment-id="${escapeHtml(a.id)}">ดูผลเต็ม / พิมพ์</button>
+                    <button type="button" class="btn btn-sm btn-accent" data-action="quote-saved-assessment" data-assessment-id="${escapeHtml(a.id)}">ขอราคา</button>
+                  </div>
+                </li>`
+              )
+              .join("")
+          : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการทำแบบทดสอบโรงงานที่บันทึกไว้</span></li>`;
 
-      document.getElementById("member-portal-body").innerHTML = `
-        <div class="detail-grid">
-          <div class="detail-section">
-            <h3>ประวัติการประเมินกฎหมายโรงงาน (${myAssessments.length})</h3>
-            <ul class="upcoming-mini-list">${asmHtml}</ul>
+        const regHtml = myRegs.length
+          ? myRegs
+              .map(
+                (r) => `
+                <li class="upcoming-mini-item">
+                  <div>
+                    <span class="upcoming-mini-date">${escapeHtml(r.bookingRef || r.id)} • ${escapeHtml(r.type)} • ${Number(r.seats)} ท่าน • สถานะ: ${escapeHtml(r.status)}</span>
+                    <span class="upcoming-mini-title">${escapeHtml(r.courseTitle)}</span>
+                    <span class="upcoming-mini-meta">${escapeHtml(r.scheduleLabel || "-")}</span>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline" data-action="view-booking-receipt" data-reg-id="${escapeHtml(r.id)}">ดูใบยืนยัน / พิมพ์</button>
+                </li>`
+              )
+              .join("")
+          : `<li class="upcoming-mini-item"><span class="upcoming-mini-meta">ยังไม่มีประวัติการสมัครอบรมหรือขอใบเสนอราคา</span></li>`;
+
+        body.innerHTML = `
+          <div class="detail-grid">
+            <div class="detail-section">
+              <h3>ประวัติการประเมินกฎหมายโรงงาน (${myAssessments.length})</h3>
+              <ul class="upcoming-mini-list">${asmHtml}</ul>
+            </div>
+            <div class="detail-section">
+              <h3>ประวัติการสมัครอบรม / ขอใบเสนอราคา (${myRegs.length})</h3>
+              <ul class="upcoming-mini-list">${regHtml}</ul>
+            </div>
           </div>
-          <div class="detail-section">
-            <h3>ประวัติการสมัครอบรม / ขอใบเสนอราคา (${myRegs.length})</h3>
-            <ul class="upcoming-mini-list">${regHtml}</ul>
+        `;
+      } else if (tab === "roster") {
+        const passedCount = myRoster.filter((r) => r.attendance === "passed").length;
+        const expiringCount = myRoster.filter((r) => getRosterExpiryMeta(r.expiryDate).state === "expiring").length;
+        const expiredCount = myRoster.filter((r) => getRosterExpiryMeta(r.expiryDate).state === "expired").length;
+
+        const courseOptions = db.courses
+          .filter((c) => c.active !== false)
+          .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+          .join("");
+
+        const rosterRows = myRoster.length
+          ? myRoster
+              .map((r) => {
+                const att = ATTENDANCE_LABELS[r.attendance] || { label: r.attendance || "-", cls: "badge" };
+                const exp = getRosterExpiryMeta(r.expiryDate);
+                return `
+                  <tr>
+                    <td>
+                      <strong>${escapeHtml(r.fullName)}</strong><br>
+                      <small style="color:var(--color-muted)">${escapeHtml(r.employeeCode || "-")} • ${escapeHtml(r.company || "-")}</small>
+                    </td>
+                    <td>
+                      ${escapeHtml(r.courseTitle || "-")}<br>
+                      <small style="color:var(--color-muted)">อบรม: ${escapeHtml(formatThaiDate(r.trainingDate))}</small>
+                    </td>
+                    <td><span class="${att.cls}">${att.label}</span></td>
+                    <td>${escapeHtml(r.certificateNo || "-")}</td>
+                    <td>
+                      ${r.expiryDate ? `${escapeHtml(formatThaiDate(r.expiryDate))}<br>` : ""}
+                      <span class="${exp.cls}">${exp.label}</span>
+                    </td>
+                  </tr>`;
+              })
+              .join("")
+          : `<tr><td colspan="5" style="text-align:center">ยังไม่มีรายชื่อผู้เข้าอบรมของบริษัท</td></tr>`;
+
+        body.innerHTML = `
+          <div class="detail-grid">
+            <div class="roster-kpi-grid">
+              <div class="gate-stat-pill"><strong>${myRoster.length} คน</strong><span>รายชื่อทั้งหมด</span></div>
+              <div class="gate-stat-pill"><strong>${passedCount} คน</strong><span>ผ่านอบรม/มีวุฒิบัตร</span></div>
+              <div class="gate-stat-pill"><strong>${expiringCount} รายการ</strong><span>ใกล้หมดอายุ (≤ 60 วัน)</span></div>
+              <div class="gate-stat-pill"><strong>${expiredCount} รายการ</strong><span>หมดอายุ/ต้องทบทวน</span></div>
+            </div>
+
+            <div class="admin-card">
+              <h3>ส่งรายชื่อพนักงานเข้าอบรม / บันทึกประวัติ</h3>
+              <form id="member-add-roster-form" class="form-stack">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>ชื่อ-นามสกุลผู้เข้าอบรม <span class="req">*</span></label>
+                    <input name="fullName" type="text" required placeholder="เช่น นายสมศักดิ์ มั่นคง">
+                  </div>
+                  <div class="form-group">
+                    <label>รหัสพนักงาน / แผนก</label>
+                    <input name="employeeCode" type="text" placeholder="เช่น EMP-099">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>หลักสูตร</label>
+                    <select name="courseId">${courseOptions}</select>
+                  </div>
+                  <div class="form-group">
+                    <label>วันที่อบรม</label>
+                    <input name="trainingDate" type="date">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>เบอร์โทร</label>
+                    <input name="phone" type="tel" placeholder="08X-XXX-XXXX">
+                  </div>
+                  <div class="form-group">
+                    <label>หมายเหตุ</label>
+                    <input name="notes" type="text" placeholder="เช่น รอบที่สมัครหรือตำแหน่ง">
+                  </div>
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-accent btn-sm">+ เพิ่มรายชื่อผู้เข้าอบรม</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-card">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ชื่อ-นามสกุล / รหัส</th>
+                    <th>หลักสูตร &amp; วันที่อบรม</th>
+                    <th>สถานะอบรม</th>
+                    <th>เลขที่วุฒิบัตร</th>
+                    <th>กำหนดทบทวน/หมดอายุ</th>
+                  </tr>
+                </thead>
+                <tbody>${rosterRows}</tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      `;
-      document.getElementById("member-portal-dialog").showModal();
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="detail-grid">
+            <div class="admin-card">
+              <h3>แก้ไขข้อมูลสถานประกอบการ / ผู้ติดต่อ</h3>
+              <form id="member-profile-form" class="form-stack">
+                <div class="form-group">
+                  <label>อีเมล (บัญชีเข้าสู่ระบบ)</label>
+                  <input type="email" value="${escapeHtml(user.email || "")}" disabled>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prof-fullname">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
+                    <input id="prof-fullname" name="fullName" type="text" required value="${escapeHtml(user.fullName || "")}">
+                  </div>
+                  <div class="form-group">
+                    <label for="prof-phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+                    <input id="prof-phone" name="phone" type="tel" required value="${escapeHtml(user.phone || "")}">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="prof-company">ชื่อบริษัท / สถานประกอบการ</label>
+                  <input id="prof-company" name="company" type="text" value="${escapeHtml(user.company || "")}">
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-accent btn-sm">บันทึกข้อมูลส่วนตัว</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <h3>เปลี่ยนรหัสผ่านสมาชิก</h3>
+              <form id="member-change-pw-form" class="form-stack">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="mem-cur-pw">รหัสผ่านปัจจุบัน <span class="req">*</span></label>
+                    <input id="mem-cur-pw" name="currentPassword" type="password" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="mem-new-pw">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร) <span class="req">*</span></label>
+                    <input id="mem-new-pw" name="newPassword" type="password" minlength="6" required>
+                  </div>
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-navy btn-sm">อัปเดตรหัสผ่าน</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      openDialog("member-portal-dialog");
     }
   };
 })();

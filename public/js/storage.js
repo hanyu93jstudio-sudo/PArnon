@@ -21,6 +21,11 @@
     merged.siteSettings.licenses = Array.isArray(raw && raw.siteSettings && raw.siteSettings.licenses)
       ? raw.siteSettings.licenses
       : (Array.isArray(base.siteSettings.licenses) ? base.siteSettings.licenses : []);
+    if (Array.isArray(merged.siteSettings.stats)) {
+      merged.siteSettings.stats = merged.siteSettings.stats.filter(
+        (st) => st && st.label !== "ศูนย์ฝึกอบรมทั่วประเทศ" && st.value !== "7+ จังหวัด"
+      );
+    }
     merged.adminAuth = Object.assign({}, base.adminAuth, (raw && raw.adminAuth) || {});
     merged.categories = Array.isArray(raw && raw.categories) ? raw.categories : base.categories;
     merged.courses = Array.isArray(raw && raw.courses) ? raw.courses : base.courses;
@@ -30,6 +35,26 @@
     merged.complianceFactors = Array.isArray(raw && raw.complianceFactors) ? raw.complianceFactors : base.complianceFactors;
     merged.members = Array.isArray(raw && raw.members) ? raw.members : [];
     merged.assessments = Array.isArray(raw && raw.assessments) ? raw.assessments : [];
+    merged.roster = Array.isArray(raw && raw.roster)
+      ? raw.roster
+      : (Array.isArray(base.roster) ? base.roster : []);
+    const useSeedInstructors =
+      !raw ||
+      !Array.isArray(raw.instructors) ||
+      (raw.instructors.length === 0 && !(raw.siteSettings && raw.siteSettings.visibleMenus));
+    merged.instructors = (useSeedInstructors
+      ? (Array.isArray(base.instructors) ? base.instructors : [])
+      : raw.instructors
+    ).map((ins) => {
+      if (!ins || typeof ins !== "object") return ins;
+      return Object.assign({}, ins, {
+        certifications: Array.isArray(ins.certifications) ? ins.certifications : [],
+        courseIds: Array.isArray(ins.courseIds) ? ins.courseIds : [],
+        customSections: Array.isArray(ins.customSections)
+          ? ins.customSections.filter((s) => s && (String(s.title || "").trim() || String(s.content || "").trim()))
+          : []
+      });
+    });
     merged.trainingGallery = Array.isArray(raw && raw.trainingGallery)
       ? raw.trainingGallery
       : (Array.isArray(base.trainingGallery) ? base.trainingGallery : []);
@@ -222,11 +247,24 @@
           safetyLaws: normalized.safetyLaws,
           complianceFactors: normalized.complianceFactors,
           registrations: normalized.registrations,
+          roster: normalized.roster,
+          instructors: normalized.instructors,
+          members: normalized.members,
           assessments: normalized.assessments,
           trainingGallery: normalized.trainingGallery
         });
+        normalized.members = (normalized.members || []).map((m) => {
+          const clean = Object.assign({}, m);
+          delete clean.newPassword;
+          return clean;
+        });
         return normalized;
       }
+      normalized.members = (normalized.members || []).map((m) => {
+        const clean = Object.assign({}, m);
+        delete clean.newPassword;
+        return clean;
+      });
       if (this.mode === "server") {
         const res = await fetch("/api/data", {
           method: "PUT",
@@ -250,6 +288,9 @@
         safetyLaws: normalized.safetyLaws,
         complianceFactors: normalized.complianceFactors,
         registrations: normalized.registrations,
+        roster: normalized.roster,
+        instructors: normalized.instructors,
+        members: normalized.members,
         assessments: normalized.assessments,
         trainingGallery: normalized.trainingGallery
       });
@@ -389,8 +430,12 @@
 
     async addRegistration(db, entry) {
       if (this.mode === "gas") {
-        await gasPost("submit_registration", entry);
-        return await this.load();
+        const res = await gasPost("submit_registration", entry);
+        return {
+          db: await this.load(),
+          entry: res.entry || entry,
+          notifications: res.notifications || null
+        };
       }
       if (this.mode === "server") {
         const res = await fetch("/api/registrations", {
@@ -398,22 +443,206 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(entry)
         });
-        if (!res.ok) throw new Error("ส่งข้อมูลการลงทะเบียนไม่สำเร็จ");
-        return await this.load();
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || "ส่งข้อมูลการลงทะเบียนไม่สำเร็จ");
+        return { db: await this.load(), entry, notifications: null };
       }
 
       const next = normalizeDb(db);
-      next.registrations.unshift(entry);
       if (entry.type === "Public" && entry.scheduleId) {
         const sch = next.schedules.find((s) => s.id === entry.scheduleId);
         if (sch) {
-          sch.seatsLeft = Math.max(0, Number(sch.seatsLeft || 0) - Math.max(1, Number(entry.seats || 1)));
+          const reqSeats = Math.max(1, Number(entry.seats || 1));
+          const curLeft = Number(sch.seatsLeft || 0);
+          if (reqSeats > curLeft) {
+            throw new Error(`ที่นั่งคงเหลือไม่เพียงพอ (เหลือ ${curLeft} ที่นั่ง)`);
+          }
+          sch.seatsLeft = Math.max(0, curLeft - reqSeats);
           if (sch.seatsLeft === 0) sch.status = "full";
           else if (sch.seatsLeft <= 5) sch.status = "almost_full";
         }
       }
+      next.registrations.unshift(entry);
+      await this.save(next);
+      return { db: next, entry, notifications: null };
+    },
+
+    async addRosterEntry(db, entry) {
+      if (this.mode === "gas") {
+        await gasPost("add_roster_entry", entry);
+        return await this.load();
+      }
+      if (this.mode === "server") {
+        const res = await fetch("/api/roster", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || "บันทึกรายชื่อผู้เข้าอบรมไม่สำเร็จ");
+        return await this.load();
+      }
+      const next = normalizeDb(db);
+      next.roster.unshift(entry);
       await this.save(next);
       return next;
+    },
+
+    async updateMemberProfile(db, userId, payload) {
+      const fullName = String(payload.fullName || "").trim();
+      const company = String(payload.company || "").trim();
+      const phone = String(payload.phone || "").trim();
+      if (this.mode === "gas") {
+        const res = await gasPost("update_member_profile", { fullName, company, phone });
+        this.setSession(res.user, sessionStorage.getItem(TOKEN_KEY));
+        return { user: res.user, db: await this.load() };
+      }
+      if (this.mode === "server") {
+        const res = await fetch("/api/members/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, fullName, company, phone })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) throw new Error(json.error || "อัปเดตข้อมูลสมาชิกไม่สำเร็จ");
+        this.setSession(json.user, sessionStorage.getItem(TOKEN_KEY) || "local-session");
+        return { user: json.user, db: await this.load() };
+      }
+      const next = normalizeDb(db);
+      const member = next.members.find((m) => m.id === userId);
+      if (!member) throw new Error("ไม่พบบัญชีสมาชิก");
+      member.fullName = fullName;
+      member.company = company;
+      member.phone = phone;
+      await this.save(next);
+      const safeUser = { id: member.id, email: member.email, phone, fullName, company, role: member.role || "member", createdAt: member.createdAt };
+      this.setSession(safeUser, "local-session");
+      return { user: safeUser, db: next };
+    },
+
+    async changeMemberPassword(db, userId, currentPassword, newPassword) {
+      if (this.mode === "gas") {
+        await gasPost("change_member_password", { currentPassword, newPassword });
+        return db;
+      }
+      const currentHash = await sha256Hex(currentPassword);
+      const newHash = await sha256Hex(newPassword);
+      if (this.mode === "server") {
+        const res = await fetch("/api/members/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, currentHash, newHash })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) throw new Error(json.error || "เปลี่ยนรหัสผ่านไม่สำเร็จ");
+        return await this.load();
+      }
+      const next = normalizeDb(db);
+      const member = next.members.find((m) => m.id === userId);
+      if (!member || member.passwordHash !== currentHash) {
+        throw new Error("รหัสผ่านปัจจุบันไม่ถูกต้อง");
+      }
+      member.passwordHash = newHash;
+      return await this.save(next);
+    },
+
+    async requestPasswordReset(email) {
+      if (this.mode !== "gas") {
+        throw new Error("โหมดในเครื่องใช้การยืนยันด้วยอีเมลและเบอร์โทรศัพท์ที่สมัครไว้โดยตรง");
+      }
+      return await gasPost("request_password_reset", { email });
+    },
+
+    async confirmPasswordReset(db, payload) {
+      if (this.mode === "gas") {
+        await gasPost("confirm_password_reset", {
+          email: payload.email,
+          code: payload.code,
+          newPassword: payload.newPassword
+        });
+        return db;
+      }
+      const email = String(payload.email || "").trim().toLowerCase();
+      const phoneNorm = String(payload.phone || "").replace(/[^0-9]/g, "");
+      const newHash = await sha256Hex(String(payload.newPassword || ""));
+      if (this.mode === "server") {
+        const res = await fetch("/api/members/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, phone: phoneNorm, newHash })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) throw new Error(json.error || "ตั้งรหัสผ่านใหม่ไม่สำเร็จ");
+        return await this.load();
+      }
+      const next = normalizeDb(db);
+      const member = next.members.find(
+        (m) =>
+          String(m.email || "").toLowerCase() === email &&
+          String(m.phone || "").replace(/[^0-9]/g, "") === phoneNorm
+      );
+      if (!member) throw new Error("ไม่พบบัญชีที่อีเมลและเบอร์โทรศัพท์ตรงกัน");
+      member.passwordHash = newHash;
+      return await this.save(next);
+    },
+
+    resizeImageFile(file, maxDim, quality) {
+      const limitDim = Number(maxDim || 1200);
+      const q = Number(quality || 0.84);
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("อ่านไฟล์รูปภาพไม่สำเร็จ"));
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          if (!/^data:image\/(jpeg|jpg|png|webp)/i.test(dataUrl) || file.type === "image/gif" || file.type === "image/svg+xml") {
+            resolve({ dataUrl, mimeType: file.type || "image/png" });
+            return;
+          }
+          const img = new Image();
+          img.onerror = () => resolve({ dataUrl, mimeType: file.type || "image/jpeg" });
+          img.onload = () => {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            if (!w || !h || (w <= limitDim && h <= limitDim && file.size <= 350 * 1024)) {
+              resolve({ dataUrl, mimeType: file.type || "image/jpeg" });
+              return;
+            }
+            const scale = Math.min(1, limitDim / Math.max(w, h));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve({ dataUrl, mimeType: file.type || "image/jpeg" });
+              return;
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const outMime = file.type === "image/png" ? "image/png" : "image/jpeg";
+            const outUrl = outMime === "image/png" ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", q);
+            resolve({ dataUrl: outUrl, mimeType: outMime });
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    },
+
+    async uploadCourseImage(fileName, mimeType, base64Data) {
+      if (this.mode !== "gas") {
+        throw new Error("ฟังก์ชันอัปโหลดขึ้น Google Drive ใช้ได้เฉพาะโหมด Google Sheets");
+      }
+      const res = await gasPost("upload_image", { fileName, mimeType, base64Data });
+      return res.url;
+    },
+
+    async getGasSchemaStatus() {
+      const res = await gasGet("schema_status");
+      if (!res || !res.ok) throw new Error((res && res.error) || "ตรวจสอบสถานะชีทไม่สำเร็จ");
+      return res;
+    },
+
+    async testGasNotification() {
+      return await gasPost("test_notification", {});
     },
 
     async resetToDefault() {

@@ -1,5 +1,16 @@
 (function () {
-  const { escapeHtml, formatMoney, formatThaiDateRange, getScheduleStatusMeta, showToast } = window.TheOneSafetyUI;
+  const {
+    escapeHtml,
+    formatMoney,
+    formatThaiDate,
+    formatThaiDateRange,
+    getScheduleStatusMeta,
+    getRosterExpiryMeta,
+    ATTENDANCE_LABELS,
+    openDialog,
+    closeDialog,
+    showToast
+  } = window.TheOneSafetyUI;
 
   const REG_STATUS_LABELS = {
     pending: "รอดำเนินการ",
@@ -10,11 +21,19 @@
 
   let activeTab = "courses";
   let adminCourseFilter = "";
+  let rosterSearchFilter = "";
+  let rosterExpiryFilter = "ALL";
+  let rosterPrefill = null;
   let editingGalleryId = null;
   let editingScheduleId = null;
   let editingCategoryId = null;
   let editingLawId = null;
+  let editingInstructorId = null;
   let editingFactorId = null;
+  let editingRosterId = null;
+  let editingRegId = null;
+  let editingMemberId = null;
+  let editingAssessmentId = null;
 
   function compressGalleryImageFile(file, isGasMode) {
     return new Promise((resolve, reject) => {
@@ -57,14 +76,20 @@
   }
 
   function updateTabCounts(db) {
-    document.getElementById("tab-count-courses").textContent = String(db.courses.length);
-    document.getElementById("tab-count-gallery").textContent = String((db.trainingGallery || []).length);
-    document.getElementById("tab-count-schedules").textContent = String(db.schedules.length);
-    document.getElementById("tab-count-categories").textContent = String(db.categories.length);
-    document.getElementById("tab-count-laws").textContent = String((db.safetyLaws || []).length);
-    document.getElementById("tab-count-factors").textContent = String((db.complianceFactors || []).length);
-    document.getElementById("tab-count-registrations").textContent = String(db.registrations.length);
-    document.getElementById("tab-count-members").textContent = String((db.members || []).length);
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(val);
+    };
+    set("tab-count-courses", db.courses.length);
+    set("tab-count-gallery", (db.trainingGallery || []).length);
+    set("tab-count-schedules", db.schedules.length);
+    set("tab-count-categories", db.categories.length);
+    set("tab-count-laws", (db.safetyLaws || []).length);
+    set("tab-count-instructors", (db.instructors || []).length);
+    set("tab-count-factors", (db.complianceFactors || []).length);
+    set("tab-count-registrations", db.registrations.length);
+    set("tab-count-roster", (db.roster || []).length);
+    set("tab-count-members", (db.members || []).length);
   }
 
   function renderCoursesTab(db) {
@@ -77,12 +102,20 @@
     const rows = list
       .map((c) => {
         const cat = db.categories.find((ct) => ct.id === c.categoryId);
+        const thumb = c.imageUrl
+          ? `<img src="${escapeHtml(c.imageUrl)}" alt="" class="admin-course-thumb" referrerpolicy="no-referrer">`
+          : "";
         return `
           <tr>
             <td><strong>${escapeHtml(c.code)}</strong></td>
             <td>
-              <strong>${escapeHtml(c.title)}</strong><br>
-              <small class="muted-sub">${escapeHtml(cat ? cat.name : "-")} • ${escapeHtml(c.duration)}</small>
+              <div style="display:flex;align-items:center">
+                ${thumb}
+                <div>
+                  <strong>${escapeHtml(c.title)}</strong><br>
+                  <small class="muted-sub">${escapeHtml(cat ? cat.name : "-")} • ${escapeHtml(c.duration)}</small>
+                </div>
+              </div>
             </td>
             <td>${formatMoney(c.pricePublic)} บ.</td>
             <td>${(c.formats || []).map((f) => `<span class="badge">${escapeHtml(f)}</span>`).join(" ")}</td>
@@ -145,7 +178,7 @@
         return `
           <tr>
             <td>
-              <img class="admin-gallery-thumb" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title || "")}">
+              <img class="admin-gallery-thumb" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title || "")}" referrerpolicy="no-referrer">
             </td>
             <td>
               <strong>#${Number(item.order || idx + 1)}</strong>
@@ -462,6 +495,22 @@
   }
 
   function renderRegistrationsTab(db) {
+    const editingReg = editingRegId ? db.registrations.find((r) => r.id === editingRegId) : null;
+    const courseOptions = db.courses
+      .map((c) => `<option value="${escapeHtml(c.id)}" ${editingReg && editingReg.courseId === c.id ? "selected" : ""}>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+      .join("");
+    const scheduleOptions = [
+      `<option value="">-- ไม่ระบุรอบ / กำหนดเอง --</option>`,
+      ...db.schedules
+        .slice()
+        .sort((a, b) => a.startDate.localeCompare(b.startDate))
+        .map((sch) => {
+          const c = db.courses.find((crs) => crs.id === sch.courseId);
+          const label = `${c ? c.code + " • " : ""}${formatThaiDateRange(sch.startDate, sch.endDate)} (${sch.province})`;
+          return `<option value="${escapeHtml(sch.id)}" ${editingReg && editingReg.scheduleId === sch.id ? "selected" : ""}>${escapeHtml(label)}</option>`;
+        })
+    ].join("");
+
     const rows = db.registrations
       .map((reg) => {
         const statusOpts = Object.keys(REG_STATUS_LABELS)
@@ -475,7 +524,8 @@
               <small>${escapeHtml(reg.phone)} ${reg.email ? "• " + escapeHtml(reg.email) : ""}</small>
             </td>
             <td>
-              <span class="badge">${escapeHtml(reg.type)}</span> <strong>${Number(reg.seats)} ท่าน</strong><br>
+              <span class="badge">${escapeHtml(reg.type)}</span> <strong>${Number(reg.seats)} ท่าน</strong>
+              ${reg.bookingRef ? `<br><small style="color:var(--color-accent);font-weight:600">${escapeHtml(reg.bookingRef)}</small>` : ""}<br>
               <span>${escapeHtml(reg.courseTitle)}</span><br>
               <small class="muted-sub">${escapeHtml(reg.scheduleLabel || "-")}</small>
             </td>
@@ -486,13 +536,84 @@
               </select>
             </td>
             <td>
-              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-reg" data-id="${escapeHtml(reg.id)}">ลบ</button>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-reg" data-id="${escapeHtml(reg.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="reg-to-roster" data-id="${escapeHtml(reg.id)}">+ Roster</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-reg" data-id="${escapeHtml(reg.id)}">ลบ</button>
+              </div>
             </td>
           </tr>`;
       })
       .join("");
 
     return `
+      <div class="admin-card">
+        <h3>${editingReg ? "แก้ไขข้อมูลผู้สมัคร / ขอใบเสนอราคา" : "เพิ่มรายการผู้สมัคร / ขอใบเสนอราคา (โดย Admin)"}</h3>
+        <form id="admin-reg-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingReg ? editingReg.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-type">รูปแบบ <span class="req">*</span></label>
+              <select id="adm-reg-type" name="type">
+                <option value="Public" ${!editingReg || editingReg.type === "Public" ? "selected" : ""}>Public</option>
+                <option value="In-House" ${editingReg && editingReg.type === "In-House" ? "selected" : ""}>In-House</option>
+                <option value="Online" ${editingReg && editingReg.type === "Online" ? "selected" : ""}>Online</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-seats">จำนวนท่าน <span class="req">*</span></label>
+              <input id="adm-reg-seats" name="seats" type="number" min="1" max="500" required value="${Number(editingReg ? editingReg.seats : 1)}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-course">หลักสูตร <span class="req">*</span></label>
+              <select id="adm-reg-course" name="courseId" required>${courseOptions}</select>
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-schedule">รอบอบรม</label>
+              <select id="adm-reg-schedule" name="scheduleId">${scheduleOptions}</select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-fullname">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
+              <input id="adm-reg-fullname" name="fullName" type="text" required value="${escapeHtml(editingReg ? editingReg.fullName : "")}" placeholder="เช่น คุณสมชาย ใจดี">
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-company">บริษัท / หน่วยงาน</label>
+              <input id="adm-reg-company" name="company" type="text" value="${escapeHtml(editingReg ? (editingReg.company || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+              <input id="adm-reg-phone" name="phone" type="tel" required value="${escapeHtml(editingReg ? (editingReg.phone || "") : "")}" placeholder="08X-XXX-XXXX">
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-email">อีเมล</label>
+              <input id="adm-reg-email" name="email" type="email" value="${escapeHtml(editingReg ? (editingReg.email || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-reg-status">สถานะติดตาม</label>
+              <select id="adm-reg-status" name="status">
+                ${Object.keys(REG_STATUS_LABELS).map((k) => `<option value="${k}" ${(editingReg ? editingReg.status : "pending") === k ? "selected" : ""}>${REG_STATUS_LABELS[k]}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adm-reg-notes">หมายเหตุ</label>
+              <input id="adm-reg-notes" name="notes" type="text" value="${escapeHtml(editingReg ? (editingReg.notes || "") : "")}" placeholder="หมายเหตุเพิ่มเติม...">
+            </div>
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${editingReg ? "บันทึกการแก้ไขรายการ" : "+ เพิ่มรายการลงทะเบียน"}</button>
+            ${editingReg ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-reg">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
       <div class="admin-toolbar">
         <strong>รายการลงทะเบียนและขอใบเสนอราคาทั้งหมด (${db.registrations.length} รายการ)</strong>
         <button type="button" class="btn btn-navy btn-sm" data-admin-action="export-reg-csv">ส่งออกเป็น CSV (Excel)</button>
@@ -505,7 +626,7 @@
               <th>หลักสูตร &amp; รอบอบรม</th>
               <th>หมายเหตุ</th>
               <th>สถานะติดตาม</th>
-              <th>ลบ</th>
+              <th>จัดการ</th>
             </tr>
           </thead>
           <tbody>${rows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีรายการลงทะเบียน</td></tr>`}</tbody>
@@ -520,6 +641,7 @@
     { key: "schedule", label: "ตารางอบรมประจำเดือน", desc: "เมนูด้านบน ลิงก์ดูทั้งหมด และตารางรอบอบรม" },
     { key: "assessment", label: "ประเมินกฎหมายโรงงาน", desc: "เมนูด้านบน ปุ่มใน Hero และแบบทดสอบประเมินโรงงาน" },
     { key: "laws", label: "ค้นหากฎหมาย", desc: "เมนูด้านบน ลิงก์ใน Hero และคลังสืบค้นกฎหมาย" },
+    { key: "instructors", label: "ประวัติผู้สอน", desc: "เมนูด้านบน และการ์ดแนะนำทีมวิทยากรผู้เชี่ยวชาญ" },
     { key: "inhouse", label: "บริการ In-House & ลดหย่อนภาษี", desc: "แบนเนอร์แนะนำการจัดอบรมภายในองค์กร" },
     { key: "contact", label: "ติดต่อเรา (Footer)", desc: "เมนูด้านบน และข้อมูลที่อยู่/เบอร์โทรด้านล่าง" },
     { key: "headerRegister", label: "ปุ่ม \"สมัครอบรม / ขอใบเสนอราคา\"", desc: "ปุ่ม CTA บนแถบเมนูนำทางหลัก" },
@@ -530,13 +652,14 @@
   ];
 
   function renderSettingsTab(db) {
-    const s = db.siteSettings;
+    const s = db.siteSettings || {};
     const vm = Object.assign({
       gallery: true,
       courses: true,
       schedule: true,
       assessment: true,
       laws: true,
+      instructors: true,
       inhouse: true,
       contact: true,
       headerRegister: true,
@@ -606,6 +729,8 @@
       )
       .join("");
 
+    const currentLogo = s.logoUrl || "assets/the-one-logo.jpg";
+
     return `
       <div class="admin-card">
         <h3>จัดการเลขที่ใบอนุญาตและการรับรอง (${licensesList.length} รายการ • เพิ่มได้ไม่จำกัด)</h3>
@@ -650,9 +775,22 @@
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="set-logo-url">ที่อยู่ไฟล์ / URL โลโก้บริษัท</label>
-            <input id="set-logo-url" name="logoUrl" type="text" value="${escapeHtml(s.logoUrl || "assets/the-one-logo.jpg")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-logo-url">ที่อยู่ไฟล์ / URL โลโก้บริษัท</label>
+              <input id="set-logo-url" name="logoUrl" type="text" value="${escapeHtml(currentLogo)}">
+            </div>
+            <div class="form-group">
+              <label for="set-logo-file">หรืออัปโหลดรูปโลโก้จากเครื่อง</label>
+              <input id="set-logo-file" type="file" accept="image/*">
+            </div>
+          </div>
+          <div class="image-preview-box image-preview-box--logo">
+            <img id="set-logo-preview" src="${escapeHtml(currentLogo)}" alt="ตัวอย่างโลโก้" referrerpolicy="no-referrer">
+            <div class="image-preview-actions">
+              <span id="set-logo-status" class="muted-note">ตัวอย่างโลโก้ที่จะแสดงบนแถบเมนูและปุ่มมุมขวาล่าง</span>
+              <button type="button" class="btn btn-outline btn-sm" data-admin-action="reset-logo">ใช้โลโก้เริ่มต้น</button>
+            </div>
           </div>
 
           <div class="form-group">
@@ -720,8 +858,44 @@
           </div>
 
           <div class="form-group">
+            <label><input type="checkbox" name="floatingLogoEnabled" ${s.floatingLogoEnabled !== false ? "checked" : ""}> แสดงปุ่มโลโก้ลอยมุมขวาล่าง (ลิงก์ไป Facebook)</label>
+          </div>
+
+          <div class="form-group">
             <label for="set-address">ที่อยู่ศูนย์ฝึกอบรม</label>
             <textarea id="set-address" name="address" rows="2">${escapeHtml(s.address)}</textarea>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--color-border);margin:0.5rem 0">
+          <h4 style="margin:0;color:var(--color-navy)">ตั้งค่าการแจ้งเตือนเมื่อมีผู้สมัครอบรม (ใช้ร่วมกับ Google Sheets Backend)</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-notify-email">อีเมลรับแจ้งเตือนทีมงาน</label>
+              <input id="set-notify-email" name="notifyEmail" type="email" value="${escapeHtml(s.notifyEmail || s.email || "")}" placeholder="team@company.com">
+            </div>
+            <div class="form-group" style="align-self:end">
+              <label><input type="checkbox" name="sendCustomerEmail" ${s.sendCustomerEmail !== false ? "checked" : ""}> ส่งอีเมลยืนยันคำขอให้ลูกค้าอัตโนมัติ (MailApp)</label>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-tg-token">Telegram Bot Token (ไม่บังคับ)</label>
+              <input id="set-tg-token" name="notifyTelegramToken" type="text" value="${escapeHtml(s.notifyTelegramToken || "")}" placeholder="123456:ABC-DEF...">
+            </div>
+            <div class="form-group">
+              <label for="set-tg-chat">Telegram Chat ID</label>
+              <input id="set-tg-chat" name="notifyTelegramChatId" type="text" value="${escapeHtml(s.notifyTelegramChatId || "")}" placeholder="-100123456789">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-line-token">LINE Messaging API Channel Access Token (ไม่บังคับ)</label>
+              <input id="set-line-token" name="notifyLineToken" type="text" value="${escapeHtml(s.notifyLineToken || "")}" placeholder="Channel Access Token">
+            </div>
+            <div class="form-group">
+              <label for="set-line-target">LINE User / Group ID เป้าหมาย</label>
+              <input id="set-line-target" name="notifyLineTargetId" type="text" value="${escapeHtml(s.notifyLineTargetId || "")}" placeholder="Uxxxx / Cxxxx">
+            </div>
           </div>
 
           <div class="form-group">
@@ -734,8 +908,9 @@
             </div>
           </div>
 
-          <div>
+          <div class="inline-actions">
             <button type="submit" class="btn btn-accent">บันทึกการตั้งค่าเว็บไซต์</button>
+            ${window.TheOneSafetyStorage.mode === "gas" ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="test-gas-notify">ทดสอบส่งแจ้งเตือน (Email / Telegram / LINE)</button>` : ""}
           </div>
         </form>
       </div>
@@ -773,8 +948,13 @@
           <div class="inline-actions">
             <button type="submit" class="btn btn-navy btn-sm">บันทึกการเชื่อมต่อและโหลดข้อมูลใหม่</button>
             <button type="button" class="btn btn-accent btn-sm" data-admin-action="sync-to-gas">ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets</button>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-action="check-gas-status">ตรวจสอบสถานะชีท</button>
+            <button type="button" class="btn btn-outline btn-sm" data-admin-action="copy-gas-config">คัดลอกโค้ดสำหรับ config.js</button>
           </div>
         </form>
+        <div id="gas-status-box" style="margin-top:0.75rem;font-size:0.85rem;color:var(--color-muted)">
+          <span>เคล็ดลับ: เมื่ออัปเดต <code>gas/Code.gs</code> แล้ว ให้รันฟังก์ชัน <code>setupDatabase</code> ใน Google Apps Script เพื่อสร้างแท็บชีทให้ครบทั้งหมด</span>
+        </div>
       </div>
 
       <div class="admin-card">
@@ -892,6 +1072,199 @@
     `;
   }
 
+  function updateInstructorPhotoPreview(url, statusText) {
+    const wrap = document.getElementById("ins-photo-preview-wrap");
+    const img = document.getElementById("ins-photo-preview");
+    const status = document.getElementById("ins-photo-status");
+    const clean = String(url || "").trim();
+    if (status && statusText !== undefined) status.textContent = statusText;
+    if (!wrap || !img) return;
+    if (clean) {
+      img.src = clean;
+      wrap.hidden = false;
+    } else {
+      img.removeAttribute("src");
+      wrap.hidden = true;
+    }
+  }
+
+  function renderCustomSectionRow(sec) {
+    const title = sec && sec.title ? sec.title : "";
+    const content = sec && sec.content ? sec.content : "";
+    return `
+      <div class="custom-section-row">
+        <div class="custom-section-row-head">
+          <input name="customSectionTitle" type="text" placeholder="ชื่อหัวข้อ เช่น ประวัติการศึกษา, รางวัล, องค์กรที่เคยบรรยาย" value="${escapeHtml(title)}">
+          <div class="custom-section-row-controls">
+            <button type="button" class="btn btn-sm btn-outline" data-admin-action="move-custom-section-up" title="เลื่อนขึ้น">↑</button>
+            <button type="button" class="btn btn-sm btn-outline" data-admin-action="move-custom-section-down" title="เลื่อนลง">↓</button>
+            <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="remove-custom-section">ลบหัวข้อ</button>
+          </div>
+        </div>
+        <textarea name="customSectionContent" rows="2" placeholder="รายละเอียด (พิมพ์เป็นย่อหน้า หรือขึ้นบรรทัดใหม่ทีละข้อก็ได้)">${escapeHtml(content)}</textarea>
+      </div>`;
+  }
+
+  function renderInstructorsTab(db) {
+    const instructors = [...(db.instructors || [])].sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    const editingIns = editingInstructorId ? instructors.find((item) => item.id === editingInstructorId) : null;
+    const isGas = window.TheOneSafetyStorage.mode === "gas";
+
+    const courseCheckboxes = db.courses
+      .map((c) => {
+        const checked = editingIns && (editingIns.courseIds || []).includes(c.id);
+        return `<label><input type="checkbox" name="insCourseIds" value="${escapeHtml(c.id)}" ${checked ? "checked" : ""}> ${escapeHtml(c.code)} — ${escapeHtml(c.title)}</label>`;
+      })
+      .join("");
+
+    const rows = instructors
+      .map((ins) => {
+        const isActive = ins.active !== false;
+        const thumb = ins.photoUrl
+          ? `<img src="${escapeHtml(ins.photoUrl)}" alt="${escapeHtml(ins.name)}" class="admin-course-thumb" referrerpolicy="no-referrer">`
+          : `<span class="badge badge-subtle">ผู้สอน</span>`;
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.65rem">
+                ${thumb}
+                <div>
+                  <strong>${escapeHtml(ins.name)}</strong><br>
+                  <small class="muted-sub">${escapeHtml(ins.title || "-")}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span>${escapeHtml(ins.licenseNo || "-")}</span><br>
+              <small class="muted-sub">ลำดับ ${Number(ins.order || 1)} • ${Number(ins.experienceYears || 0)}+ ปี</small>
+            </td>
+            <td>
+              <span>${(ins.courseIds || []).length} หลักสูตร</span><br>
+              <small class="muted-sub">${(ins.customSections || []).length} หัวข้อเพิ่มเติม</small>
+            </td>
+            <td><span class="badge ${isActive ? "badge-teal" : "badge-danger"}">${isActive ? "แสดง" : "ซ่อน"}</span></td>
+            <td>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-instructor" data-id="${escapeHtml(ins.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="toggle-instructor" data-id="${escapeHtml(ins.id)}">${isActive ? "ซ่อน" : "แสดง"}</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-instructor" data-id="${escapeHtml(ins.id)}">ลบ</button>
+              </div>
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    const currentPhoto = editingIns ? editingIns.photoUrl || "" : "";
+    const editingCustomSections = editingIns && Array.isArray(editingIns.customSections) ? editingIns.customSections : [];
+    const customSectionRowsHtml = editingCustomSections.length
+      ? editingCustomSections.map((sec) => renderCustomSectionRow(sec)).join("")
+      : `<p class="custom-sections-empty muted-sub">ยังไม่มีหัวข้อเพิ่มเติม กดปุ่มด้านบนเพื่อเพิ่มหัวข้อใหม่ได้ตามต้องการ</p>`;
+
+    return `
+      <div class="admin-card">
+        <h3>${editingIns ? "แก้ไขข้อมูลผู้สอน / วิทยากร" : "เพิ่มประวัติผู้สอน / วิทยากรใหม่"}</h3>
+        <form id="admin-instructor-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingIns ? editingIns.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ins-name">ชื่อ-นามสกุล / ตำแหน่งเรียก <span class="req">*</span></label>
+              <input id="ins-name" name="name" type="text" required placeholder="เช่น อาจารย์อรรถพล สุขสวัสดิ์" value="${escapeHtml(editingIns ? editingIns.name : "")}">
+            </div>
+            <div class="form-group">
+              <label for="ins-title">ตำแหน่ง / ความเชี่ยวชาญหลัก <span class="req">*</span></label>
+              <input id="ins-title" name="title" type="text" required placeholder="เช่น วิทยากรผู้เชี่ยวชาญ จป.วิชาชีพ และกฎหมายความปลอดภัย" value="${escapeHtml(editingIns ? (editingIns.title || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ins-license">เลขขึ้นทะเบียนวิทยากร / คุณวุฒิ</label>
+              <input id="ins-license" name="licenseNo" type="text" placeholder="เช่น ทะเบียนวิทยากร กรมสวัสดิการฯ" value="${escapeHtml(editingIns ? (editingIns.licenseNo || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="ins-exp">ประสบการณ์ (ปี)</label>
+              <input id="ins-exp" name="experienceYears" type="number" min="0" value="${Number(editingIns ? editingIns.experienceYears || 0 : 10)}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ins-specialty">สายงานที่เชี่ยวชาญ (Specialty)</label>
+              <input id="ins-specialty" name="specialty" type="text" placeholder="เช่น จป.หัวหน้างาน / คปอ. / กฎหมายความปลอดภัย" value="${escapeHtml(editingIns ? (editingIns.specialty || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="ins-order">ลำดับการแสดงผล</label>
+              <input id="ins-order" name="order" type="number" min="1" value="${Number(editingIns ? editingIns.order || 1 : instructors.length + 1)}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ins-bio">ประวัติและประสบการณ์โดยย่อ</label>
+              <textarea id="ins-bio" name="bio" rows="3">${escapeHtml(editingIns ? (editingIns.bio || "") : "")}</textarea>
+            </div>
+            <div class="form-group">
+              <label for="ins-certs">วุฒิบัตร / ใบรับรอง (แยกบรรทัดละ 1 รายการ)</label>
+              <textarea id="ins-certs" name="certifications" rows="3">${escapeHtml(editingIns ? (editingIns.certifications || []).join("\n") : "")}</textarea>
+            </div>
+          </div>
+          <div class="form-group custom-sections-builder">
+            <div class="custom-sections-top">
+              <div>
+                <label>หัวข้อประวัติเพิ่มเติม (Admin กำหนดชื่อหัวข้อและเนื้อหาเองได้ไม่จำกัด)</label>
+                <small class="muted-sub">เลือกตัวอย่างหัวข้อด่วน หรือกด "+ เพิ่มหัวข้อใหม่" เพื่อตั้งชื่อหัวข้อเองตามที่ต้องการ</small>
+              </div>
+              <button type="button" class="btn btn-accent btn-sm" data-admin-action="add-custom-section" data-preset="">+ เพิ่มหัวข้อใหม่</button>
+            </div>
+            <div class="custom-preset-bar">
+              <button type="button" class="custom-preset-btn" data-admin-action="add-custom-section" data-preset="ประวัติการศึกษา">+ ประวัติการศึกษา</button>
+              <button type="button" class="custom-preset-btn" data-admin-action="add-custom-section" data-preset="ผลงานและองค์กรที่เคยบรรยาย">+ องค์กรที่เคยบรรยาย</button>
+              <button type="button" class="custom-preset-btn" data-admin-action="add-custom-section" data-preset="รางวัลและการรับรอง">+ รางวัล / ผลงานเด่น</button>
+              <button type="button" class="custom-preset-btn" data-admin-action="add-custom-section" data-preset="ภาษาที่ใช้บรรยาย">+ ภาษาที่ใช้บรรยาย</button>
+            </div>
+            <div id="ins-custom-sections-list" class="custom-sections-list">${customSectionRowsHtml}</div>
+          </div>
+          <div class="form-group">
+            <label for="ins-photo-url">รูปถ่ายผู้สอน (อัปโหลดจากเครื่อง หรือวาง URL)</label>
+            <div class="upload-row">
+              <input id="ins-photo-url" name="photoUrl" type="text" placeholder="https://... (หรือเลือกไฟล์รูปภาพด้านขวา)" value="${escapeHtml(currentPhoto)}">
+              <label class="btn btn-outline btn-sm" for="ins-photo-file">อัปโหลดรูปผู้สอน</label>
+              <input id="ins-photo-file" type="file" accept="image/*" hidden>
+            </div>
+            <small id="ins-photo-status" class="muted-sub">${isGas ? "โหมด Google Sheets: รูปที่อัปโหลดจะบันทึกลง Google Drive อัตโนมัติ" : "โหมดออฟไลน์/เซิร์ฟเวอร์: ระบบย่อขนาดรูปภาพให้เหมาะกับการจัดเก็บอัตโนมัติ"}</small>
+            <div id="ins-photo-preview-wrap" class="image-preview-box" ${currentPhoto ? "" : "hidden"}>
+              <img id="ins-photo-preview" src="${escapeHtml(currentPhoto)}" alt="ตัวอย่างรูปผู้สอน" referrerpolicy="no-referrer">
+              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="clear-instructor-photo">ลบรูปผู้สอน</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>หลักสูตรที่รับผิดชอบสอน</label>
+            <div class="checkbox-row checkbox-scroll-box">${courseCheckboxes}</div>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" name="active" ${!editingIns || editingIns.active !== false ? "checked" : ""}> แสดงบนหน้าเว็บไซต์ (Active)</label>
+          </div>
+          <div class="inline-actions">
+            <button id="ins-submit-btn" type="submit" class="btn btn-accent btn-sm">${editingIns ? "บันทึกประวัติผู้สอน" : "+ เพิ่มประวัติผู้สอน"}</button>
+            ${editingIns ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-instructor">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>วิทยากร / ตำแหน่ง</th>
+              <th>ทะเบียน &amp; ประสบการณ์</th>
+              <th>หลักสูตรที่สอน</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>${rows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีข้อมูลผู้สอน</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
   function renderFactorsTab(db) {
     const factors = db.complianceFactors || [];
     const editingFactor = editingFactorId ? factors.find((f) => f.id === editingFactorId) : null;
@@ -986,9 +1359,184 @@
     `;
   }
 
+  function renderRosterTab(db) {
+    const roster = db.roster || [];
+    const editingItem = editingRosterId ? roster.find((r) => r.id === editingRosterId) : null;
+    const formSource = editingItem || rosterPrefill || {};
+
+    const passedCount = roster.filter((r) => r.attendance === "passed").length;
+    const expiringCount = roster.filter((r) => getRosterExpiryMeta(r.expiryDate).state === "expiring").length;
+    const expiredCount = roster.filter((r) => getRosterExpiryMeta(r.expiryDate).state === "expired").length;
+
+    const q = rosterSearchFilter.trim().toLowerCase();
+    const filtered = roster.filter((r) => {
+      if (rosterExpiryFilter !== "ALL") {
+        const st = getRosterExpiryMeta(r.expiryDate).state;
+        if (st !== rosterExpiryFilter) return false;
+      }
+      if (!q) return true;
+      return `${r.fullName} ${r.company} ${r.employeeCode} ${r.courseTitle} ${r.certificateNo}`.toLowerCase().includes(q);
+    });
+
+    const courseOptions = db.courses
+      .map((c) => `<option value="${escapeHtml(c.id)}" ${formSource.courseId === c.id ? "selected" : ""}>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`)
+      .join("");
+
+    const rows = filtered
+      .map((r) => {
+        const exp = getRosterExpiryMeta(r.expiryDate);
+        const attOpts = Object.keys(ATTENDANCE_LABELS)
+          .map((k) => `<option value="${k}" ${r.attendance === k ? "selected" : ""}>${ATTENDANCE_LABELS[k].label}</option>`)
+          .join("");
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(r.fullName)}</strong>
+              ${r.employeeCode ? `<small style="color:var(--color-muted)"> (${escapeHtml(r.employeeCode)})</small>` : ""}<br>
+              <small style="color:var(--color-muted)">${escapeHtml(r.company || "-")}</small>
+            </td>
+            <td>
+              <strong>${escapeHtml(r.courseTitle || "-")}</strong><br>
+              <small style="color:var(--color-muted)">อบรม: ${escapeHtml(formatThaiDate(r.trainingDate))}</small>
+            </td>
+            <td>
+              <select class="select-input" data-admin-action="roster-attendance" data-id="${escapeHtml(r.id)}">${attOpts}</select>
+            </td>
+            <td>
+              <strong>${escapeHtml(r.certificateNo || "-")}</strong><br>
+              <small style="color:var(--color-muted)">ออก: ${escapeHtml(formatThaiDate(r.issuedDate))}</small>
+            </td>
+            <td>
+              ${r.expiryDate ? `${escapeHtml(formatThaiDate(r.expiryDate))}<br>` : ""}
+              <span class="${exp.cls}">${exp.label}</span>
+            </td>
+            <td>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-roster" data-id="${escapeHtml(r.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-roster" data-id="${escapeHtml(r.id)}">ลบ</button>
+              </div>
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    return `
+      <div class="roster-kpi-grid" style="margin-bottom:1rem">
+        <div class="gate-stat-pill"><strong>${roster.length} คน</strong><span>รายชื่อทั้งหมด</span></div>
+        <div class="gate-stat-pill"><strong>${passedCount} คน</strong><span>ผ่านอบรม/มีวุฒิบัตร</span></div>
+        <div class="gate-stat-pill"><strong>${expiringCount} รายการ</strong><span>ใกล้หมดอายุ (≤ 60 วัน)</span></div>
+        <div class="gate-stat-pill"><strong>${expiredCount} รายการ</strong><span>หมดอายุแล้ว/ต้องทบทวน</span></div>
+      </div>
+
+      <div class="admin-card">
+        <h3>${editingItem ? "แก้ไขข้อมูลผู้เข้าอบรม &amp; วุฒิบัตร" : "เพิ่มรายชื่อผู้เข้าอบรม (Roster)"}</h3>
+        <form id="admin-roster-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingItem ? editingItem.id : "")}">
+          <input type="hidden" name="registrationId" value="${escapeHtml(formSource.registrationId || "")}">
+          <input type="hidden" name="userId" value="${escapeHtml(formSource.userId || "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-fullname">ชื่อ-นามสกุลผู้เข้าอบรม <span class="req">*</span></label>
+              <input id="rst-fullname" name="fullName" type="text" required value="${escapeHtml(formSource.fullName || "")}" placeholder="เช่น นายสมชาย ใจดี">
+            </div>
+            <div class="form-group">
+              <label for="rst-company">บริษัท / หน่วยงาน</label>
+              <input id="rst-company" name="company" type="text" value="${escapeHtml(formSource.company || "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-empcode">รหัสพนักงาน / ตำแหน่ง</label>
+              <input id="rst-empcode" name="employeeCode" type="text" value="${escapeHtml(formSource.employeeCode || "")}" placeholder="เช่น EMP-001">
+            </div>
+            <div class="form-group">
+              <label for="rst-phone">เบอร์โทร / อีเมล</label>
+              <input id="rst-phone" name="phone" type="text" value="${escapeHtml(formSource.phone || "")}" placeholder="08X-XXX-XXXX">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-course">หลักสูตรอบรม <span class="req">*</span></label>
+              <select id="rst-course" name="courseId" required>${courseOptions}</select>
+            </div>
+            <div class="form-group">
+              <label for="rst-traindate">วันที่อบรม</label>
+              <input id="rst-traindate" name="trainingDate" type="date" value="${escapeHtml(formSource.trainingDate || "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-att">สถานะการเข้าอบรม</label>
+              <select id="rst-att" name="attendance">
+                ${Object.keys(ATTENDANCE_LABELS)
+                  .map((k) => `<option value="${k}" ${(formSource.attendance || "registered") === k ? "selected" : ""}>${ATTENDANCE_LABELS[k].label}</option>`)
+                  .join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rst-cert">เลขที่วุฒิบัตร</label>
+              <input id="rst-cert" name="certificateNo" type="text" value="${escapeHtml(formSource.certificateNo || "")}" placeholder="เช่น THO-2569-001">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rst-issued">วันที่ออกวุฒิบัตร</label>
+              <input id="rst-issued" name="issuedDate" type="date" value="${escapeHtml(formSource.issuedDate || "")}">
+            </div>
+            <div class="form-group">
+              <label for="rst-expiry">วันหมดอายุ / กำหนดทบทวน</label>
+              <input id="rst-expiry" name="expiryDate" type="date" value="${escapeHtml(formSource.expiryDate || "")}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rst-notes">หมายเหตุ</label>
+            <input id="rst-notes" name="notes" type="text" value="${escapeHtml(formSource.notes || "")}" placeholder="เช่น บทบาทในที่อับอากาศ, รอบทบทวน 1 ปี">
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${editingItem ? "บันทึกการแก้ไข" : "+ เพิ่มรายชื่อผู้เข้าอบรม"}</button>
+            ${(editingItem || rosterPrefill) ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-roster">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
+      <div class="admin-toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;flex:1">
+          <div class="search-box search-box-compact">
+            <input id="admin-roster-search" type="search" value="${escapeHtml(rosterSearchFilter)}" placeholder="ค้นหาชื่อ, บริษัท, เลขที่วุฒิบัตร...">
+          </div>
+          <select id="admin-roster-expiry-filter" class="select-input">
+            <option value="ALL" ${rosterExpiryFilter === "ALL" ? "selected" : ""}>ทุกสถานะวันหมดอายุ</option>
+            <option value="expiring" ${rosterExpiryFilter === "expiring" ? "selected" : ""}>ใกล้หมดอายุ (≤ 60 วัน)</option>
+            <option value="expired" ${rosterExpiryFilter === "expired" ? "selected" : ""}>หมดอายุแล้ว</option>
+            <option value="valid" ${rosterExpiryFilter === "valid" ? "selected" : ""}>ปกติ</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-navy btn-sm" data-admin-action="export-roster-csv">ส่งออก Roster CSV (Excel)</button>
+      </div>
+
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ผู้เข้าอบรม / บริษัท</th>
+              <th>หลักสูตร &amp; วันอบรม</th>
+              <th>สถานะเข้าเรียน</th>
+              <th>วุฒิบัตร</th>
+              <th>วันหมดอายุ / ทบทวน</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>${rows || `<tr><td colspan="6" class="table-empty-cell">ยังไม่มีข้อมูลรายชื่อผู้เข้าอบรม</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
   function renderMembersTab(db) {
     const members = db.members || [];
     const assessments = db.assessments || [];
+    const editingMem = editingMemberId ? members.find((m) => m.id === editingMemberId) : null;
+    const editingAsm = editingAssessmentId ? assessments.find((a) => a.id === editingAssessmentId) : null;
 
     const memberRows = members
       .map(
@@ -999,9 +1547,10 @@
             <td>${escapeHtml(m.phone)}</td>
             <td>${escapeHtml(String(m.createdAt || "").slice(0, 10))}</td>
             <td>
-              ${m.role === "admin"
-                ? `<span class="badge badge-teal">Admin</span>`
-                : `<button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-member" data-id="${escapeHtml(m.id)}">ลบ</button>`}
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-member" data-id="${escapeHtml(m.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-member" data-id="${escapeHtml(m.id)}">ลบ</button>
+              </div>
             </td>
           </tr>`
       )
@@ -1017,13 +1566,51 @@
             <td>${escapeHtml(a.coursesSummary || "-")}</td>
             <td>${escapeHtml(String(a.createdAt || "").slice(0, 10))}</td>
             <td>
-              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-assessment" data-id="${escapeHtml(a.id)}">ลบ</button>
+              <div class="admin-actions-cell">
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-assessment" data-id="${escapeHtml(a.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-assessment" data-id="${escapeHtml(a.id)}">ลบ</button>
+              </div>
             </td>
           </tr>`
       )
       .join("");
 
     return `
+      <div class="admin-card">
+        <h3>${editingMem ? "แก้ไขข้อมูลสมาชิกสถานประกอบการ" : "เพิ่มสมาชิกสถานประกอบการใหม่ (โดย Admin)"}</h3>
+        <form id="admin-member-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingMem ? editingMem.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-mem-name">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
+              <input id="adm-mem-name" name="fullName" type="text" required value="${escapeHtml(editingMem ? editingMem.fullName : "")}" placeholder="เช่น คุณสมชาย ใจดี">
+            </div>
+            <div class="form-group">
+              <label for="adm-mem-company">ชื่อบริษัท / สถานประกอบการ</label>
+              <input id="adm-mem-company" name="company" type="text" value="${escapeHtml(editingMem ? (editingMem.company || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-mem-email">อีเมล (ใช้เข้าสู่ระบบ) <span class="req">*</span></label>
+              <input id="adm-mem-email" name="email" type="email" required value="${escapeHtml(editingMem ? editingMem.email : "")}" placeholder="name@company.co.th">
+            </div>
+            <div class="form-group">
+              <label for="adm-mem-phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+              <input id="adm-mem-phone" name="phone" type="tel" required value="${escapeHtml(editingMem ? (editingMem.phone || "") : "")}" placeholder="08X-XXX-XXXX">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adm-mem-pw">${editingMem ? "ตั้งรหัสผ่านใหม่ (เว้นว่างหากไม่ต้องการเปลี่ยน)" : "รหัสผ่านเริ่มต้น (อย่างน้อย 6 ตัวอักษร) *"}</label>
+            <input id="adm-mem-pw" name="password" type="password" minlength="6" ${editingMem ? "" : "required"} placeholder="${editingMem ? "เว้นว่างถ้าคงรหัสผ่านเดิม" : "ตั้งรหัสผ่านอย่างน้อย 6 ตัวอักษร"}">
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${editingMem ? "บันทึกข้อมูลสมาชิก" : "+ เพิ่มสมาชิกใหม่"}</button>
+            ${editingMem ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-member">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+      </div>
+
       <div class="admin-card">
         <h3>รายชื่อสมาชิกที่ลงทะเบียน (${members.length} ราย)</h3>
         <div class="table-card">
@@ -1040,6 +1627,55 @@
             <tbody>${memberRows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`}</tbody>
           </table>
         </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>${editingAsm ? "แก้ไขประวัติผลประเมินโรงงาน" : "เพิ่มบันทึกผลประเมินโรงงาน (โดย Admin)"}</h3>
+        <form id="admin-assessment-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(editingAsm ? editingAsm.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-asm-company">ชื่อบริษัท / โรงงาน <span class="req">*</span></label>
+              <input id="adm-asm-company" name="company" type="text" required value="${escapeHtml(editingAsm ? (editingAsm.company || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="adm-asm-name">ชื่อผู้ติดต่อ <span class="req">*</span></label>
+              <input id="adm-asm-name" name="fullName" type="text" required value="${escapeHtml(editingAsm ? (editingAsm.fullName || "") : "")}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-asm-phone">เบอร์โทรศัพท์</label>
+              <input id="adm-asm-phone" name="phone" type="tel" value="${escapeHtml(editingAsm ? (editingAsm.phone || "") : "")}">
+            </div>
+            <div class="form-group">
+              <label for="adm-asm-btype">ประเภทกิจการ (บัญชี จป.)</label>
+              <select id="adm-asm-btype" name="businessType">
+                <option value="1" ${editingAsm && String(editingAsm.businessType) === "1" ? "selected" : ""}>บัญชี 1 (เสี่ยงสูง)</option>
+                <option value="2" ${!editingAsm || String(editingAsm.businessType) === "2" ? "selected" : ""}>บัญชี 2 (เสี่ยงปานกลาง)</option>
+                <option value="3" ${editingAsm && String(editingAsm.businessType) === "3" ? "selected" : ""}>บัญชี 3 (บริการทั่วไป)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="adm-asm-headcount">จำนวนลูกจ้าง (คน)</label>
+              <input id="adm-asm-headcount" name="headcount" type="number" min="1" value="${Number(editingAsm ? editingAsm.headcount : 30)}">
+            </div>
+            <div class="form-group">
+              <label for="adm-asm-laws">กฎหมายที่เข้าข่าย</label>
+              <input id="adm-asm-laws" name="lawsSummary" type="text" value="${escapeHtml(editingAsm ? (editingAsm.lawsSummary || "") : "")}" placeholder="เช่น จป.2565, ที่อับอากาศ 2562">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adm-asm-courses">หลักสูตรที่แนะนำ</label>
+            <input id="adm-asm-courses" name="coursesSummary" type="text" value="${escapeHtml(editingAsm ? (editingAsm.coursesSummary || "") : "")}" placeholder="เช่น SS-JP01, SS-CF01">
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${editingAsm ? "บันทึกผลประเมิน" : "+ เพิ่มบันทึกผลประเมิน"}</button>
+            ${editingAsm ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-assessment">ยกเลิก</button>` : ""}
+          </div>
+        </form>
       </div>
 
       <div class="admin-card">
@@ -1128,7 +1764,7 @@
     menusForm.dataset.bound = "1";
 
     menusForm.addEventListener("change", (e) => {
-      const cb = e.target.closest('input[data-menu-toggle]');
+      const cb = e.target.closest("input[data-menu-toggle]");
       if (!cb) return;
       const card = cb.closest(".admin-menu-toggle-card");
       if (!card) return;
@@ -1310,8 +1946,10 @@
     else if (activeTab === "schedules") body.innerHTML = renderSchedulesTab(db);
     else if (activeTab === "categories") body.innerHTML = renderCategoriesTab(db);
     else if (activeTab === "laws") body.innerHTML = renderLawsTab(db);
+    else if (activeTab === "instructors") body.innerHTML = renderInstructorsTab(db);
     else if (activeTab === "factors") body.innerHTML = renderFactorsTab(db);
     else if (activeTab === "registrations") body.innerHTML = renderRegistrationsTab(db);
+    else if (activeTab === "roster") body.innerHTML = renderRosterTab(db);
     else if (activeTab === "members") body.innerHTML = renderMembersTab(db);
     else {
       body.innerHTML = renderSettingsTab(db);
@@ -1319,6 +1957,25 @@
         bindDirectLicensesFormHandler(savedGetState, savedCommitDb);
         bindDirectMenusFormHandler(savedGetState, savedCommitDb);
       }
+    }
+  }
+
+  function updateCourseImagePreview(url, statusMsg) {
+    const wrap = document.getElementById("edit-course-image-preview-wrap");
+    const img = document.getElementById("edit-course-image-preview");
+    const statusEl = document.getElementById("edit-course-image-status");
+    if (!wrap || !img) return;
+    const clean = String(url || "").trim();
+    if (!clean) {
+      wrap.hidden = true;
+      img.removeAttribute("src");
+      if (statusEl) statusEl.textContent = "ตัวอย่างรูปภาพที่จะแสดงบนการ์ดหลักสูตร";
+      return;
+    }
+    img.src = clean;
+    wrap.hidden = false;
+    if (statusEl) {
+      statusEl.textContent = statusMsg || "ตัวอย่างรูปภาพที่จะแสดงบนการ์ดหลักสูตร";
     }
   }
 
@@ -1344,8 +2001,10 @@
     document.getElementById("edit-course-audience").value = course ? (course.targetAudience || "") : "";
     document.getElementById("edit-course-syllabus").value = course ? (course.syllabus || []).join("\n") : "";
     document.getElementById("edit-course-deliverables").value = course ? (course.deliverables || []).join("\n") : "";
-    document.getElementById("edit-course-image-url").value = course ? (course.imageUrl || "") : "";
+    const existingImgUrl = course ? (course.imageUrl || "") : "";
+    document.getElementById("edit-course-image-url").value = existingImgUrl;
     document.getElementById("edit-course-image-file").value = "";
+    updateCourseImagePreview(existingImgUrl);
     document.getElementById("edit-course-active").checked = course ? course.active !== false : true;
     document.getElementById("edit-course-featured").checked = course ? Boolean(course.featured) : false;
 
@@ -1354,7 +2013,7 @@
       cb.checked = formats.includes(cb.value);
     });
 
-    document.getElementById("course-editor-dialog").showModal();
+    openDialog("course-editor-dialog");
   }
 
   function downloadFile(filename, content, mimeType) {
@@ -1383,18 +2042,57 @@
       });
     });
 
-    document.getElementById("edit-course-image-file").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (file.size > 900 * 1024) {
-        showToast("รูปภาพมีขนาดใหญ่กว่า 900KB อาจทำให้การบันทึกช้า", "error");
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("edit-course-image-url").value = String(reader.result || "");
-      };
-      reader.readAsDataURL(file);
-    });
+    const courseImageUrlInput = document.getElementById("edit-course-image-url");
+    const courseImageFileInput = document.getElementById("edit-course-image-file");
+    const courseSubmitBtn = document.getElementById("course-editor-submit-btn");
+    const clearCourseImgBtn = document.getElementById("clear-course-image-btn");
+
+    if (courseImageUrlInput) {
+      courseImageUrlInput.addEventListener("input", () => {
+        updateCourseImagePreview(courseImageUrlInput.value);
+      });
+    }
+    if (clearCourseImgBtn) {
+      clearCourseImgBtn.addEventListener("click", () => {
+        courseImageUrlInput.value = "";
+        courseImageFileInput.value = "";
+        updateCourseImagePreview("");
+        showToast("ลบรูปภาพออกจากหลักสูตรนี้แล้ว (กดบันทึกเพื่อยืนยัน)");
+      });
+    }
+
+    if (courseImageFileInput) {
+      courseImageFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const isGas = window.TheOneSafetyStorage.mode === "gas";
+        try {
+          const resized = await window.TheOneSafetyStorage.resizeImageFile(file, 1200, 0.84);
+          updateCourseImagePreview(resized.dataUrl, isGas ? "กำลังอัปโหลดรูปขึ้น Google Drive..." : "เตรียมรูปภาพเรียบร้อยแล้ว");
+          if (isGas) {
+            if (courseSubmitBtn) {
+              courseSubmitBtn.disabled = true;
+              courseSubmitBtn.textContent = "กำลังอัปโหลดรูป...";
+            }
+            const driveUrl = await window.TheOneSafetyStorage.uploadCourseImage(file.name, resized.mimeType, resized.dataUrl);
+            courseImageUrlInput.value = driveUrl;
+            updateCourseImagePreview(driveUrl, "อัปโหลดขึ้น Google Drive สำเร็จแล้ว");
+            showToast("อัปโหลดรูปภาพขึ้น Google Drive เรียบร้อยแล้ว");
+          } else {
+            courseImageUrlInput.value = resized.dataUrl;
+            showToast("แนบรูปภาพเรียบร้อยแล้ว (กดบันทึกข้อมูลหลักสูตรเพื่อยืนยัน)");
+          }
+        } catch (err) {
+          showToast(`แนบรูปภาพไม่สำเร็จ: ${err.message}`, "error");
+          updateCourseImagePreview(courseImageUrlInput.value, "อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่");
+        } finally {
+          if (courseSubmitBtn) {
+            courseSubmitBtn.disabled = false;
+            courseSubmitBtn.textContent = "บันทึกข้อมูลหลักสูตร";
+          }
+        }
+      });
+    }
 
     document.getElementById("course-editor-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1428,7 +2126,7 @@
 
       try {
         await commitDb(nextDb);
-        editorDialog.close();
+        closeDialog(editorDialog);
         if (consoleDialog.open) renderAdminConsole(getState().db);
         showToast(existingId ? "อัปเดตหลักสูตรเรียบร้อยแล้ว" : "เพิ่มหลักสูตรใหม่เรียบร้อยแล้ว");
       } catch (err) {
@@ -1446,31 +2144,78 @@
           reInput.focus();
           reInput.setSelectionRange(caret, caret);
         }
+      } else if (e.target.id === "admin-roster-search") {
+        rosterSearchFilter = e.target.value;
+        const caret = e.target.selectionStart;
+        renderAdminConsole(getState().db);
+        const reInput = document.getElementById("admin-roster-search");
+        if (reInput) {
+          reInput.focus();
+          reInput.setSelectionRange(caret, caret);
+        }
       } else if (e.target.id === "gal-image-url") {
         const val = e.target.value.trim();
         const wrap = document.getElementById("admin-gallery-preview-wrap");
         if (wrap) {
-          wrap.innerHTML = val
-            ? `<img src="${escapeHtml(val)}" alt="ตัวอย่างภาพ">`
-            : `<span>ยังไม่ได้เลือกรูปภาพ</span>`;
+          wrap.innerHTML = val ? `<img src="${escapeHtml(val)}" alt="ตัวอย่างภาพ">` : `<span>ยังไม่ได้เลือกรูปภาพ</span>`;
         }
+      } else if (e.target.id === "set-logo-url") {
+        const preview = document.getElementById("set-logo-preview");
+        if (preview) preview.src = e.target.value.trim() || "assets/the-one-logo.jpg";
+      } else if (e.target.id === "ins-photo-url") {
+        updateInstructorPhotoPreview(e.target.value);
       }
     });
 
     body.addEventListener("change", async (e) => {
       const action = e.target.dataset.adminAction;
+      if (e.target.id === "admin-roster-expiry-filter") {
+        rosterExpiryFilter = e.target.value;
+        renderAdminConsole(getState().db);
+        return;
+      }
       if (action === "reg-status") {
         const id = e.target.dataset.id;
         const nextDb = JSON.parse(JSON.stringify(getState().db));
         const reg = nextDb.registrations.find((r) => r.id === id);
         if (reg) {
-          reg.status = e.target.value;
+          const prevStatus = reg.status;
+          const nextStatus = e.target.value;
+          reg.status = nextStatus;
+
+          if (reg.type === "Public" && reg.scheduleId) {
+            const sch = nextDb.schedules.find((s) => s.id === reg.scheduleId);
+            if (sch) {
+              const seats = Math.max(1, Number(reg.seats || 1));
+              if (prevStatus !== "cancelled" && nextStatus === "cancelled") {
+                sch.seatsLeft = Math.min(Number(sch.capacity || 999), Number(sch.seatsLeft || 0) + seats);
+              } else if (prevStatus === "cancelled" && nextStatus !== "cancelled") {
+                sch.seatsLeft = Math.max(0, Number(sch.seatsLeft || 0) - seats);
+              }
+              if (sch.status !== "closed") {
+                if (sch.seatsLeft <= 0) sch.status = "full";
+                else if (sch.seatsLeft <= 5) sch.status = "almost_full";
+                else sch.status = "open";
+              }
+            }
+          }
+
           try {
             await commitDb(nextDb);
             showToast("อัปเดตสถานะผู้สมัครแล้ว");
           } catch (err) {
             showToast(`อัปเดตสถานะไม่สำเร็จ: ${err.message}`, "error");
           }
+        }
+      } else if (action === "roster-attendance") {
+        const id = e.target.dataset.id;
+        const nextDb = JSON.parse(JSON.stringify(getState().db));
+        const item = (nextDb.roster || []).find((r) => r.id === id);
+        if (item) {
+          item.attendance = e.target.value;
+          await commitDb(nextDb);
+          renderAdminConsole(getState().db);
+          showToast("อัปเดตสถานะผู้เข้าอบรมแล้ว");
         }
       }
       if (e.target.id === "admin-gallery-file") {
@@ -1525,6 +2270,69 @@
         } finally {
           e.target.value = "";
         }
+      }
+      if (e.target.id === "set-logo-file") {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const logoUrlInput = document.getElementById("set-logo-url");
+        const logoPreview = document.getElementById("set-logo-preview");
+        const logoStatus = document.getElementById("set-logo-status");
+        const isGas = window.TheOneSafetyStorage.mode === "gas";
+        try {
+          const resized = await window.TheOneSafetyStorage.resizeImageFile(file, 640, 0.88);
+          if (logoPreview) logoPreview.src = resized.dataUrl;
+          if (isGas) {
+            if (logoStatus) logoStatus.textContent = "กำลังอัปโหลดโลโก้ขึ้น Google Drive...";
+            const driveUrl = await window.TheOneSafetyStorage.uploadCourseImage("logo-" + file.name, resized.mimeType, resized.dataUrl);
+            if (logoUrlInput) logoUrlInput.value = driveUrl;
+            if (logoPreview) logoPreview.src = driveUrl;
+            if (logoStatus) logoStatus.textContent = "อัปโหลดโลโก้ขึ้น Google Drive แล้ว (กดบันทึกการตั้งค่าเพื่อใช้งาน)";
+            showToast("อัปโหลดโลโก้ขึ้น Google Drive แล้ว (อย่าลืมกดบันทึกการตั้งค่าเว็บไซต์)");
+          } else {
+            if (logoUrlInput) logoUrlInput.value = resized.dataUrl;
+            if (logoStatus) logoStatus.textContent = "เตรียมโลโก้เรียบร้อยแล้ว (กดบันทึกการตั้งค่าเพื่อใช้งาน)";
+            showToast("แนบรูปโลโก้เรียบร้อยแล้ว (กดบันทึกการตั้งค่าเว็บไซต์เพื่อยืนยัน)");
+          }
+        } catch (err) {
+          showToast(`อัปโหลดโลโก้ไม่สำเร็จ: ${err.message}`, "error");
+        }
+        return;
+      }
+      if (e.target.id === "ins-photo-file") {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const urlInput = document.getElementById("ins-photo-url");
+        const submitBtn = document.getElementById("ins-submit-btn");
+        const isGas = window.TheOneSafetyStorage.mode === "gas";
+        try {
+          const resized = await window.TheOneSafetyStorage.resizeImageFile(file, 800, 0.85);
+          updateInstructorPhotoPreview(
+            resized.dataUrl,
+            isGas ? "กำลังอัปโหลดรูปผู้สอนขึ้น Google Drive..." : "เตรียมรูปผู้สอนเรียบร้อยแล้ว"
+          );
+          if (isGas) {
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = "กำลังอัปโหลดรูป...";
+            }
+            const driveUrl = await window.TheOneSafetyStorage.uploadCourseImage("instructor-" + file.name, resized.mimeType, resized.dataUrl);
+            if (urlInput) urlInput.value = driveUrl;
+            updateInstructorPhotoPreview(driveUrl, "อัปโหลดขึ้น Google Drive สำเร็จแล้ว");
+            showToast("อัปโหลดรูปผู้สอนขึ้น Google Drive เรียบร้อยแล้ว");
+          } else {
+            if (urlInput) urlInput.value = resized.dataUrl;
+            showToast("แนบรูปผู้สอนเรียบร้อยแล้ว (กดบันทึกประวัติผู้สอนเพื่อยืนยัน)");
+          }
+        } catch (err) {
+          showToast(`อัปโหลดรูปผู้สอนไม่สำเร็จ: ${err.message}`, "error");
+          updateInstructorPhotoPreview(urlInput ? urlInput.value : "", "อัปโหลดรูปไม่สำเร็จ กรุณาลองใหม่");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = editingInstructorId ? "บันทึกประวัติผู้สอน" : "+ เพิ่มประวัติผู้สอน";
+          }
+        }
+        return;
       }
       if (e.target.id === "import-json-input") {
         const file = e.target.files && e.target.files[0];
@@ -1690,6 +2498,69 @@
           if (editingLawId === id) editingLawId = null;
           renderAdminConsole(getState().db);
           showToast("ลบข้อมูลกฎหมายแล้ว");
+        } else if (action === "edit-instructor") {
+          editingInstructorId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-instructor") {
+          editingInstructorId = null;
+          renderAdminConsole(db);
+        } else if (action === "add-custom-section") {
+          const listEl = document.getElementById("ins-custom-sections-list");
+          if (!listEl) return;
+          const emptyNote = listEl.querySelector(".custom-sections-empty");
+          if (emptyNote) emptyNote.remove();
+          const presetTitle = String(btn.dataset.preset || "");
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = renderCustomSectionRow({ title: presetTitle, content: "" }).trim();
+          const newRow = wrapper.firstElementChild;
+          if (newRow) {
+            listEl.appendChild(newRow);
+            const focusTarget = presetTitle
+              ? newRow.querySelector('textarea[name="customSectionContent"]')
+              : newRow.querySelector('input[name="customSectionTitle"]');
+            if (focusTarget) focusTarget.focus();
+          }
+        } else if (action === "remove-custom-section") {
+          const row = btn.closest(".custom-section-row");
+          const listEl = document.getElementById("ins-custom-sections-list");
+          if (row) row.remove();
+          if (listEl && !listEl.querySelector(".custom-section-row")) {
+            listEl.innerHTML = `<p class="custom-sections-empty muted-sub">ยังไม่มีหัวข้อเพิ่มเติม กดปุ่มด้านบนเพื่อเพิ่มหัวข้อใหม่ได้ตามต้องการ</p>`;
+          }
+        } else if (action === "move-custom-section-up") {
+          const row = btn.closest(".custom-section-row");
+          if (row && row.previousElementSibling && row.previousElementSibling.classList.contains("custom-section-row")) {
+            row.parentNode.insertBefore(row, row.previousElementSibling);
+          }
+        } else if (action === "move-custom-section-down") {
+          const row = btn.closest(".custom-section-row");
+          if (row && row.nextElementSibling && row.nextElementSibling.classList.contains("custom-section-row")) {
+            row.parentNode.insertBefore(row.nextElementSibling, row);
+          }
+        } else if (action === "clear-instructor-photo") {
+          const urlInput = document.getElementById("ins-photo-url");
+          const fileInput = document.getElementById("ins-photo-file");
+          if (urlInput) urlInput.value = "";
+          if (fileInput) fileInput.value = "";
+          updateInstructorPhotoPreview("", "ลบรูปผู้สอนออกจากฟอร์มแล้ว (กดบันทึกเพื่อยืนยัน)");
+          showToast("ลบรูปผู้สอนออกจากฟอร์มแล้ว (กดบันทึกประวัติผู้สอนเพื่อยืนยัน)");
+        } else if (action === "toggle-instructor") {
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const ins = (nextDb.instructors || []).find((item) => item.id === id);
+          if (ins) {
+            ins.active = ins.active === false;
+            await commitDb(nextDb);
+            renderAdminConsole(getState().db);
+            showToast(ins.active ? "เปิดแสดงประวัติผู้สอนแล้ว" : "ซ่อนประวัติผู้สอนแล้ว");
+          }
+        } else if (action === "delete-instructor") {
+          if (!window.confirm("ต้องการลบข้อมูลผู้สอนท่านนี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.instructors = (nextDb.instructors || []).filter((item) => item.id !== id);
+          await commitDb(nextDb);
+          if (editingInstructorId === id) editingInstructorId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบข้อมูลผู้สอนแล้ว");
         } else if (action === "edit-factor") {
           editingFactorId = id;
           renderAdminConsole(db);
@@ -1704,33 +2575,106 @@
           if (editingFactorId === id) editingFactorId = null;
           renderAdminConsole(getState().db);
           showToast("ลบตัวเลือกแบบประเมินแล้ว");
+        } else if (action === "reg-to-roster") {
+          const reg = db.registrations.find((r) => r.id === id);
+          if (reg) {
+            const sch = reg.scheduleId ? db.schedules.find((s) => s.id === reg.scheduleId) : null;
+            editingRosterId = null;
+            rosterPrefill = {
+              registrationId: reg.id,
+              userId: reg.userId || "",
+              company: reg.company || "",
+              courseId: reg.courseId || "",
+              trainingDate: sch ? sch.startDate : "",
+              notes: `จากใบสมัคร ${reg.bookingRef || reg.id}`
+            };
+            activeTab = "roster";
+            renderAdminConsole(db);
+          }
+        } else if (action === "edit-roster") {
+          editingRosterId = id;
+          rosterPrefill = null;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-roster") {
+          editingRosterId = null;
+          rosterPrefill = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-roster") {
+          if (!window.confirm("ต้องการลบรายชื่อผู้เข้าอบรมนี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.roster = (nextDb.roster || []).filter((r) => r.id !== id);
+          await commitDb(nextDb);
+          if (editingRosterId === id) editingRosterId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบรายชื่อผู้เข้าอบรมแล้ว");
+        } else if (action === "export-roster-csv") {
+          const header = ["ID", "รหัสพนักงาน", "ชื่อ-นามสกุล", "บริษัท", "เบอร์โทร", "หลักสูตร", "วันที่อบรม", "สถานะ", "เลขที่วุฒิบัตร", "วันที่ออก", "วันหมดอายุ", "หมายเหตุ"];
+          const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
+          const lines = [header.map(csvCell).join(",")];
+          (db.roster || []).forEach((r) => {
+            lines.push([
+              r.id, r.employeeCode, r.fullName, r.company, r.phone,
+              r.courseTitle, r.trainingDate, r.attendance, r.certificateNo,
+              r.issuedDate, r.expiryDate, r.notes
+            ].map(csvCell).join(","));
+          });
+          downloadFile("the-one-safety-roster.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
+        } else if (action === "edit-reg") {
+          editingRegId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-reg") {
+          editingRegId = null;
+          renderAdminConsole(db);
         } else if (action === "delete-reg") {
           if (!window.confirm("ลบรายการลงทะเบียนนี้?")) return;
           const nextDb = JSON.parse(JSON.stringify(db));
           nextDb.registrations = nextDb.registrations.filter((r) => r.id !== id);
           await commitDb(nextDb);
+          if (editingRegId === id) editingRegId = null;
           renderAdminConsole(getState().db);
           showToast("ลบรายการลงทะเบียนแล้ว");
+        } else if (action === "edit-member") {
+          editingMemberId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-member") {
+          editingMemberId = null;
+          renderAdminConsole(db);
         } else if (action === "delete-member") {
           if (!window.confirm("ต้องการลบบัญชีสมาชิกนี้ใช่หรือไม่?")) return;
           const updatedDb = await window.TheOneSafetyStorage.deleteMember(db, id);
           await commitDb(updatedDb, true);
+          if (editingMemberId === id) editingMemberId = null;
           renderAdminConsole(getState().db);
-          showToast("ลบข้อมูลสมาชิกเรียบร้อยแล้ว");
+          showToast("ลบบัญชีสมาชิกแล้ว");
+        } else if (action === "edit-assessment") {
+          editingAssessmentId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-assessment") {
+          editingAssessmentId = null;
+          renderAdminConsole(db);
         } else if (action === "delete-assessment") {
-          if (!window.confirm("ต้องการลบประวัติผลประเมินโรงงานนี้ใช่หรือไม่?")) return;
+          if (!window.confirm("ต้องการลบประวัติผลประเมินโรงงานนี้?")) return;
           const nextDb = JSON.parse(JSON.stringify(db));
           nextDb.assessments = (nextDb.assessments || []).filter((a) => a.id !== id);
           await commitDb(nextDb);
+          if (editingAssessmentId === id) editingAssessmentId = null;
           renderAdminConsole(getState().db);
-          showToast("ลบประวัติผลประเมินเรียบร้อยแล้ว");
+          showToast("ลบประวัติผลประเมินแล้ว");
+        } else if (action === "reset-logo") {
+          const logoUrlInput = document.getElementById("set-logo-url");
+          const logoPreview = document.getElementById("set-logo-preview");
+          const logoFile = document.getElementById("set-logo-file");
+          if (logoUrlInput) logoUrlInput.value = "assets/the-one-logo.jpg";
+          if (logoPreview) logoPreview.src = "assets/the-one-logo.jpg?v=20261220g";
+          if (logoFile) logoFile.value = "";
+          showToast("รีเซ็ตเป็นโลโก้เริ่มต้นแล้ว (กดบันทึกการตั้งค่าเว็บไซต์เพื่อยืนยัน)");
         } else if (action === "export-reg-csv") {
-          const header = ["ID", "วันที่ส่ง", "รูปแบบ", "หลักสูตร", "รอบอบรม", "จำนวนท่าน", "ชื่อผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หมายเหตุ", "สถานะ"];
+          const header = ["ID", "รหัสอ้างอิง", "วันที่ส่ง", "รูปแบบ", "หลักสูตร", "รอบอบรม", "จำนวนท่าน", "ชื่อผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หมายเหตุ", "สถานะ"];
           const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
           const lines = [header.map(csvCell).join(",")];
           db.registrations.forEach((r) => {
             lines.push([
-              r.id, r.createdAt, r.type, r.courseTitle, r.scheduleLabel,
+              r.id, r.bookingRef || "", r.createdAt, r.type, r.courseTitle, r.scheduleLabel,
               r.seats, r.fullName, r.company, r.phone, r.email, r.notes,
               REG_STATUS_LABELS[r.status] || r.status
             ].map(csvCell).join(","));
@@ -1743,6 +2687,43 @@
           }
           await window.TheOneSafetyStorage.syncToGas(db);
           showToast("ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets เรียบร้อยแล้ว");
+        } else if (action === "check-gas-status") {
+          if (window.TheOneSafetyStorage.mode !== "gas") {
+            showToast("กรุณาเชื่อมต่อ Google Apps Script Web App URL ให้สำเร็จก่อน", "error");
+            return;
+          }
+          const st = await window.TheOneSafetyStorage.getGasSchemaStatus();
+          const box = document.getElementById("gas-status-box");
+          if (box) {
+            const countChips = Object.keys(st.counts || {})
+              .map((k) => `<span class="badge">${escapeHtml(k)}: ${Number(st.counts[k])}</span>`)
+              .join(" ");
+            box.innerHTML = `
+              <div class="helper-box" style="margin-top:0.5rem">
+                <strong>เชื่อมต่อไฟล์:</strong> ${escapeHtml(st.spreadsheetName || "Google Sheet")}
+                ${st.spreadsheetUrl ? `(<a href="${escapeHtml(st.spreadsheetUrl)}" target="_blank" rel="noopener">เปิดชีท</a>)` : ""}<br>
+                <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.45rem">${countChips}</div>
+                ${(st.missingSheets && st.missingSheets.length) ? `<p class="form-error" style="margin:0.45rem 0 0">แท็บที่ยังไม่มี (กรุณารัน setupDatabase ใน Apps Script): ${escapeHtml(st.missingSheets.join(", "))}</p>` : ""}
+              </div>`;
+          }
+          showToast("ตรวจสอบสถานะ Google Sheets เรียบร้อยแล้ว");
+        } else if (action === "test-gas-notify") {
+          const res = await window.TheOneSafetyStorage.testGasNotification();
+          const r = res.results || {};
+          const sent = [];
+          if (r.adminEmail) sent.push("Email ทีมงาน");
+          if (r.telegram) sent.push("Telegram");
+          if (r.line) sent.push("LINE");
+          showToast(sent.length ? `ส่งแจ้งเตือนทดสอบสำเร็จ: ${sent.join(", ")}` : "ยังไม่ได้ตั้งค่าช่องทางแจ้งเตือน หรือส่งไม่สำเร็จ", sent.length ? "success" : "error");
+        } else if (action === "copy-gas-config") {
+          const gasUrl = window.TheOneSafetyStorage.getGasUrl();
+          if (!gasUrl) {
+            showToast("กรุณากรอก Google Apps Script Web App URL ก่อน", "error");
+            return;
+          }
+          const snippet = `window.TheOneSafetyConfig = {\n  GAS_WEB_APP_URL: "${gasUrl}"\n};`;
+          await navigator.clipboard.writeText(snippet);
+          showToast("คัดลอกโค้ดสำหรับวางใน public/js/config.js แล้ว");
         } else if (action === "export-json") {
           downloadFile("the-one-safety-backup.json", JSON.stringify(db, null, 2), "application/json;charset=utf-8");
         } else if (action === "reset-default") {
@@ -1758,40 +2739,14 @@
     });
 
     body.addEventListener("submit", async (e) => {
+      if (e.target.id === "admin-gallery-form" || e.target.id === "admin-licenses-form" || e.target.id === "admin-menus-form") {
+        return;
+      }
       e.preventDefault();
       const { db } = getState();
 
       try {
-        if (e.target.id === "admin-gallery-form") {
-          const fd = new FormData(e.target);
-          const existingId = String(fd.get("id") || "");
-          const imageUrl = String(fd.get("imageUrl") || "").trim();
-          const title = String(fd.get("title") || "").trim();
-          if (!imageUrl || !title) {
-            showToast("กรุณาระบุหัวข้อและรูปภาพ", "error");
-            return;
-          }
-          const nextDb = JSON.parse(JSON.stringify(db));
-          nextDb.trainingGallery = nextDb.trainingGallery || [];
-          const item = {
-            id: existingId || window.TheOneSafetyStorage.generateId("gal"),
-            title,
-            caption: String(fd.get("caption") || "").trim(),
-            dateLabel: String(fd.get("dateLabel") || "").trim(),
-            location: String(fd.get("location") || "").trim(),
-            courseId: String(fd.get("courseId") || ""),
-            imageUrl,
-            order: Math.max(1, Number(fd.get("order") || nextDb.trainingGallery.length + 1)),
-            active: fd.get("active") === "on"
-          };
-          const idx = nextDb.trainingGallery.findIndex((g) => g.id === item.id);
-          if (idx >= 0) nextDb.trainingGallery[idx] = item;
-          else nextDb.trainingGallery.push(item);
-          await commitDb(nextDb);
-          editingGalleryId = null;
-          renderAdminConsole(getState().db);
-          showToast(existingId ? "อัปเดตภาพสไลด์เรียบร้อยแล้ว" : "เพิ่มภาพสไลด์ใหม่เรียบร้อยแล้ว");
-        } else if (e.target.id === "admin-schedule-form") {
+        if (e.target.id === "admin-schedule-form") {
           const fd = new FormData(e.target);
           const existingId = String(fd.get("id") || "");
           const startDate = String(fd.get("startDate") || "");
@@ -1860,8 +2815,15 @@
           s.lineId = String(fd.get("lineId") || "").trim();
           s.facebookUrl = String(fd.get("facebookUrl") || "").trim();
           s.facebookLabel = String(fd.get("facebookLabel") || "ติดตามเพจ Facebook").trim();
+          s.floatingLogoEnabled = fd.get("floatingLogoEnabled") === "on";
           s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
           s.address = String(fd.get("address") || "").trim();
+          s.notifyEmail = String(fd.get("notifyEmail") || "").trim();
+          s.sendCustomerEmail = fd.get("sendCustomerEmail") === "on";
+          s.notifyTelegramToken = String(fd.get("notifyTelegramToken") || "").trim();
+          s.notifyTelegramChatId = String(fd.get("notifyTelegramChatId") || "").trim();
+          s.notifyLineToken = String(fd.get("notifyLineToken") || "").trim();
+          s.notifyLineTargetId = String(fd.get("notifyLineTargetId") || "").trim();
           const nextStats = [];
           e.target.querySelectorAll("[data-stat-row]").forEach((row) => {
             const label = String((row.querySelector('[data-stat-field="label"]') || {}).value || "").trim();
@@ -1874,6 +2836,109 @@
           await commitDb(nextDb);
           renderAdminConsole(getState().db);
           showToast("อัปเดตข้อมูลหน้าเว็บไซต์เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-reg-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const courseId = String(fd.get("courseId") || "");
+          const scheduleId = String(fd.get("scheduleId") || "");
+          const course = db.courses.find((c) => c.id === courseId);
+          const sch = scheduleId ? db.schedules.find((s) => s.id === scheduleId) : null;
+          const prevReg = existingId ? db.registrations.find((r) => r.id === existingId) : null;
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("reg"),
+            bookingRef: (prevReg && prevReg.bookingRef) || `ONE-${Math.floor(100000 + Math.random() * 900000)}`,
+            userId: (prevReg && prevReg.userId) || "",
+            createdAt: (prevReg && prevReg.createdAt) || new Date().toISOString(),
+            type: String(fd.get("type") || "Public"),
+            courseId,
+            courseTitle: course ? course.title : "",
+            scheduleId,
+            scheduleLabel: sch ? `${formatThaiDateRange(sch.startDate, sch.endDate)} (${sch.province})` : (prevReg ? prevReg.scheduleLabel : "-"),
+            fullName: String(fd.get("fullName") || "").trim(),
+            company: String(fd.get("company") || "").trim(),
+            phone: String(fd.get("phone") || "").trim(),
+            email: String(fd.get("email") || "").trim(),
+            seats: Math.max(1, Number(fd.get("seats") || 1)),
+            notes: String(fd.get("notes") || "").trim(),
+            status: String(fd.get("status") || "pending")
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const idx = nextDb.registrations.findIndex((r) => r.id === item.id);
+          if (idx >= 0) nextDb.registrations[idx] = item;
+          else nextDb.registrations.unshift(item);
+          await commitDb(nextDb);
+          editingRegId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "อัปเดตรายการลงทะเบียนแล้ว" : "เพิ่มรายการลงทะเบียนเรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-member-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const email = String(fd.get("email") || "").trim().toLowerCase();
+          const rawPw = String(fd.get("password") || "");
+          if ((db.members || []).some((m) => m.id !== existingId && String(m.email || "").toLowerCase() === email)) {
+            showToast("อีเมลนี้มีอยู่ในระบบแล้ว", "error");
+            return;
+          }
+          if (!existingId && rawPw.length < 6) {
+            showToast("รหัสผ่านเริ่มต้นต้องมีอย่างน้อย 6 ตัวอักษร", "error");
+            return;
+          }
+          if (existingId && rawPw && rawPw.length < 6) {
+            showToast("รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร", "error");
+            return;
+          }
+          const prevMem = existingId ? (db.members || []).find((m) => m.id === existingId) : null;
+          let passwordHash = prevMem ? prevMem.passwordHash : "";
+          if (rawPw.length >= 6 && window.TheOneSafetyStorage.mode !== "gas") {
+            passwordHash = await window.TheOneSafetyStorage.hashPassword(rawPw);
+          }
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("usr"),
+            email,
+            phone: String(fd.get("phone") || "").trim(),
+            fullName: String(fd.get("fullName") || "").trim(),
+            company: String(fd.get("company") || "").trim(),
+            role: "member",
+            createdAt: (prevMem && prevMem.createdAt) || new Date().toISOString()
+          };
+          if (passwordHash) item.passwordHash = passwordHash;
+          if (rawPw.length >= 6) item.newPassword = rawPw;
+
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.members = nextDb.members || [];
+          const idx = nextDb.members.findIndex((m) => m.id === item.id);
+          if (idx >= 0) nextDb.members[idx] = item;
+          else nextDb.members.unshift(item);
+          await commitDb(nextDb);
+          editingMemberId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "บันทึกข้อมูลสมาชิกแล้ว" : "เพิ่มสมาชิกใหม่เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-assessment-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const prevAsm = existingId ? (db.assessments || []).find((a) => a.id === existingId) : null;
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("asm"),
+            userId: (prevAsm && prevAsm.userId) || "",
+            company: String(fd.get("company") || "").trim(),
+            fullName: String(fd.get("fullName") || "").trim(),
+            phone: String(fd.get("phone") || "").trim(),
+            businessType: String(fd.get("businessType") || "2"),
+            headcount: Math.max(1, Number(fd.get("headcount") || 30)),
+            selectedFactorIds: (prevAsm && (prevAsm.selectedFactorIds || prevAsm.selectedFactorIds_json)) || [],
+            lawsSummary: String(fd.get("lawsSummary") || "").trim(),
+            coursesSummary: String(fd.get("coursesSummary") || "").trim(),
+            createdAt: (prevAsm && prevAsm.createdAt) || new Date().toISOString()
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.assessments = nextDb.assessments || [];
+          const idx = nextDb.assessments.findIndex((a) => a.id === item.id);
+          if (idx >= 0) nextDb.assessments[idx] = item;
+          else nextDb.assessments.unshift(item);
+          await commitDb(nextDb);
+          editingAssessmentId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "บันทึกผลประเมินเรียบร้อยแล้ว" : "เพิ่มบันทึกผลประเมินแล้ว");
         } else if (e.target.id === "admin-password-form") {
           const fd = new FormData(e.target);
           const currentPw = String(fd.get("currentPassword") || "");
@@ -1882,6 +2947,41 @@
           await commitDb(updatedDb, true);
           e.target.reset();
           showToast("เปลี่ยนรหัสผ่าน Admin เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-roster-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const courseId = String(fd.get("courseId") || "");
+          const course = db.courses.find((c) => c.id === courseId);
+          const existingItem = existingId ? (db.roster || []).find((r) => r.id === existingId) : null;
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("rst"),
+            registrationId: String(fd.get("registrationId") || ""),
+            userId: String(fd.get("userId") || ""),
+            company: String(fd.get("company") || "").trim(),
+            employeeCode: String(fd.get("employeeCode") || "").trim(),
+            fullName: String(fd.get("fullName") || "").trim(),
+            phone: String(fd.get("phone") || "").trim(),
+            email: existingItem ? (existingItem.email || "") : "",
+            courseId,
+            courseTitle: course ? course.title : "",
+            scheduleId: "",
+            trainingDate: String(fd.get("trainingDate") || ""),
+            attendance: String(fd.get("attendance") || "registered"),
+            certificateNo: String(fd.get("certificateNo") || "").trim(),
+            issuedDate: String(fd.get("issuedDate") || ""),
+            expiryDate: String(fd.get("expiryDate") || ""),
+            notes: String(fd.get("notes") || "").trim()
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.roster = nextDb.roster || [];
+          const idx = nextDb.roster.findIndex((r) => r.id === item.id);
+          if (idx >= 0) nextDb.roster[idx] = item;
+          else nextDb.roster.unshift(item);
+          await commitDb(nextDb);
+          editingRosterId = null;
+          rosterPrefill = null;
+          renderAdminConsole(getState().db);
+          showToast("บันทึกข้อมูลผู้เข้าอบรมเรียบร้อยแล้ว");
         } else if (e.target.id === "admin-law-form") {
           const fd = new FormData(e.target);
           const existingId = String(fd.get("id") || "");
@@ -1907,6 +3007,41 @@
           editingLawId = null;
           renderAdminConsole(getState().db);
           showToast("บันทึกข้อมูลกฎหมายเรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-instructor-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const courseIds = Array.from(e.target.querySelectorAll('input[name="insCourseIds"]:checked')).map((el) => el.value);
+          const customSections = Array.from(e.target.querySelectorAll(".custom-section-row"))
+            .map((row) => ({
+              title: String((row.querySelector('input[name="customSectionTitle"]') || {}).value || "").trim(),
+              content: String((row.querySelector('textarea[name="customSectionContent"]') || {}).value || "").trim()
+            }))
+            .filter((s) => s.title || s.content);
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("ins"),
+            name: String(fd.get("name") || "").trim(),
+            title: String(fd.get("title") || "").trim(),
+            specialty: String(fd.get("specialty") || "").trim(),
+            licenseNo: String(fd.get("licenseNo") || "").trim(),
+            experienceYears: Math.max(0, Number(fd.get("experienceYears") || 0)),
+            order: Math.max(1, Number(fd.get("order") || 1)),
+            bio: String(fd.get("bio") || "").trim(),
+            certifications: String(fd.get("certifications") || "").split("\n").map((s) => s.trim()).filter(Boolean),
+            courseIds,
+            customSections,
+            photoUrl: String(fd.get("photoUrl") || "").trim(),
+            active: fd.get("active") === "on"
+          };
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.instructors = nextDb.instructors || [];
+          const idx = nextDb.instructors.findIndex((i) => i.id === item.id);
+          if (idx >= 0) nextDb.instructors[idx] = item;
+          else nextDb.instructors.push(item);
+          nextDb.instructors.sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+          await commitDb(nextDb);
+          editingInstructorId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "อัปเดตประวัติผู้สอนเรียบร้อยแล้ว" : "เพิ่มประวัติผู้สอนใหม่เรียบร้อยแล้ว");
         } else if (e.target.id === "admin-factor-form") {
           const fd = new FormData(e.target);
           const existingId = String(fd.get("id") || "");
@@ -1954,7 +3089,13 @@
     openConsole(db, tabName) {
       if (tabName) activeTab = tabName;
       renderAdminConsole(db);
-      document.getElementById("admin-console-dialog").showModal();
+      openDialog("admin-console-dialog");
+    },
+    openInstructorEditor(db, instructorId) {
+      activeTab = "instructors";
+      editingInstructorId = instructorId || null;
+      renderAdminConsole(db);
+      openDialog("admin-console-dialog");
     },
     openCourseEditor,
     initAdminHandlers

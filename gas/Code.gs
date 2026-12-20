@@ -263,6 +263,7 @@ function setupDatabase() {
       visibleMenus: {
         gallery: true,
         galleryPopup: false,
+        coursePopup: true,
         courses: true,
         schedule: true,
         assessment: true,

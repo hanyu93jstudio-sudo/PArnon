@@ -5,6 +5,9 @@
     renderTrainingGallery,
     updateTrainingSliderPosition,
     openGalleryLightbox,
+    getCoursePopupList,
+    renderCoursePromoPopup,
+    openCoursePromoPopup,
     renderInstructorsSection,
     openInstructorDetailModal,
     openCourseDetailModal,
@@ -26,6 +29,8 @@
     isAdmin: window.TheOneSafetyStorage.isAdminLoggedIn(),
     galleryIndex: 0,
     galleryPaused: false,
+    coursePopupIndex: 0,
+    coursePopupFilter: "featured",
     selectedCategory: "ALL",
     selectedFormat: "ALL",
     searchQuery: "",
@@ -177,6 +182,21 @@
     const entryMenus = (state.db.siteSettings && state.db.siteSettings.visibleMenus) || {};
     if (getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup === true) {
       openGalleryLightbox(state.db, state, 0);
+    } else if (((state.db && state.db.courses) || []).some((c) => c && c.active !== false) && entryMenus.coursePopup !== false) {
+      openCoursePromoPopup(state.db, state);
+    }
+
+    const coursePopupDlg = document.getElementById("welcome-course-popup-dialog");
+    if (coursePopupDlg) {
+      coursePopupDlg.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const list = getCoursePopupList(state.db, state.coursePopupFilter);
+        if (!list.length) return;
+        e.preventDefault();
+        const delta = e.key === "ArrowRight" ? 1 : -1;
+        state.coursePopupIndex = ((state.coursePopupIndex + delta) % list.length + list.length) % list.length;
+        renderCoursePromoPopup(state.db, state);
+      });
     }
 
     // Language switcher (TH / EN / ZH)
@@ -518,6 +538,37 @@
         state.isAdmin = false;
         renderAll(state.db, state);
         showToast("ออกจากระบบเรียบร้อยแล้ว");
+      } else if (action === "popup-prev" || action === "popup-next") {
+        const list = getCoursePopupList(state.db, state.coursePopupFilter);
+        if (list.length > 0) {
+          const delta = action === "popup-next" ? 1 : -1;
+          state.coursePopupIndex = ((state.coursePopupIndex + delta) % list.length + list.length) % list.length;
+          renderCoursePromoPopup(state.db, state);
+        }
+      } else if (action === "popup-select-course") {
+        const idx = Number(trigger.dataset.popupIndex);
+        if (!Number.isNaN(idx)) {
+          state.coursePopupIndex = idx;
+          renderCoursePromoPopup(state.db, state);
+        }
+      } else if (action === "popup-filter") {
+        state.coursePopupFilter = trigger.dataset.popupFilter === "all" ? "all" : "featured";
+        state.coursePopupIndex = 0;
+        renderCoursePromoPopup(state.db, state);
+      } else if (action === "popup-view-course") {
+        closeDialog("welcome-course-popup-dialog");
+        openCourseDetailModal(state.db, trigger.dataset.courseId);
+      } else if (action === "popup-register-course") {
+        closeDialog("welcome-course-popup-dialog");
+        populateRegistrationForm(state.db, { courseId: trigger.dataset.courseId, currentUser: state.currentUser });
+      } else if (action === "open-courses-admin") {
+        closeDialog("welcome-course-popup-dialog");
+        if (state.isAdmin) {
+          window.TheOneSafetyAdmin.openConsole(state.db, "courses");
+        } else {
+          pendingAfterAdminLogin = "courses";
+          openAdminEntry();
+        }
       } else if (action === "view-course") {
         openCourseDetailModal(state.db, trigger.dataset.courseId);
       } else if (action === "view-instructor") {

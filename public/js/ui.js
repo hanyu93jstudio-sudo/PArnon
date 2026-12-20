@@ -390,6 +390,7 @@
     const visibleMenus = Object.assign({
       gallery: true,
       galleryPopup: false,
+      coursePopup: true,
       courses: true,
       schedule: true,
       assessment: true,
@@ -414,6 +415,10 @@
     });
     if (heroLicensesWrap) {
       heroLicensesWrap.hidden = licenses.length === 0 || visibleMenus.heroLicenses === false;
+    }
+    const coursePopupDlg = document.getElementById("welcome-course-popup-dialog");
+    if (coursePopupDlg && coursePopupDlg.open) {
+      renderCoursePromoPopup(db, state);
     }
   }
 
@@ -1566,6 +1571,151 @@
     openDialog("gallery-lightbox-dialog");
   }
 
+  function getCoursePopupList(db, filterMode) {
+    const active = ((db && db.courses) || []).filter((c) => c && c.active !== false);
+    const featured = active.filter((c) => Boolean(c.featured));
+    if (filterMode === "all" || featured.length === 0) {
+      return active.slice().sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    }
+    return featured;
+  }
+
+  function getCoursePopupCoverUrl(rawCourse, localizedCourse) {
+    const direct = (rawCourse && rawCourse.imageUrl) || (localizedCourse && localizedCourse.imageUrl);
+    if (direct && String(direct).trim()) return String(direct).trim();
+    const catId = (rawCourse && rawCourse.categoryId) || "";
+    const text = [
+      (rawCourse && rawCourse.code) || "",
+      (rawCourse && rawCourse.title) || "",
+      (localizedCourse && localizedCourse.title) || ""
+    ].join(" ");
+    if (catId === "cat-height" || /สูง|irata|โรย|scaffold|นั่งร้าน|height/i.test(text)) {
+      return "assets/training-height.png";
+    }
+    if (catId === "cat-hazard" || /ไฟ|เพลิง|ดับเพลิง|เครน|forklift|โฟล์คลิฟ|อับอากาศ|fire|crane|confined/i.test(text)) {
+      return "assets/training-fire.png";
+    }
+    return "assets/training-classroom.png";
+  }
+
+  function renderCoursePromoPopup(db, state) {
+    const counterEl = document.getElementById("course-popup-counter");
+    const bodyEl = document.getElementById("course-popup-body");
+    if (!bodyEl) return;
+
+    const filterMode = state.coursePopupFilter === "all" ? "all" : "featured";
+    const list = getCoursePopupList(db, filterMode);
+    if (!list.length) {
+      if (counterEl) counterEl.textContent = "00 / 00";
+      bodyEl.innerHTML = `<div class="empty-state"><p>${escapeHtml(t("courses.empty"))}</p></div>`;
+      return;
+    }
+
+    const total = list.length;
+    const idx = ((Number(state.coursePopupIndex || 0) % total) + total) % total;
+    state.coursePopupIndex = idx;
+
+    if (counterEl) {
+      counterEl.textContent = formatCounter(idx, total);
+    }
+
+    const rawCourse = list[idx];
+    const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+    const rawCat = (db.categories || []).find((c) => c.id === rawCourse.categoryId);
+    const cat = rawCat && i18n() ? i18n().localizeCategory(rawCat) : rawCat;
+    const coverUrl = getCoursePopupCoverUrl(rawCourse, course);
+    const nextRound = (db.schedules || [])
+      .filter((s) => s.courseId === rawCourse.id && s.status !== "closed" && s.status !== "full")
+      .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""))[0];
+
+    const activeCount = ((db && db.courses) || []).filter((c) => c && c.active !== false).length;
+    const featuredCount = ((db && db.courses) || []).filter((c) => c && c.active !== false && c.featured).length;
+    const formatsText = Array.isArray(course.formats) && course.formats.length ? course.formats.join(" / ") : "Public / In-House";
+    const priceText = Number(course.pricePublic || 0) > 0
+      ? t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) })
+      : (course.priceInhouseNote || "In-House");
+
+    const chipsHtml = list
+      .map((itemRaw, itemIdx) => {
+        const item = i18n() ? i18n().localizeCourse(itemRaw) : itemRaw;
+        const thumbUrl = getCoursePopupCoverUrl(itemRaw, item);
+        const isActive = itemIdx === idx;
+        return `
+          <button type="button"
+                  role="option"
+                  aria-selected="${isActive}"
+                  class="course-popup-chip ${isActive ? "is-active" : ""}"
+                  data-action="popup-select-course"
+                  data-popup-index="${itemIdx}">
+            <img src="${escapeHtml(thumbUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+            <span class="course-popup-chip-text">
+              <span class="course-popup-chip-code">${escapeHtml(item.code || "")}</span>
+              <span class="course-popup-chip-title">${escapeHtml(item.title || "")}</span>
+            </span>
+          </button>`;
+      })
+      .join("");
+
+    bodyEl.innerHTML = `
+      <div class="course-popup-stage">
+        <button type="button" class="slider-nav-btn slider-nav-prev" data-action="popup-prev" aria-label="หลักสูตรก่อนหน้า">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <img class="course-popup-cover" src="${escapeHtml(coverUrl)}" alt="${escapeHtml(course.title || "")}" referrerpolicy="no-referrer">
+        <button type="button" class="slider-nav-btn slider-nav-next" data-action="popup-next" aria-label="หลักสูตรถัดไป">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="course-popup-overlay">
+          <div class="course-popup-pills">
+            <span class="badge badge-gold-counter">${escapeHtml(course.code || "")}</span>
+            ${cat ? `<span class="badge badge-amber">${escapeHtml(cat.name || "")}</span>` : ""}
+            <span class="course-popup-price-pill">${escapeHtml(priceText)}</span>
+            <span class="course-popup-meta-pill">${escapeHtml(course.duration || formatsText)}</span>
+            ${
+              nextRound
+                ? `<span class="course-popup-meta-pill">${escapeHtml(t("courses.nextRound", { date: formatThaiDateRange(nextRound.startDate, nextRound.endDate), province: nextRound.province }))}</span>`
+                : `<span class="course-popup-meta-pill">${escapeHtml(formatsText)}</span>`
+            }
+          </div>
+          <h3 class="course-popup-course-title">${escapeHtml(course.title || "")}</h3>
+          <p class="course-popup-summary">${escapeHtml(course.summary || "")}</p>
+        </div>
+      </div>
+
+      <div class="course-popup-picker-head">
+        <span class="course-popup-picker-label">${escapeHtml(t("coursePopup.pickerLabel"))} (${total})</span>
+        ${
+          featuredCount > 0 && activeCount > featuredCount
+            ? `<div class="course-popup-tabs" role="tablist">
+                 <button type="button" class="course-popup-tab ${filterMode === "featured" ? "is-active" : ""}" data-action="popup-filter" data-popup-filter="featured">${escapeHtml(t("coursePopup.filterFeatured"))} (${featuredCount})</button>
+                 <button type="button" class="course-popup-tab ${filterMode === "all" ? "is-active" : ""}" data-action="popup-filter" data-popup-filter="all">${escapeHtml(t("coursePopup.filterAll"))} (${activeCount})</button>
+               </div>`
+            : ""
+        }
+      </div>
+
+      <div class="course-popup-picker-grid" role="listbox" aria-label="${escapeHtml(t("coursePopup.pickerLabel"))}">
+        ${chipsHtml}
+      </div>
+
+      <div class="course-popup-footer">
+        <button type="button" class="btn btn-outline btn-sm gallery-lightbox-enter-btn" data-close-dialog="welcome-course-popup-dialog">${escapeHtml(t("coursePopup.viewAllSite"))}</button>
+        <div class="course-popup-footer-actions">
+          <button type="button" class="btn btn-outline btn-sm course-popup-secondary-btn" data-action="popup-view-course" data-course-id="${escapeHtml(rawCourse.id)}">${escapeHtml(t("coursePopup.viewDetail"))}</button>
+          <button type="button" class="btn btn-accent btn-sm" data-action="popup-register-course" data-course-id="${escapeHtml(rawCourse.id)}">${escapeHtml(t("coursePopup.registerNow"))}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function openCoursePromoPopup(db, state, index) {
+    if (typeof index === "number") {
+      state.coursePopupIndex = index;
+    }
+    renderCoursePromoPopup(db, state);
+    openDialog("welcome-course-popup-dialog");
+  }
+
   function openBookingReceiptModal(db, regEntry, notifications) {
     if (!regEntry) return;
     const s = db.siteSettings || {};
@@ -1647,6 +1797,9 @@
     renderTrainingGallery,
     updateTrainingSliderPosition,
     openGalleryLightbox,
+    getCoursePopupList,
+    renderCoursePromoPopup,
+    openCoursePromoPopup,
     evaluateFactoryAssessment,
     renderAssessmentResults,
     renderLawsSection,

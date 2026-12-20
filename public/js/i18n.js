@@ -227,6 +227,8 @@
       "gallery.manage": "+ เพิ่ม / จัดการภาพสไลด์",
       "gallery.photoN": "ภาพที่ {n} จาก {total}",
       "gallery.coursePrefix": "หลักสูตร",
+      "gallery.viewCourse": "ดูรายละเอียดหลักสูตร",
+      "gallery.enterSite": "เข้าสู่หน้าเว็บไซต์ →",
       "floating.fbDefault": "ติดตามเพจ Facebook",
       "instructors.eyebrow": "ทีมวิทยากรผู้เชี่ยวชาญขึ้นทะเบียนถูกต้องตามกฎหมาย",
       "instructors.title": "ประวัติผู้สอนและวิทยากรผู้ทรงคุณวุฒิ",
@@ -480,6 +482,8 @@
       "gallery.manage": "+ Manage Gallery Slides",
       "gallery.photoN": "Photo {n} of {total}",
       "gallery.coursePrefix": "Course",
+      "gallery.viewCourse": "View Course Details",
+      "gallery.enterSite": "Enter Website →",
       "floating.fbDefault": "Follow Facebook Page",
       "instructors.adminEdit": "Edit Instructor"
     },
@@ -717,6 +721,8 @@
       "gallery.manage": "+ 管理培训相册",
       "gallery.photoN": "第 {n} / {total} 张",
       "gallery.coursePrefix": "课程",
+      "gallery.viewCourse": "查看课程详情",
+      "gallery.enterSite": "进入网站首页 →",
       "floating.fbDefault": "关注 Facebook 主页",
       "instructors.adminEdit": "编辑讲师"
     }

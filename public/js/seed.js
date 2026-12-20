@@ -57,6 +57,7 @@
       ],
       visibleMenus: {
         gallery: true,
+        galleryPopup: true,
         courses: true,
         schedule: true,
         assessment: true,

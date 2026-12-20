@@ -172,6 +172,12 @@
     wireDialogCloseAndBackdrop();
     window.TheOneSafetyAdmin.initAdminHandlers(getState, commitDb);
 
+    // Auto-open welcome training showcase slide pop-up on site entry
+    const entryMenus = (state.db.siteSettings && state.db.siteSettings.visibleMenus) || {};
+    if (getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup !== false) {
+      openGalleryLightbox(state.db, state, 0);
+    }
+
     // Language switcher (TH / EN / ZH)
     const langSwitcher = document.getElementById("lang-switcher");
     if (langSwitcher && window.TheOneSafetyI18n) {
@@ -239,19 +245,39 @@
     const lightboxPrev = document.getElementById("lightbox-prev-btn");
     const lightboxNext = document.getElementById("lightbox-next-btn");
     if (lightboxPrev) {
-      lightboxPrev.addEventListener("click", () => openGalleryLightbox(state.db, state, state.galleryIndex - 1));
+      lightboxPrev.addEventListener("click", () => {
+        openGalleryLightbox(state.db, state, state.galleryIndex - 1);
+        startGalleryAutoplay();
+      });
     }
     if (lightboxNext) {
-      lightboxNext.addEventListener("click", () => openGalleryLightbox(state.db, state, state.galleryIndex + 1));
+      lightboxNext.addEventListener("click", () => {
+        openGalleryLightbox(state.db, state, state.galleryIndex + 1);
+        startGalleryAutoplay();
+      });
     }
     if (lightboxDlg) {
+      let lbTouchStartX = 0;
+      lightboxDlg.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) lbTouchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      lightboxDlg.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - lbTouchStartX;
+        if (Math.abs(dx) > 42) {
+          openGalleryLightbox(state.db, state, state.galleryIndex + (dx < 0 ? 1 : -1));
+          startGalleryAutoplay();
+        }
+      }, { passive: true });
       lightboxDlg.addEventListener("keydown", (e) => {
         if (e.key === "ArrowRight") {
           e.preventDefault();
           openGalleryLightbox(state.db, state, state.galleryIndex + 1);
+          startGalleryAutoplay();
         } else if (e.key === "ArrowLeft") {
           e.preventDefault();
           openGalleryLightbox(state.db, state, state.galleryIndex - 1);
+          startGalleryAutoplay();
         }
       });
     }
@@ -399,13 +425,18 @@
         state.galleryIndex += 1;
         updateTrainingSliderPosition(state.db, state);
         startGalleryAutoplay();
-      } else if (action === "gallery-goto") {
+      } else if (action === "gallery-goto" || action === "lightbox-goto") {
         state.galleryIndex = Number(trigger.dataset.slideIndex || 0);
         updateTrainingSliderPosition(state.db, state);
         startGalleryAutoplay();
+      } else if (action === "lightbox-view-course") {
+        const courseId = trigger.dataset.courseId;
+        closeDialog("gallery-lightbox-dialog");
+        if (courseId) openCourseDetailModal(state.db, courseId);
       } else if (action === "gallery-toggle-autoplay") {
         state.galleryPaused = !state.galleryPaused;
         renderTrainingGallery(state.db, state);
+        updateTrainingSliderPosition(state.db, state);
         if (state.galleryPaused) stopGalleryAutoplay();
         else startGalleryAutoplay();
       } else if (action === "open-gallery-lightbox") {

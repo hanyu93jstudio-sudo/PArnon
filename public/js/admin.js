@@ -637,6 +637,7 @@
 
   const MENU_VISIBILITY_ITEMS = [
     { key: "gallery", label: "ภาพการอบรม (สไลด์โชว์)", desc: "เมนูด้านบน และเซกชันภาพบรรยากาศการอบรมที่ผ่านมา" },
+    { key: "galleryPopup", label: "ป๊อปอัปสไลด์ภาพเมื่อเข้าเว็บ", desc: "เปิดหน้าต่างป๊อปอัปแสดงสไลด์ภาพการอบรมอัตโนมัติทันทีที่เข้าเว็บไซต์" },
     { key: "courses", label: "หลักสูตรอบรม", desc: "เมนูด้านบน ช่องค้นหา Hero และแค็ตตาล็อกหลักสูตร" },
     { key: "schedule", label: "ตารางอบรมประจำเดือน", desc: "เมนูด้านบน ลิงก์ดูทั้งหมด และตารางรอบอบรม" },
     { key: "assessment", label: "ประเมินกฎหมายโรงงาน", desc: "เมนูด้านบน ปุ่มใน Hero และแบบทดสอบประเมินโรงงาน" },
@@ -655,6 +656,7 @@
     const s = db.siteSettings || {};
     const vm = Object.assign({
       gallery: true,
+      galleryPopup: true,
       courses: true,
       schedule: true,
       assessment: true,

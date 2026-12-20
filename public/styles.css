@@ -3266,7 +3266,21 @@ dialog.modal.gallery-lightbox-dialog[open] {
 
 .gallery-lightbox-header .modal-title {
   color: #FFFFFF;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
+}
+
+.gallery-lightbox-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.badge-gold-counter {
+  background: linear-gradient(135deg, #F4D891 0%, #C59638 65%, #9B7120 100%);
+  color: #16181D;
+  font-weight: 800;
+  border: 1px solid #F7E4B0;
 }
 
 .gallery-lightbox-header .icon-close-btn {
@@ -3282,21 +3296,97 @@ dialog.modal.gallery-lightbox-dialog[open] {
   justify-content: center;
   background: #090A0D;
   border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   overflow: hidden;
-  max-height: 70vh;
+  max-height: 58vh;
 }
 
 .gallery-lightbox-stage img {
-  max-height: 70vh;
+  max-height: 58vh;
   width: auto;
   max-width: 100%;
   object-fit: contain;
 }
 
 .gallery-lightbox-caption {
-  margin: 0.85rem 0 0;
+  margin: 0.8rem 0 0;
   color: #D5D9E1;
   font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.gallery-lightbox-thumbs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+}
+
+.gallery-lightbox-thumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem 0.3rem 0.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(213, 217, 225, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  color: #E5E7EB;
+  font-size: 0.78rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  max-width: 220px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.gallery-lightbox-thumb:hover {
+  border-color: rgba(242, 215, 148, 0.65);
+  background: rgba(255, 255, 255, 0.12);
+}
+.gallery-lightbox-thumb.is-active {
+  border-color: #E2AF3F;
+  background: rgba(197, 150, 56, 0.22);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+.gallery-lightbox-thumb img {
+  width: 34px;
+  height: 24px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.gallery-lightbox-thumb span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-lightbox-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gallery-lightbox-footer-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gallery-lightbox-enter-btn {
+  color: #F2D794;
+  border-color: rgba(242, 215, 148, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+}
+.gallery-lightbox-enter-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
 }
 
 /* Admin Gallery Manager Helpers */

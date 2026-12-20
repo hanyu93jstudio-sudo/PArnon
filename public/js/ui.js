@@ -388,6 +388,7 @@
 
     const visibleMenus = Object.assign({
       gallery: true,
+      galleryPopup: true,
       courses: true,
       schedule: true,
       assessment: true,
@@ -1322,6 +1323,22 @@
     return `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
   }
 
+  function formatSlideDateLabel(rawLabel) {
+    const clean = String(rawLabel || "").trim();
+    if (!clean) return "";
+    if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(clean)) {
+      const d = new Date(clean);
+      if (!Number.isNaN(d.getTime())) {
+        const bkk = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+        const rawYear = bkk.getUTCFullYear();
+        const beYear = rawYear >= 2400 ? rawYear : rawYear + 543;
+        const mShort = THAI_MONTHS_SHORT[bkk.getUTCMonth()] || String(bkk.getUTCMonth() + 1);
+        return `${mShort} ${beYear}`;
+      }
+    }
+    return clean;
+  }
+
   function renderTrainingGallery(db, state) {
     const root = document.getElementById("training-slider-root");
     const counterEl = document.getElementById("gallery-slide-counter");
@@ -1367,7 +1384,7 @@
             <div class="training-slide-scrim" aria-hidden="true"></div>
             <div class="training-slide-overlay">
               <div class="training-slide-meta">
-                ${slide.dateLabel ? `<span class="slide-meta-pill slide-meta-pill--gold">${escapeHtml(slide.dateLabel)}</span>` : ""}
+                ${slide.dateLabel ? `<span class="slide-meta-pill slide-meta-pill--gold">${escapeHtml(formatSlideDateLabel(slide.dateLabel))}</span>` : ""}
                 ${slide.location ? `<span class="slide-meta-pill slide-meta-pill--silver">${escapeHtml(slide.location)}</span>` : ""}
                 ${course ? `<button type="button" class="slide-course-link" data-action="view-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("gallery.coursePrefix"))}: ${escapeHtml(course.code)} →</button>` : ""}
               </div>
@@ -1432,6 +1449,80 @@
     `;
   }
 
+  function syncGalleryLightboxContent(db, state, slides) {
+    const dlg = document.getElementById("gallery-lightbox-dialog");
+    if (!dlg || !slides.length) return;
+    const total = slides.length;
+    const idx = ((state.galleryIndex % total) + total) % total;
+    const slide = slides[idx];
+
+    const counterEl = document.getElementById("lightbox-counter");
+    if (counterEl) counterEl.textContent = formatCounter(idx, total);
+
+    const metaParts = [formatSlideDateLabel(slide.dateLabel), slide.location].filter(Boolean);
+    const metaEl = document.getElementById("lightbox-meta");
+    if (metaEl) {
+      metaEl.textContent = metaParts.length ? metaParts.join(" • ") : t("gallery.photoN", { n: idx + 1, total });
+    }
+    const titleEl = document.getElementById("lightbox-title");
+    if (titleEl) titleEl.textContent = slide.title || t("gallery.title");
+
+    const imgEl = document.getElementById("lightbox-image");
+    if (imgEl) {
+      imgEl.src = slide.imageUrl;
+      imgEl.alt = slide.title || t("gallery.title");
+    }
+    const captionEl = document.getElementById("lightbox-caption");
+    if (captionEl) captionEl.textContent = slide.caption || "";
+
+    const prevBtn = document.getElementById("lightbox-prev-btn");
+    const nextBtn = document.getElementById("lightbox-next-btn");
+    if (prevBtn) prevBtn.hidden = total <= 1;
+    if (nextBtn) nextBtn.hidden = total <= 1;
+
+    const autoBtn = document.getElementById("lightbox-autoplay-btn");
+    if (autoBtn) {
+      autoBtn.hidden = total <= 1;
+      autoBtn.textContent = state.galleryPaused ? t("gallery.play") : t("gallery.pause");
+      autoBtn.setAttribute("aria-pressed", String(Boolean(state.galleryPaused)));
+    }
+
+    const courseBtn = document.getElementById("lightbox-course-btn");
+    const rawCourse = slide.courseId ? db.courses.find((c) => c.id === slide.courseId) : null;
+    if (courseBtn) {
+      if (rawCourse) {
+        const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+        courseBtn.hidden = false;
+        courseBtn.dataset.courseId = rawCourse.id;
+        courseBtn.textContent = `${t("gallery.viewCourse")} (${course.code})`;
+      } else {
+        courseBtn.hidden = true;
+        delete courseBtn.dataset.courseId;
+      }
+    }
+
+    const thumbsEl = document.getElementById("lightbox-thumbs");
+    if (thumbsEl) {
+      thumbsEl.hidden = total <= 1;
+      thumbsEl.innerHTML = slides
+        .map(
+          (item, i) => `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${i === idx}"
+            class="gallery-lightbox-thumb ${i === idx ? "is-active" : ""}"
+            data-action="lightbox-goto"
+            data-slide-index="${i}"
+          >
+            <img src="${escapeHtml(item.imageUrl)}" alt="" loading="lazy">
+            <span>${escapeHtml(item.title || `${i + 1}`)}</span>
+          </button>`
+        )
+        .join("");
+    }
+  }
+
   function updateTrainingSliderPosition(db, state) {
     const slides = getActiveGallerySlides(db);
     if (!slides.length) return;
@@ -1455,6 +1546,11 @@
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
     });
+
+    const dlg = document.getElementById("gallery-lightbox-dialog");
+    if (dlg && dlg.open) {
+      syncGalleryLightboxContent(db, state, slides);
+    }
   }
 
   function openGalleryLightbox(db, state, index) {
@@ -1464,21 +1560,7 @@
     const idx = ((Number(index) % total) + total) % total;
     state.galleryIndex = idx;
     updateTrainingSliderPosition(db, state);
-
-    const slide = slides[idx];
-    const metaParts = [slide.dateLabel, slide.location].filter(Boolean);
-    document.getElementById("lightbox-meta").textContent = metaParts.length ? metaParts.join(" • ") : t("gallery.photoN", { n: idx + 1, total });
-    document.getElementById("lightbox-title").textContent = slide.title || t("gallery.title");
-    const imgEl = document.getElementById("lightbox-image");
-    imgEl.src = slide.imageUrl;
-    imgEl.alt = slide.title || t("gallery.title");
-    document.getElementById("lightbox-caption").textContent = slide.caption || "";
-
-    const prevBtn = document.getElementById("lightbox-prev-btn");
-    const nextBtn = document.getElementById("lightbox-next-btn");
-    if (prevBtn) prevBtn.hidden = total <= 1;
-    if (nextBtn) nextBtn.hidden = total <= 1;
-
+    syncGalleryLightboxContent(db, state, slides);
     openDialog("gallery-lightbox-dialog");
   }
 

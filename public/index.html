@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261220g">
+  <link rel="stylesheet" href="styles.css?v=20261220h">
 </head>
 <body>
   <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
@@ -845,11 +845,14 @@
     <div id="member-portal-body" class="modal-body"></div>
   </dialog>
 
-  <!-- Training Photo Lightbox Modal -->
+  <!-- Training Photo Lightbox / Welcome Showcase Slide Pop-up Modal -->
   <dialog id="gallery-lightbox-dialog" class="modal gallery-lightbox-dialog" aria-labelledby="lightbox-title">
     <div class="modal-header gallery-lightbox-header">
       <div>
-        <span id="lightbox-meta" class="badge badge-amber"></span>
+        <div class="gallery-lightbox-meta-row">
+          <span id="lightbox-counter" class="badge badge-gold-counter tabular-nums">01 / 03</span>
+          <span id="lightbox-meta" class="badge badge-amber"></span>
+        </div>
         <h2 id="lightbox-title" class="modal-title"></h2>
       </div>
       <button type="button" class="icon-close-btn" data-close-dialog="gallery-lightbox-dialog" aria-label="ปิดหน้าต่าง">
@@ -867,6 +870,14 @@
         </button>
       </div>
       <p id="lightbox-caption" class="gallery-lightbox-caption"></p>
+      <div id="lightbox-thumbs" class="gallery-lightbox-thumbs" role="tablist" aria-label="เลือกดูภาพสไลด์"></div>
+      <div class="gallery-lightbox-footer">
+        <button id="lightbox-autoplay-btn" type="button" class="slider-pill-btn" data-action="gallery-toggle-autoplay">⏸ หยุดชั่วคราว</button>
+        <div class="gallery-lightbox-footer-cta">
+          <button id="lightbox-course-btn" type="button" class="btn btn-accent btn-sm" data-action="lightbox-view-course" hidden>ดูรายละเอียดหลักสูตร</button>
+          <button type="button" class="btn btn-outline btn-sm gallery-lightbox-enter-btn" data-close-dialog="gallery-lightbox-dialog" data-i18n="gallery.enterSite">เข้าสู่หน้าเว็บไซต์ →</button>
+        </div>
+      </div>
     </div>
   </dialog>
 
@@ -876,12 +887,12 @@
   <!-- Toast Live Region -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="js/config.js?v=20261220g" defer></script>
-  <script src="js/seed.js?v=20261220g" defer></script>
-  <script src="js/i18n.js?v=20261220g" defer></script>
-  <script src="js/storage.js?v=20261220g" defer></script>
-  <script src="js/ui.js?v=20261220g" defer></script>
-  <script src="js/admin.js?v=20261220g" defer></script>
-  <script src="js/app.js?v=20261220g" defer></script>
+  <script src="js/config.js?v=20261220h" defer></script>
+  <script src="js/seed.js?v=20261220h" defer></script>
+  <script src="js/i18n.js?v=20261220h" defer></script>
+  <script src="js/storage.js?v=20261220h" defer></script>
+  <script src="js/ui.js?v=20261220h" defer></script>
+  <script src="js/admin.js?v=20261220h" defer></script>
+  <script src="js/app.js?v=20261220h" defer></script>
 </body>
 </html>

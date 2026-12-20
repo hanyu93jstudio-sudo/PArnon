@@ -160,9 +160,9 @@ function writeSheetObjects_(ss, name, headers, items) {
     });
   });
   var dataRange = sheet.getRange(2, 1, matrix.length, headers.length);
-  // Format date-only columns as plain text so Google Sheets preserves YYYY-MM-DD strings
+  // Format date-only & dateLabel columns as plain text so Google Sheets preserves exact strings
   headers.forEach(function (h, colIdx) {
-    if (DATE_ONLY_FIELDS[h]) {
+    if (DATE_ONLY_FIELDS[h] || h === "dateLabel") {
       sheet.getRange(2, colIdx + 1, matrix.length, 1).setNumberFormat("@");
     }
   });
@@ -262,6 +262,7 @@ function setupDatabase() {
       ],
       visibleMenus: {
         gallery: true,
+        galleryPopup: true,
         courses: true,
         schedule: true,
         assessment: true,

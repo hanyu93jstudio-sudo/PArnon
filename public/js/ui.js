@@ -104,7 +104,10 @@
 
   function renderSiteChrome(db, state) {
     const s = db.siteSettings;
-    const logoSrc = s.logoUrl || "assets/the-one-logo.jpg";
+    const rawLogoUrl = String(s.logoUrl || "assets/the-one-logo.jpg").trim();
+    const logoSrc = rawLogoUrl === "assets/the-one-logo.jpg"
+      ? "assets/the-one-logo.jpg?v=20261220f"
+      : rawLogoUrl;
     document.title = `${s.brandName} — ${s.brandSubtitle || "หลักสูตรอบรมความปลอดภัยในการทำงาน"}`;
     document.getElementById("brand-name").innerHTML = renderBrandWordmark(s.brandName);
     document.getElementById("brand-subtitle").textContent = s.brandSubtitle;

@@ -524,6 +524,8 @@
     { key: "contact", label: "ติดต่อเรา (Footer)", desc: "เมนูด้านบน และข้อมูลที่อยู่/เบอร์โทรด้านล่าง" },
     { key: "headerRegister", label: "ปุ่ม \"สมัครอบรม / ขอใบเสนอราคา\"", desc: "ปุ่ม CTA บนแถบเมนูนำทางหลัก" },
     { key: "memberAuth", label: "ระบบสมาชิก (สมัคร/เข้าสู่ระบบ)", desc: "ปุ่มสมัครสมาชิกและเข้าสู่ระบบบนแถบบนสุด" },
+    { key: "heroLicenses", label: "กรอบใบอนุญาตบน Hero", desc: "ป้ายเลขที่ใบอนุญาตสีเงินเมทัลลิคในส่วนบนหน้าแรก" },
+    { key: "heroPanel", label: "การ์ดรอบอบรม & สถิติ (Hero)", desc: "แผงด้านขวาใน Hero แสดงรอบอบรมใกล้เปิดรับและตัวเลขสถิติ" },
     { key: "floatingFacebook", label: "ปุ่มโลโก้ Facebook มุมขวาล่าง", desc: "ปุ่มโลโก้ลอยมุมขวาล่างสำหรับแนบลิงก์เพจ Facebook" }
   ];
 
@@ -539,6 +541,8 @@
       contact: true,
       headerRegister: true,
       memberAuth: true,
+      heroLicenses: true,
+      heroPanel: true,
       floatingFacebook: true
     }, s.visibleMenus || {});
 
@@ -557,17 +561,21 @@
         </label>`;
     }).join("");
 
-    const statsInputs = ((s.stats && s.stats.length) ? s.stats : [0, 1, 2])
+    const statsList = Array.isArray(s.stats) ? s.stats : [];
+    const statsInputs = statsList
       .map(
         (st, idx) => `
-        <div class="form-row">
+        <div class="admin-license-row" data-stat-row>
           <div class="form-group">
             <label>สถิติ ${idx + 1} (หัวข้อ)</label>
-            <input name="statLabel${idx}" type="text" value="${escapeHtml(st.label || "")}">
+            <input data-stat-field="label" type="text" value="${escapeHtml(st.label || "")}" placeholder="เช่น หลักสูตรมาตรฐาน">
           </div>
           <div class="form-group">
             <label>สถิติ ${idx + 1} (ค่าแสดงผล)</label>
-            <input name="statValue${idx}" type="text" value="${escapeHtml(st.value || "")}">
+            <input data-stat-field="value" type="text" value="${escapeHtml(st.value || "")}" placeholder="เช่น 30+ หลักสูตร">
+          </div>
+          <div class="admin-license-remove-cell">
+            <button type="button" class="btn btn-sm btn-danger-outline" data-stat-remove>ลบ</button>
           </div>
         </div>`
       )
@@ -623,6 +631,7 @@
           <div class="inline-actions">
             <button type="submit" id="admin-menus-submit-btn" class="btn btn-accent btn-sm">บันทึกการแสดงเมนู</button>
             <button type="button" id="admin-menus-show-all-btn" class="btn btn-outline btn-sm">เปิดแสดงทุกเมนู</button>
+            <button type="button" id="admin-menus-hide-all-btn" class="btn btn-danger-outline btn-sm">ซ่อนทุกเมนู</button>
           </div>
         </form>
       </div>
@@ -715,7 +724,15 @@
             <textarea id="set-address" name="address" rows="2">${escapeHtml(s.address)}</textarea>
           </div>
 
-          ${statsInputs}
+          <div class="form-group">
+            <label>สถิติบน Hero (${statsList.length} รายการ • เพิ่ม/ลบได้)</label>
+            <div id="admin-stats-list" class="admin-licenses-list">
+              ${statsInputs}
+            </div>
+            <div class="inline-actions" style="margin-top:0.5rem">
+              <button type="button" id="admin-add-stat-row-btn" class="btn btn-outline btn-sm" data-stat-add>+ เพิ่มสถิติใหม่</button>
+            </div>
+          </div>
 
           <div>
             <button type="submit" class="btn btn-accent">บันทึกการตั้งค่าเว็บไซต์</button>
@@ -981,6 +998,11 @@
             <td>${escapeHtml(m.email)}</td>
             <td>${escapeHtml(m.phone)}</td>
             <td>${escapeHtml(String(m.createdAt || "").slice(0, 10))}</td>
+            <td>
+              ${m.role === "admin"
+                ? `<span class="badge badge-teal">Admin</span>`
+                : `<button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-member" data-id="${escapeHtml(m.id)}">ลบ</button>`}
+            </td>
           </tr>`
       )
       .join("");
@@ -994,6 +1016,9 @@
             <td>${escapeHtml(a.lawsSummary || "-")}</td>
             <td>${escapeHtml(a.coursesSummary || "-")}</td>
             <td>${escapeHtml(String(a.createdAt || "").slice(0, 10))}</td>
+            <td>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-assessment" data-id="${escapeHtml(a.id)}">ลบ</button>
+            </td>
           </tr>`
       )
       .join("");
@@ -1009,9 +1034,10 @@
                 <th>อีเมล</th>
                 <th>เบอร์โทร</th>
                 <th>วันที่สมัคร</th>
+                <th>จัดการ</th>
               </tr>
             </thead>
-            <tbody>${memberRows || `<tr><td colspan="4" class="table-empty-cell">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`}</tbody>
+            <tbody>${memberRows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`}</tbody>
           </table>
         </div>
       </div>
@@ -1027,9 +1053,10 @@
                 <th>กฎหมายที่เข้าข่าย</th>
                 <th>หลักสูตรที่แนะนำ</th>
                 <th>วันที่ประเมิน</th>
+                <th>จัดการ</th>
               </tr>
             </thead>
-            <tbody>${assessmentRows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีประวัติการประเมิน</td></tr>`}</tbody>
+            <tbody>${assessmentRows || `<tr><td colspan="6" class="table-empty-cell">ยังไม่มีประวัติการประเมิน</td></tr>`}</tbody>
           </table>
         </div>
       </div>
@@ -1114,14 +1141,16 @@
       }
     });
 
-    async function saveMenus(forceShowAll) {
+    async function saveMenus(presetMode) {
       const { db } = getState();
       const nextDb = JSON.parse(JSON.stringify(db));
       nextDb.siteSettings = nextDb.siteSettings || {};
       const nextVisible = {};
       MENU_VISIBILITY_ITEMS.forEach((item) => {
-        if (forceShowAll) {
+        if (presetMode === "showAll") {
           nextVisible[item.key] = true;
+        } else if (presetMode === "hideAll") {
+          nextVisible[item.key] = false;
         } else {
           const cb = menusForm.querySelector(`input[name="menu_${item.key}"]`);
           nextVisible[item.key] = cb ? cb.checked : true;
@@ -1131,7 +1160,9 @@
       try {
         await commitDb(nextDb);
         renderAdminConsole(getState().db);
-        showToast(forceShowAll ? "เปิดแสดงทุกเมนูบนหน้าเว็บแล้ว" : "บันทึกการแสดงเมนูหน้าเว็บเรียบร้อยแล้ว");
+        if (presetMode === "showAll") showToast("เปิดแสดงทุกเมนูบนหน้าเว็บแล้ว");
+        else if (presetMode === "hideAll") showToast("ซ่อนทุกเมนูที่เลือกได้บนหน้าเว็บแล้ว");
+        else showToast("บันทึกการแสดงเมนูหน้าเว็บเรียบร้อยแล้ว");
       } catch (err) {
         showToast(err.message || "บันทึกการตั้งค่าเมนูไม่สำเร็จ", "error");
       }
@@ -1140,7 +1171,7 @@
     menusForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       e.stopPropagation();
-      await saveMenus(false);
+      await saveMenus("form");
     });
 
     const submitBtn = document.getElementById("admin-menus-submit-btn");
@@ -1148,7 +1179,7 @@
       submitBtn.addEventListener("click", async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        await saveMenus(false);
+        await saveMenus("form");
       });
     }
 
@@ -1157,7 +1188,16 @@
       showAllBtn.addEventListener("click", async (e) => {
         e.preventDefault();
         e.stopPropagation();
-        await saveMenus(true);
+        await saveMenus("showAll");
+      });
+    }
+
+    const hideAllBtn = document.getElementById("admin-menus-hide-all-btn");
+    if (hideAllBtn) {
+      hideAllBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await saveMenus("hideAll");
       });
     }
   }
@@ -1503,6 +1543,38 @@
     });
 
     body.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-stat-add]")) {
+        const statsListEl = document.getElementById("admin-stats-list");
+        if (statsListEl) {
+          const idx = statsListEl.querySelectorAll("[data-stat-row]").length + 1;
+          const row = document.createElement("div");
+          row.className = "admin-license-row";
+          row.setAttribute("data-stat-row", "");
+          row.innerHTML = `
+            <div class="form-group">
+              <label>สถิติ ${idx} (หัวข้อ)</label>
+              <input data-stat-field="label" type="text" value="" placeholder="เช่น หลักสูตรมาตรฐาน">
+            </div>
+            <div class="form-group">
+              <label>สถิติ ${idx} (ค่าแสดงผล)</label>
+              <input data-stat-field="value" type="text" value="" placeholder="เช่น 30+ หลักสูตร">
+            </div>
+            <div class="admin-license-remove-cell">
+              <button type="button" class="btn btn-sm btn-danger-outline" data-stat-remove>ลบ</button>
+            </div>`;
+          statsListEl.appendChild(row);
+          const first = row.querySelector('[data-stat-field="label"]');
+          if (first) first.focus();
+        }
+        return;
+      }
+      const statRmBtn = e.target.closest("[data-stat-remove]");
+      if (statRmBtn) {
+        const row = statRmBtn.closest("[data-stat-row]");
+        if (row) row.remove();
+        return;
+      }
+
       const btn = e.target.closest("[data-admin-action]");
       if (!btn) return;
       const action = btn.dataset.adminAction;
@@ -1639,6 +1711,19 @@
           await commitDb(nextDb);
           renderAdminConsole(getState().db);
           showToast("ลบรายการลงทะเบียนแล้ว");
+        } else if (action === "delete-member") {
+          if (!window.confirm("ต้องการลบบัญชีสมาชิกนี้ใช่หรือไม่?")) return;
+          const updatedDb = await window.TheOneSafetyStorage.deleteMember(db, id);
+          await commitDb(updatedDb, true);
+          renderAdminConsole(getState().db);
+          showToast("ลบข้อมูลสมาชิกเรียบร้อยแล้ว");
+        } else if (action === "delete-assessment") {
+          if (!window.confirm("ต้องการลบประวัติผลประเมินโรงงานนี้ใช่หรือไม่?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.assessments = (nextDb.assessments || []).filter((a) => a.id !== id);
+          await commitDb(nextDb);
+          renderAdminConsole(getState().db);
+          showToast("ลบประวัติผลประเมินเรียบร้อยแล้ว");
         } else if (action === "export-reg-csv") {
           const header = ["ID", "วันที่ส่ง", "รูปแบบ", "หลักสูตร", "รอบอบรม", "จำนวนท่าน", "ชื่อผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หมายเหตุ", "สถานะ"];
           const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
@@ -1777,11 +1862,15 @@
           s.facebookLabel = String(fd.get("facebookLabel") || "ติดตามเพจ Facebook").trim();
           s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
           s.address = String(fd.get("address") || "").trim();
-          const statCount = Math.max((s.stats || []).length, 3);
-          s.stats = Array.from({ length: statCount }, (_, idx) => ({
-            label: String(fd.get(`statLabel${idx}`) || "").trim(),
-            value: String(fd.get(`statValue${idx}`) || "").trim()
-          })).filter((st) => st.label || st.value);
+          const nextStats = [];
+          e.target.querySelectorAll("[data-stat-row]").forEach((row) => {
+            const label = String((row.querySelector('[data-stat-field="label"]') || {}).value || "").trim();
+            const value = String((row.querySelector('[data-stat-field="value"]') || {}).value || "").trim();
+            if (label || value) {
+              nextStats.push({ label, value });
+            }
+          });
+          s.stats = nextStats;
           await commitDb(nextDb);
           renderAdminConsole(getState().db);
           showToast("อัปเดตข้อมูลหน้าเว็บไซต์เรียบร้อยแล้ว");

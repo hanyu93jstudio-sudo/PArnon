@@ -195,6 +195,8 @@ function setupDatabase() {
         contact: true,
         headerRegister: true,
         memberAuth: true,
+        heroLicenses: true,
+        heroPanel: true,
         floatingFacebook: true
       }
     };
@@ -527,7 +529,19 @@ function doPost(e) {
       if (Array.isArray(payload.safetyLaws)) writeSheetObjects_(ss, SHEET_NAMES.LAWS, HEADERS.SafetyLaws, payload.safetyLaws);
       if (Array.isArray(payload.complianceFactors)) writeSheetObjects_(ss, SHEET_NAMES.FACTORS, HEADERS.ComplianceFactors, payload.complianceFactors);
       if (Array.isArray(payload.registrations)) writeSheetObjects_(ss, SHEET_NAMES.REGISTRATIONS, HEADERS.Registrations, payload.registrations);
+      if (Array.isArray(payload.assessments)) writeSheetObjects_(ss, SHEET_NAMES.ASSESSMENTS, HEADERS.Assessments, payload.assessments);
       if (Array.isArray(payload.trainingGallery)) writeSheetObjects_(ss, SHEET_NAMES.GALLERY, HEADERS.TrainingGallery, payload.trainingGallery);
+      return jsonOutput_({ ok: true });
+    }
+
+    if (action === "admin_delete_member") {
+      var targetId = String(payload.memberId || "");
+      if (!targetId) return jsonOutput_({ ok: false, error: "ไม่พบรหัสสมาชิก" });
+      var currentMembers = readSheetObjects_(ss, SHEET_NAMES.USERS);
+      var filteredMembers = currentMembers.filter(function (u) {
+        return u.id !== targetId || u.role === "admin";
+      });
+      writeSheetObjects_(ss, SHEET_NAMES.USERS, HEADERS.Users, filteredMembers);
       return jsonOutput_({ ok: true });
     }
 

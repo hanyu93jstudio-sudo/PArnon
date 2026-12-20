@@ -53,6 +53,8 @@
         contact: true,
         headerRegister: true,
         memberAuth: true,
+        heroLicenses: true,
+        heroPanel: true,
         floatingFacebook: true
       }
     },

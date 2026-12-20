@@ -328,6 +328,8 @@
       contact: true,
       headerRegister: true,
       memberAuth: true,
+      heroLicenses: true,
+      heroPanel: true,
       floatingFacebook: true
     }, s.visibleMenus || {});
 
@@ -339,6 +341,9 @@
       const key = el.dataset.menuSection;
       el.hidden = visibleMenus[key] === false;
     });
+    if (heroLicensesWrap) {
+      heroLicensesWrap.hidden = licenses.length === 0 || visibleMenus.heroLicenses === false;
+    }
   }
 
   function renderCategoryTabs(db, state) {

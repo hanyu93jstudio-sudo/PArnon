@@ -22,12 +22,12 @@
       ? raw.siteSettings.licenses
       : (Array.isArray(base.siteSettings.licenses) ? base.siteSettings.licenses : []);
     merged.adminAuth = Object.assign({}, base.adminAuth, (raw && raw.adminAuth) || {});
-    merged.categories = Array.isArray(raw && raw.categories) && raw.categories.length ? raw.categories : base.categories;
-    merged.courses = Array.isArray(raw && raw.courses) && raw.courses.length ? raw.courses : base.courses;
+    merged.categories = Array.isArray(raw && raw.categories) ? raw.categories : base.categories;
+    merged.courses = Array.isArray(raw && raw.courses) ? raw.courses : base.courses;
     merged.schedules = Array.isArray(raw && raw.schedules) ? raw.schedules : base.schedules;
     merged.registrations = Array.isArray(raw && raw.registrations) ? raw.registrations : [];
-    merged.safetyLaws = Array.isArray(raw && raw.safetyLaws) && raw.safetyLaws.length ? raw.safetyLaws : base.safetyLaws;
-    merged.complianceFactors = Array.isArray(raw && raw.complianceFactors) && raw.complianceFactors.length ? raw.complianceFactors : base.complianceFactors;
+    merged.safetyLaws = Array.isArray(raw && raw.safetyLaws) ? raw.safetyLaws : base.safetyLaws;
+    merged.complianceFactors = Array.isArray(raw && raw.complianceFactors) ? raw.complianceFactors : base.complianceFactors;
     merged.members = Array.isArray(raw && raw.members) ? raw.members : [];
     merged.assessments = Array.isArray(raw && raw.assessments) ? raw.assessments : [];
     merged.trainingGallery = Array.isArray(raw && raw.trainingGallery)
@@ -222,6 +222,7 @@
           safetyLaws: normalized.safetyLaws,
           complianceFactors: normalized.complianceFactors,
           registrations: normalized.registrations,
+          assessments: normalized.assessments,
           trainingGallery: normalized.trainingGallery
         });
         return normalized;
@@ -249,8 +250,19 @@
         safetyLaws: normalized.safetyLaws,
         complianceFactors: normalized.complianceFactors,
         registrations: normalized.registrations,
+        assessments: normalized.assessments,
         trainingGallery: normalized.trainingGallery
       });
+    },
+
+    async deleteMember(db, memberId) {
+      if (this.mode === "gas") {
+        await gasPost("admin_delete_member", { memberId });
+        return await this.load();
+      }
+      const next = normalizeDb(db);
+      next.members = (next.members || []).filter((m) => m.id !== memberId || m.role === "admin");
+      return await this.save(next);
     },
 
     async registerMember(db, payload) {

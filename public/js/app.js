@@ -178,7 +178,7 @@
     wireDialogCloseAndBackdrop();
     window.TheOneSafetyAdmin.initAdminHandlers(getState, commitDb);
 
-    // Pop-up slide is OFF by default; only opens automatically if Admin explicitly enabled galleryPopup
+    // Course & gallery welcome pop-ups stay OFF by default unless Admin explicitly enabled them
     const params = new URLSearchParams(window.location.search || "");
     const registerCourseId = (params.get("register") || "").trim();
     const entryMenus = (state.db.siteSettings && state.db.siteSettings.visibleMenus) || {};
@@ -186,7 +186,7 @@
       populateRegistrationForm(state.db, { courseId: registerCourseId, currentUser: state.currentUser });
     } else if (getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup === true) {
       openGalleryLightbox(state.db, state, 0);
-    } else if (((state.db && state.db.courses) || []).some((c) => c && c.active !== false) && entryMenus.coursePopup !== false) {
+    } else if (((state.db && state.db.courses) || []).some((c) => c && c.active !== false) && entryMenus.coursePopup === true) {
       openCoursePromoPopup(state.db, state);
     }
 
@@ -542,6 +542,14 @@
         state.isAdmin = false;
         renderAll(state.db, state);
         showToast("ออกจากระบบเรียบร้อยแล้ว");
+      } else if (action === "open-course-popup") {
+        openCoursePromoPopup(state.db, state);
+      } else if (action === "carousel-prev" || action === "carousel-next") {
+        const track = document.getElementById("featured-courses-track");
+        if (track) {
+          const step = action === "carousel-next" ? 320 : -320;
+          track.scrollBy({ left: step, behavior: "smooth" });
+        }
       } else if (action === "popup-prev" || action === "popup-next") {
         const list = getCoursePopupList(state.db, state.coursePopupFilter);
         if (list.length > 0) {

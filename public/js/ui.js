@@ -388,7 +388,7 @@
     const visibleMenus = Object.assign({
       gallery: true,
       galleryPopup: false,
-      coursePopup: true,
+      coursePopup: false,
       courses: true,
       schedule: true,
       assessment: true,
@@ -500,11 +500,11 @@
 
         const hiddenBadge = rawCourse.active === false ? `<span class="badge badge-danger">${escapeHtml(t("courses.hidden"))}</span>` : "";
 
-        const photoHtml = course.imageUrl
-          ? `<div class="course-card-media course-card-media--photo">
-               <img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" loading="lazy" referrerpolicy="no-referrer">
-             </div>`
-          : "";
+        const coverSrc = getCoursePopupCoverUrl(rawCourse, course);
+        const photoHtml = `
+          <div class="course-card-media course-card-media--photo">
+            <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(course.title)}" width="1200" height="670" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          </div>`;
 
         return `
           <article class="course-card ${course.featured ? "course-card--featured" : ""}" style="--cat-color:${escapeHtml(catColor)}">
@@ -690,9 +690,7 @@
          </ul>`
       : `<p class="muted-sub no-margin">${escapeHtml(t("detail.noOpenRounds"))}</p>`;
 
-    const courseMediaHtml = course.imageUrl
-      ? `<div class="detail-course-cover"><img src="${escapeHtml(course.imageUrl)}" alt="${escapeHtml(course.title)}" referrerpolicy="no-referrer"></div>`
-      : "";
+    const courseMediaHtml = `<div class="detail-course-cover"><img src="${escapeHtml(getCoursePopupCoverUrl(rawCourse, course))}" alt="${escapeHtml(course.title)}" width="1200" height="670" decoding="async" referrerpolicy="no-referrer"></div>`;
 
     document.getElementById("course-detail-body").innerHTML = `
       <div class="detail-grid">
@@ -1605,6 +1603,45 @@
     return "assets/training-classroom.jpg";
   }
 
+  function renderFeaturedCoursesCarousel(db) {
+    const track = document.getElementById("featured-courses-track");
+    const box = document.getElementById("featured-carousel-section");
+    if (!track || !box) return;
+    const list = getCoursePopupList(db, "featured");
+    if (!list.length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    track.innerHTML = list
+      .map((rawCourse) => {
+        const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+        const coverSrc = getCoursePopupCoverUrl(rawCourse, course);
+        const priceText = Number(course.pricePublic || 0) > 0
+          ? t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) })
+          : (course.priceInhouseNote || "In-House");
+        return `
+          <article class="featured-slide-card">
+            <a href="${escapeHtml(getCoursePageUrl(rawCourse))}" class="featured-slide-img-wrap">
+              <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(course.title)}" width="1200" height="670" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <span class="course-code-pill featured-slide-code">${escapeHtml(course.code)}</span>
+            </a>
+            <div class="featured-slide-body">
+              <h4 class="featured-slide-title"><a href="${escapeHtml(getCoursePageUrl(rawCourse))}" class="course-card-title-link">${escapeHtml(course.title)}</a></h4>
+              <div class="featured-slide-meta">
+                <span>⏱ ${escapeHtml(course.duration)}</span>
+                <strong>${escapeHtml(priceText)}</strong>
+              </div>
+              <div class="featured-slide-actions">
+                <button type="button" class="btn btn-outline btn-sm flex-1" data-action="view-course" data-course-id="${escapeHtml(rawCourse.id)}">${escapeHtml(t("courses.detailBtn"))}</button>
+                <button type="button" class="btn btn-accent btn-sm flex-1" data-action="register-course" data-course-id="${escapeHtml(rawCourse.id)}">${escapeHtml(t("courses.registerBtn"))}</button>
+              </div>
+            </div>
+          </article>`;
+      })
+      .join("");
+  }
+
   function renderCoursePromoPopup(db, state) {
     const counterEl = document.getElementById("course-popup-counter");
     const bodyEl = document.getElementById("course-popup-body");
@@ -1792,6 +1829,7 @@
     renderAll(db, state) {
       renderSiteChrome(db, state);
       renderTrainingGallery(db, state);
+      renderFeaturedCoursesCarousel(db, state);
       renderCategoryTabs(db, state);
       renderCourseGrid(db, state);
       renderSchedules(db, state);

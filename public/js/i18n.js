@@ -11,9 +11,11 @@
   const UI_STRINGS = {
     th: {
       "nav.home": "หน้าแรก",
+      "nav.about": "เกี่ยวกับเรา",
       "nav.gallery": "ภาพการอบรม",
       "nav.courses": "หลักสูตรอบรม",
       "nav.schedule": "ตารางอบรม",
+      "nav.knowledge": "คลังความรู้",
       "nav.assessment": "ประเมินกฎหมายโรงงาน",
       "nav.laws": "ค้นหากฎหมาย",
       "nav.instructors": "ประวัติผู้สอน",
@@ -258,9 +260,11 @@
     },
     en: {
       "nav.home": "Home",
+      "nav.about": "About Us",
       "nav.gallery": "Gallery",
       "nav.courses": "Courses",
       "nav.schedule": "Schedule",
+      "nav.knowledge": "Knowledge Hub",
       "nav.assessment": "Compliance Quiz",
       "nav.laws": "Safety Laws",
       "nav.instructors": "Instructors",
@@ -505,9 +509,11 @@
     },
     zh: {
       "nav.home": "首页",
+      "nav.about": "关于我们",
       "nav.gallery": "培训相册",
       "nav.courses": "培训课程",
       "nav.schedule": "培训日程",
+      "nav.knowledge": "安全知识库",
       "nav.assessment": "法规合规评估",
       "nav.laws": "安全法规库",
       "nav.instructors": "讲师团队",

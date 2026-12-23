@@ -102,18 +102,26 @@
     const rows = list
       .map((c) => {
         const cat = db.categories.find((ct) => ct.id === c.categoryId);
-        const thumb = c.imageUrl
-          ? `<img src="${escapeHtml(c.imageUrl)}" alt="" class="admin-course-thumb" referrerpolicy="no-referrer">`
-          : "";
+        const fallbackImg = (c.categoryId === "cat-height" || /สูง|irata|โรย|scaffold|นั่งร้าน|height/i.test(`${c.code} ${c.title}`))
+          ? "assets/training-height.jpg"
+          : ((c.categoryId === "cat-confined" || c.categoryId === "cat-electrical" || /ไฟ|เพลิง|ดับเพลิง|เครน|forklift|โฟล์คลิฟ|อับอากาศ|boiler|หม้อน้ำ/i.test(`${c.code} ${c.title}`))
+            ? "assets/training-fire.jpg"
+            : "assets/training-classroom.jpg");
+        const hasCustomImg = Boolean(c.imageUrl && String(c.imageUrl).trim());
+        const thumbSrc = hasCustomImg ? c.imageUrl : fallbackImg;
+        const thumb = `<img src="${escapeHtml(thumbSrc)}" alt="" class="admin-course-thumb" referrerpolicy="no-referrer">`;
+        const imgTag = hasCustomImg
+          ? `<span class="badge badge-teal">รูปอัปโหลดเอง</span>`
+          : `<span class="badge">ภาพมาตรฐาน</span>`;
         return `
           <tr>
             <td><strong>${escapeHtml(c.code)}</strong></td>
             <td>
-              <div style="display:flex;align-items:center">
+              <div style="display:flex;align-items:center;gap:0.65rem">
                 ${thumb}
                 <div>
                   <strong>${escapeHtml(c.title)}</strong><br>
-                  <small class="muted-sub">${escapeHtml(cat ? cat.name : "-")} • ${escapeHtml(c.duration)}</small>
+                  <small class="muted-sub">${escapeHtml(cat ? cat.name : "-")} • ${escapeHtml(c.duration)} • ${imgTag}</small>
                 </div>
               </div>
             </td>
@@ -125,7 +133,7 @@
             </td>
             <td>
               <div class="admin-actions-cell">
-                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-course" data-id="${escapeHtml(c.id)}">แก้ไข</button>
+                <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-course" data-id="${escapeHtml(c.id)}">🖼 เพิ่ม/แก้รูป &amp; ข้อมูล</button>
                 <button type="button" class="btn btn-sm btn-outline" data-admin-action="toggle-course" data-id="${escapeHtml(c.id)}">${c.active === false ? "เปิด" : "ซ่อน"}</button>
                 <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-course" data-id="${escapeHtml(c.id)}">ลบ</button>
               </div>
@@ -637,7 +645,7 @@
 
   const MENU_VISIBILITY_ITEMS = [
     { key: "gallery", label: "ภาพการอบรม (สไลด์โชว์บนหน้าแรก)", desc: "เมนูด้านบน และกรอบสไลด์ภาพกิจกรรมการอบรมที่ผ่านมาในส่วนบนของหน้าแรก" },
-    { key: "coursePopup", label: "Pop-up ภาพแนะนำและเลือกคอร์สเรียนเมื่อเข้าเว็บ", desc: "เปิดหน้าต่าง Pop-up แนะนำหลักสูตรให้ลูกค้ากดเลือกคอร์สเรียนและสมัครได้ทันทีเมื่อเข้าเว็บไซต์" },
+    { key: "coursePopup", label: "Pop-up แนะนำคอร์สเมื่อเข้าเว็บ (ปิดไว้เป็นค่าเริ่มต้น)", desc: "เลือกเปิดได้เมื่อต้องการโปรโมตหลักสูตรแบบ Pop-up ทันทีที่เข้าหน้าเว็บ" },
     { key: "galleryPopup", label: "ป๊อปอัปภาพกิจกรรมอัตโนมัติเมื่อเข้าเว็บ", desc: "ปิดไว้เป็นค่าเริ่มต้น (ใช้ Pop-up เลือกคอร์สเรียนแทน)" },
     { key: "courses", label: "หลักสูตรอบรม", desc: "เมนูด้านบน ช่องค้นหา Hero และแค็ตตาล็อกหลักสูตร" },
     { key: "schedule", label: "ตารางอบรมประจำเดือน", desc: "เมนูด้านบน ลิงก์ดูทั้งหมด และตารางรอบอบรม" },
@@ -657,7 +665,7 @@
     const vm = Object.assign({
       gallery: true,
       galleryPopup: false,
-      coursePopup: true,
+      coursePopup: false,
       courses: true,
       schedule: true,
       assessment: true,

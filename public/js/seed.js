@@ -140,8 +140,8 @@
       {
         id: "sch-001",
         courseId: "crs-jorpor-sup",
-        startDate: "2026-12-16",
-        endDate: "2026-12-17",
+        startDate: "2026-12-26",
+        endDate: "2026-12-27",
         timeRange: "09:00 - 16:00 น.",
         location: "ศูนย์ฝึกอบรม ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ รังสิต)",
         province: "ปทุมธานี",
@@ -220,7 +220,7 @@
         dateLabel: "ธ.ค. 2569",
         location: "ศูนย์ฝึกอบรม จ.ปทุมธานี",
         courseId: "crs-wah-basic",
-        imageUrl: "assets/training-height.png",
+        imageUrl: "assets/training-height.jpg",
         order: 1,
         active: true
       },
@@ -231,7 +231,7 @@
         dateLabel: "พ.ย. 2569",
         location: "นิคมฯ จ.ชลบุรี",
         courseId: "crs-fire",
-        imageUrl: "assets/training-fire.png",
+        imageUrl: "assets/training-fire.jpg",
         order: 2,
         active: true
       },
@@ -242,7 +242,7 @@
         dateLabel: "พ.ย. 2569",
         location: "ศูนย์ฝึกอบรม ทียู โดม รังสิต",
         courseId: "crs-chem-firstaid",
-        imageUrl: "assets/training-classroom.png",
+        imageUrl: "assets/training-classroom.jpg",
         order: 3,
         active: true
       }

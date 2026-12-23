@@ -29,6 +29,43 @@
     return "";
   }
 
+  const COURSE_SLUG_MAP = {
+    "crs-jorpor-sup": "jorpor-supervisor",
+    "crs-jorpor-mgmt": "jorpor-management",
+    "crs-kpo": "safety-committee-kpo",
+    "crs-jorpor-tech": "jorpor-technical",
+    "crs-jorpor-tech-adv": "jorpor-technical-advanced",
+    "crs-wah-basic": "working-at-height",
+    "crs-irata": "irata-rope-access",
+    "crs-scaffold": "scaffolding-safety",
+    "crs-confined": "confined-space-4-roles",
+    "crs-fire": "basic-firefighting-evacuation",
+    "crs-electric": "electrical-safety",
+    "crs-crane": "crane-safety-4-roles",
+    "crs-forklift": "forklift-safety",
+    "crs-boiler": "boiler-operator-safety",
+    "crs-chem-firstaid": "hazardous-chemicals-first-aid",
+    "crs-newemp": "new-employee-safety-6hr"
+  };
+
+  function getCoursePageUrl(course) {
+    if (!course) return "courses/";
+    if (COURSE_SLUG_MAP[course.id]) {
+      return `courses/${COURSE_SLUG_MAP[course.id]}.html`;
+    }
+    const raw = String(course.slug || course.code || course.id || "course")
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return `courses/${raw || "index"}.html`;
+  }
+
+  function resolveOptimizedAssetUrl(url) {
+    const clean = String(url || "").trim();
+    const match = clean.match(/^(?:\.\.\/|\.\/)?assets\/(training-(?:height|fire|classroom))\.png$/i);
+    return match ? `assets/${match[1]}.jpg` : clean;
+  }
+
   function i18n() {
     return window.TheOneSafetyI18n;
   }
@@ -486,7 +523,7 @@
                 </div>
               </div>
 
-              <h3 class="course-card-title">${escapeHtml(course.title)}</h3>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="${escapeHtml(getCoursePageUrl(rawCourse))}">${escapeHtml(course.title)}</a></h3>
               <p class="course-card-summary">${escapeHtml(course.summary)}</p>
 
               ${
@@ -518,6 +555,9 @@
                 <div class="course-card-actions">
                   <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("courses.detailBtn"))}</button>
                   <button type="button" class="btn btn-accent btn-sm" data-action="register-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("courses.registerBtn"))}</button>
+                </div>
+                <div class="course-card-seo-row">
+                  <a class="course-card-url-link" href="${escapeHtml(getCoursePageUrl(rawCourse))}">เปิดหน้าหลักสูตร (${escapeHtml(course.code)}) ↗</a>
                 </div>
               </div>
 
@@ -682,6 +722,9 @@
         <div class="detail-section">
           <h3>${escapeHtml(t("detail.openRounds"))}</h3>
           ${schedulesHtml}
+        </div>
+        <div class="detail-share-row">
+          <a class="btn btn-outline btn-sm detail-share-link" href="${escapeHtml(getCoursePageUrl(rawCourse))}">เปิดลิงก์หน้าเฉพาะหลักสูตรนี้ ↗</a>
         </div>
       </div>
     `;
@@ -1342,9 +1385,13 @@
           <div class="training-slide" role="group" aria-roledescription="slide" aria-label="${escapeHtml(t("gallery.photoN", { n: idx + 1, total: slides.length }))}">
             <img
               class="training-slide-img"
-              src="${escapeHtml(slide.imageUrl)}"
+              src="${escapeHtml(resolveOptimizedAssetUrl(slide.imageUrl))}"
               alt="${escapeHtml(slide.title || t("gallery.title"))}"
+              width="1200"
+              height="670"
               loading="${idx === 0 ? "eager" : "lazy"}"
+              decoding="async"
+              fetchpriority="${idx === 0 ? "high" : "auto"}"
               data-action="open-gallery-lightbox"
               data-slide-index="${idx}"
             >
@@ -1376,7 +1423,7 @@
                  data-slide-index="${idx}"
                  aria-label="${escapeHtml(slide.title || t("gallery.photoN", { n: idx + 1, total: slides.length }))}"
                >
-                 <img class="training-thumb-img" src="${escapeHtml(slide.imageUrl)}" alt="" loading="lazy">
+                 <img class="training-thumb-img" src="${escapeHtml(resolveOptimizedAssetUrl(slide.imageUrl))}" alt="" loading="lazy" decoding="async">
                  <span class="training-thumb-label">${escapeHtml(slide.title || `ภาพที่ ${idx + 1}`)}</span>
                </button>`
              )
@@ -1436,7 +1483,7 @@
 
     const imgEl = document.getElementById("lightbox-image");
     if (imgEl) {
-      imgEl.src = slide.imageUrl;
+      imgEl.src = resolveOptimizedAssetUrl(slide.imageUrl);
       imgEl.alt = slide.title || t("gallery.title");
     }
     const captionEl = document.getElementById("lightbox-caption");
@@ -1542,7 +1589,7 @@
 
   function getCoursePopupCoverUrl(rawCourse, localizedCourse) {
     const direct = (rawCourse && rawCourse.imageUrl) || (localizedCourse && localizedCourse.imageUrl);
-    if (direct && String(direct).trim()) return String(direct).trim();
+    if (direct && String(direct).trim()) return resolveOptimizedAssetUrl(String(direct).trim());
     const catId = (rawCourse && rawCourse.categoryId) || "";
     const text = [
       (rawCourse && rawCourse.code) || "",
@@ -1550,12 +1597,12 @@
       (localizedCourse && localizedCourse.title) || ""
     ].join(" ");
     if (catId === "cat-height" || /สูง|irata|โรย|scaffold|นั่งร้าน|height/i.test(text)) {
-      return "assets/training-height.png";
+      return "assets/training-height.jpg";
     }
-    if (catId === "cat-hazard" || /ไฟ|เพลิง|ดับเพลิง|เครน|forklift|โฟล์คลิฟ|อับอากาศ|fire|crane|confined/i.test(text)) {
-      return "assets/training-fire.png";
+    if (catId === "cat-hazard" || catId === "cat-confined" || catId === "cat-electrical" || /ไฟ|เพลิง|ดับเพลิง|เครน|forklift|โฟล์คลิฟ|อับอากาศ|boiler|หม้อน้ำ|fire|crane|confined/i.test(text)) {
+      return "assets/training-fire.jpg";
     }
-    return "assets/training-classroom.png";
+    return "assets/training-classroom.jpg";
   }
 
   function renderCoursePromoPopup(db, state) {

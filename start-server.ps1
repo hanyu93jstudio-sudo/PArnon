@@ -38,6 +38,8 @@ $MimeTypes = @{
   ".jpeg" = "image/jpeg"
   ".webp" = "image/webp"
   ".ico"  = "image/x-icon"
+  ".txt"  = "text/plain; charset=utf-8"
+  ".xml"  = "application/xml; charset=utf-8"
 }
 
 function Send-JsonResponse {
@@ -469,6 +471,13 @@ try {
       if (-not $candidate.StartsWith($publicFull, [System.StringComparison]::OrdinalIgnoreCase)) {
         Send-JsonResponse -Response $res -StatusCode 403 -JsonText '{"error":"Forbidden"}'
         continue
+      }
+
+      if (Test-Path $candidate -PathType Container) {
+        $dirIndex = Join-Path $candidate "index.html"
+        if (Test-Path $dirIndex -PathType Leaf) {
+          $candidate = $dirIndex
+        }
       }
 
       if (-not (Test-Path $candidate -PathType Leaf)) {

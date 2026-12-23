@@ -291,7 +291,7 @@ function setupDatabase() {
         dateLabel: "ธ.ค. 2569",
         location: "ศูนย์ฝึกอบรม จ.ปทุมธานี",
         courseId: "crs-wah-basic",
-        imageUrl: "assets/training-height.png",
+        imageUrl: "assets/training-height.jpg",
         order: 1,
         active: true
       },
@@ -302,7 +302,7 @@ function setupDatabase() {
         dateLabel: "พ.ย. 2569",
         location: "นิคมฯ จ.ชลบุรี",
         courseId: "crs-fire",
-        imageUrl: "assets/training-fire.png",
+        imageUrl: "assets/training-fire.jpg",
         order: 2,
         active: true
       },
@@ -313,7 +313,7 @@ function setupDatabase() {
         dateLabel: "พ.ย. 2569",
         location: "ศูนย์ฝึกอบรม ทียู โดม รังสิต",
         courseId: "crs-chem-firstaid",
-        imageUrl: "assets/training-classroom.png",
+        imageUrl: "assets/training-classroom.jpg",
         order: 3,
         active: true
       }

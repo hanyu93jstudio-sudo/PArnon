@@ -179,8 +179,12 @@
     window.TheOneSafetyAdmin.initAdminHandlers(getState, commitDb);
 
     // Pop-up slide is OFF by default; only opens automatically if Admin explicitly enabled galleryPopup
+    const params = new URLSearchParams(window.location.search || "");
+    const registerCourseId = (params.get("register") || "").trim();
     const entryMenus = (state.db.siteSettings && state.db.siteSettings.visibleMenus) || {};
-    if (getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup === true) {
+    if (registerCourseId && ((state.db && state.db.courses) || []).some((c) => c && c.id === registerCourseId)) {
+      populateRegistrationForm(state.db, { courseId: registerCourseId, currentUser: state.currentUser });
+    } else if (getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup === true) {
       openGalleryLightbox(state.db, state, 0);
     } else if (((state.db && state.db.courses) || []).some((c) => c && c.active !== false) && entryMenus.coursePopup !== false) {
       openCoursePromoPopup(state.db, state);

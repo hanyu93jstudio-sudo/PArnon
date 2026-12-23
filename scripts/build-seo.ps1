@@ -352,7 +352,7 @@ foreach ($c in $courses) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=20261223c">
+  <link rel="stylesheet" href="../styles.css?v=20261223d">
   <script type="application/ld+json">$courseSchemaJson</script>
 </head>
 <body>
@@ -565,7 +565,7 @@ $dirHtml = @"
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=20261223c">
+  <link rel="stylesheet" href="../styles.css?v=20261223d">
   <script type="application/ld+json">$dirSchemaJson</script>
 </head>
 <body>

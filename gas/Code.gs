@@ -264,6 +264,7 @@ function setupDatabase() {
         gallery: true,
         galleryPopup: false,
         coursePopup: false,
+        about: true,
         courses: true,
         schedule: true,
         assessment: true,

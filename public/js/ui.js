@@ -389,6 +389,7 @@
       gallery: true,
       galleryPopup: false,
       coursePopup: false,
+      about: true,
       courses: true,
       schedule: true,
       assessment: true,
@@ -412,6 +413,17 @@
     });
     if (heroLicensesWrap) {
       heroLicensesWrap.hidden = licenses.length === 0 || visibleMenus.heroLicenses === false;
+    }
+    const standardsBand = document.getElementById("standards-band");
+    if (standardsBand) {
+      standardsBand.hidden = licenses.length === 0 || visibleMenus.heroLicenses === false;
+    }
+    const knowledgeDropdown = document.getElementById("knowledge-nav-dropdown");
+    if (knowledgeDropdown) {
+      knowledgeDropdown.hidden =
+        visibleMenus.assessment === false &&
+        visibleMenus.laws === false &&
+        visibleMenus.instructors === false;
     }
     const coursePopupDlg = document.getElementById("welcome-course-popup-dialog");
     if (coursePopupDlg && coursePopupDlg.open) {

@@ -2740,6 +2740,10 @@
               : ""
           }
         </ul>
+        <div class="contact-info-note">
+          <strong>สิทธิประโยชน์สถานประกอบการ</strong>
+          <span>${escapeHtml(s.taxBenefitNote || "สถานประกอบการสามารถนำค่าใช้จ่ายในการฝึกอบรมไปลดหย่อนภาษีได้ 200% ตามกฎหมาย")}</span>
+        </div>
       `;
     }
 
@@ -2752,19 +2756,39 @@
 
     const locHours = document.getElementById("contact-location-hours-grid");
     if (locHours) {
-      const mapUrl = sanitizeExternalUrl(s.mapUrl) || `https://maps.google.com/?q=${encodeURIComponent(s.address || "THE ONE SAFETY TRAINING")}`;
+      const addressText = String(s.address || "บริษัท เดอะ วัน เซฟตี้ เทรนนิ่ง จำกัด").trim();
+      const rawMapUrl = sanitizeExternalUrl(s.mapUrl);
+      const isStaleTuDomeUrl = rawMapUrl && /ทียู|tu.?dome/i.test(decodeURIComponent(rawMapUrl)) && !/ทียู|ธรรมศาสตร์/i.test(addressText);
+      const mapUrl = (!rawMapUrl || isStaleTuDomeUrl)
+        ? `https://maps.google.com/?q=${encodeURIComponent(addressText)}`
+        : rawMapUrl;
+      let mapEmbedUrl = "";
+      if (/\/maps\/embed|[?&]output=embed/i.test(mapUrl)) {
+        mapEmbedUrl = mapUrl;
+      } else {
+        const qMatch = mapUrl.match(/[?&](?:q|query)=([^&]+)/i);
+        const queryPlace = qMatch ? decodeURIComponent(qMatch[1].replace(/\+/g, " ")) : addressText;
+        mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(queryPlace)}&z=15&ie=UTF8&output=embed`;
+      }
       locHours.innerHTML = `
         <article class="contact-bottom-card">
           <div class="contact-card-head">
             <span class="contact-card-icon" aria-hidden="true">${getIconSvg("pin", 22)}</span>
             <div><h3>ที่ตั้งบริษัท</h3></div>
           </div>
-          <div class="contact-map-preview">
-            <div class="contact-map-pin-badge">
-              <span class="map-pin-dot" aria-hidden="true">${getIconSvg("pin", 20)}</span>
+          <div class="contact-map-frame-wrap">
+            <iframe
+              class="contact-map-iframe"
+              src="${escapeHtml(mapEmbedUrl)}"
+              title="แผนที่ตั้ง ${escapeHtml(s.companyFullNameTh || "THE ONE SAFETY TRAINING")}"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen></iframe>
+            <div class="contact-map-address-strip">
+              <span class="map-pin-dot" aria-hidden="true">${getIconSvg("pin", 18)}</span>
               <div>
                 <strong>${escapeHtml(s.brandName || "THE ONE")} ${escapeHtml(s.brandSubtitle || "SAFETY TRAINING")}</strong>
-                <small>${escapeHtml(s.address || "")}</small>
+                <small>${escapeHtml(addressText)}</small>
               </div>
             </div>
           </div>

@@ -422,6 +422,34 @@ try {
         continue
       }
 
+      if ($path -eq "/api/contact" -and $req.HttpMethod -eq "POST") {
+        $body = Read-RequestBody -Request $req
+        $entry = $body | ConvertFrom-Json
+        if ($null -eq $entry -or [string]::IsNullOrWhiteSpace($entry.fullName) -or [string]::IsNullOrWhiteSpace($entry.phone)) {
+          Send-JsonResponse -Response $res -StatusCode 400 -JsonText '{"ok":false,"error":"กรุณากรอกชื่อ-นามสกุล และเบอร์โทรศัพท์"}'
+          continue
+        }
+        [System.Threading.Monitor]::Enter($DbLock)
+        try {
+          $currentRaw = [System.IO.File]::ReadAllText($DbPath, $Utf8NoBom)
+          $db = $currentRaw | ConvertFrom-Json
+          $list = New-Object System.Collections.ArrayList
+          if ($null -ne $db.contactMessages) {
+            foreach ($m in $db.contactMessages) { [void]$list.Add($m) }
+          }
+          [void]$list.Insert(0, $entry)
+          $db | Add-Member -NotePropertyName "contactMessages" -NotePropertyValue @($list) -Force
+          $updatedJson = $db | ConvertTo-Json -Depth 12
+          $tempPath = "$DbPath.tmp"
+          [System.IO.File]::WriteAllText($tempPath, $updatedJson, $Utf8NoBom)
+          Move-Item -Path $tempPath -Destination $DbPath -Force
+        } finally {
+          [System.Threading.Monitor]::Exit($DbLock)
+        }
+        Send-JsonResponse -Response $res -StatusCode 201 -JsonText '{"ok":true}'
+        continue
+      }
+
       if ($path -eq "/api/assessments" -and $req.HttpMethod -eq "POST") {
         $body = Read-RequestBody -Request $req
         $entry = $body | ConvertFrom-Json

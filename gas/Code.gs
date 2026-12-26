@@ -25,6 +25,10 @@ var SHEET_NAMES = {
   ROSTER: "TrainingRoster",
   INSTRUCTORS: "Instructors",
   GALLERY: "TrainingGallery",
+  PROJECTS: "Projects",
+  CLIENTS: "Clients",
+  TESTIMONIALS: "Testimonials",
+  CONTACT_MESSAGES: "ContactMessages",
   SETTINGS: "SiteSettings"
 };
 
@@ -182,6 +186,10 @@ var HEADERS = {
   TrainingRoster: ["id", "registrationId", "userId", "company", "employeeCode", "fullName", "phone", "email", "courseId", "courseTitle", "scheduleId", "trainingDate", "attendance", "certificateNo", "issuedDate", "expiryDate", "notes"],
   Instructors: ["id", "name", "title", "specialty", "licenseNo", "experienceYears", "bio", "certifications", "courseIds", "customSections", "photoUrl", "active", "order"],
   TrainingGallery: ["id", "title", "caption", "dateLabel", "location", "courseId", "imageUrl", "order", "active"],
+  Projects: ["id", "title", "category", "location", "dateLabel", "courseId", "imageUrl", "order", "active"],
+  Clients: ["id", "name", "sector", "logoUrl", "order", "active"],
+  Testimonials: ["id", "quote", "authorRole", "companyType", "rating", "imageUrl", "order", "active"],
+  ContactMessages: ["id", "createdAt", "fullName", "phone", "email", "company", "courseId", "courseTitle", "message", "status"],
   SiteSettings: ["key", "value"]
 };
 
@@ -325,12 +333,18 @@ function setupDatabase() {
 function readSiteSettings_(ss) {
   var rows = readSheetObjects_(ss, SHEET_NAMES.SETTINGS);
   var out = {};
+  var jsonArrayKeys = {
+    stats: true, licenses: true, aboutMission: true, aboutExpertise: true,
+    aboutCertifications: true, aboutWhyChooseUs: true, serviceFormats: true,
+    additionalServices: true, serviceAdvantages: true, serviceProcess: true, projectStats: true
+  };
+  var jsonObjectKeys = { visibleMenus: true, pageBanners: true };
   rows.forEach(function (r) {
     if (!r.key) return;
     var val = r.value;
-    if (r.key === "stats" || r.key === "licenses") {
+    if (jsonArrayKeys[r.key]) {
       try { val = JSON.parse(String(val)); } catch (_e) { val = []; }
-    } else if (r.key === "visibleMenus") {
+    } else if (jsonObjectKeys[r.key]) {
       try { val = JSON.parse(String(val)); } catch (_e) { val = {}; }
     } else if (r.key === "announcementEnabled" || r.key === "sendCustomerEmail" || r.key === "floatingLogoEnabled") {
       val = (val === true || val === "TRUE" || val === "true");
@@ -413,7 +427,10 @@ function buildPublicPayload_(ss) {
     safetyLaws: readSheetObjects_(ss, SHEET_NAMES.LAWS),
     complianceFactors: readSheetObjects_(ss, SHEET_NAMES.FACTORS),
     instructors: readSheetObjects_(ss, SHEET_NAMES.INSTRUCTORS),
-    trainingGallery: readSheetObjects_(ss, SHEET_NAMES.GALLERY)
+    trainingGallery: readSheetObjects_(ss, SHEET_NAMES.GALLERY),
+    projects: readSheetObjects_(ss, SHEET_NAMES.PROJECTS),
+    clients: readSheetObjects_(ss, SHEET_NAMES.CLIENTS),
+    testimonials: readSheetObjects_(ss, SHEET_NAMES.TESTIMONIALS)
   };
 }
 
@@ -438,6 +455,7 @@ function doGet(e) {
         payload.registrations = regs;
         payload.assessments = assessments;
         payload.roster = roster;
+        payload.contactMessages = readSheetObjects_(ss, SHEET_NAMES.CONTACT_MESSAGES);
         payload.members = readSheetObjects_(ss, SHEET_NAMES.USERS).map(sanitizeUser_);
       } else {
         payload.registrations = regs.filter(function (r) { return r.userId === currentUser.id; });
@@ -641,6 +659,40 @@ function doPost(e) {
       return jsonOutput_({ ok: true, entry: regEntry, notifications: notifyResults });
     }
 
+    if (action === "submit_contact") {
+      var cName = String(payload.fullName || "").trim();
+      var cPhone = String(payload.phone || "").trim();
+      if (!cName || !cPhone) {
+        return jsonOutput_({ ok: false, error: "กรุณากรอกชื่อ-นามสกุล และเบอร์โทรศัพท์ติดต่อ" });
+      }
+      var msgs = readSheetObjects_(ss, SHEET_NAMES.CONTACT_MESSAGES);
+      var msgEntry = {
+        id: String(payload.id || makeId_("msg")),
+        createdAt: String(payload.createdAt || new Date().toISOString()),
+        fullName: cName,
+        phone: cPhone,
+        email: String(payload.email || "").trim(),
+        company: String(payload.company || "").trim(),
+        courseId: String(payload.courseId || "").trim(),
+        courseTitle: String(payload.courseTitle || "").trim(),
+        message: String(payload.message || "").trim(),
+        status: "new"
+      };
+      msgs.unshift(msgEntry);
+      writeSheetObjects_(ss, SHEET_NAMES.CONTACT_MESSAGES, HEADERS.ContactMessages, msgs);
+      var cSettings = readSiteSettings_(ss);
+      if (cSettings.notifyEmail) {
+        try {
+          MailApp.sendEmail({
+            to: cSettings.notifyEmail,
+            subject: "[" + (cSettings.brandName || "THE ONE") + "] ข้อความติดต่อใหม่จาก " + msgEntry.fullName,
+            body: "ผู้ติดต่อ: " + msgEntry.fullName + " (" + (msgEntry.company || "-") + ")\nโทร: " + msgEntry.phone + "\nอีเมล: " + (msgEntry.email || "-") + "\nหลักสูตรที่สนใจ: " + (msgEntry.courseTitle || "-") + "\nข้อความ:\n" + (msgEntry.message || "-")
+          });
+        } catch (_e) {}
+      }
+      return jsonOutput_({ ok: true, entry: msgEntry });
+    }
+
     if (action === "request_password_reset") {
       var resetEmail = String(payload.email || "").trim().toLowerCase();
       if (!resetEmail) return jsonOutput_({ ok: false, error: "กรุณาระบุอีเมลที่สมัครสมาชิกไว้" });
@@ -821,6 +873,10 @@ function doPost(e) {
       if (Array.isArray(payload.roster)) writeSheetObjects_(ss, SHEET_NAMES.ROSTER, HEADERS.TrainingRoster, payload.roster);
       if (Array.isArray(payload.instructors)) writeSheetObjects_(ss, SHEET_NAMES.INSTRUCTORS, HEADERS.Instructors, payload.instructors);
       if (Array.isArray(payload.trainingGallery)) writeSheetObjects_(ss, SHEET_NAMES.GALLERY, HEADERS.TrainingGallery, payload.trainingGallery);
+      if (Array.isArray(payload.projects)) writeSheetObjects_(ss, SHEET_NAMES.PROJECTS, HEADERS.Projects, payload.projects);
+      if (Array.isArray(payload.clients)) writeSheetObjects_(ss, SHEET_NAMES.CLIENTS, HEADERS.Clients, payload.clients);
+      if (Array.isArray(payload.testimonials)) writeSheetObjects_(ss, SHEET_NAMES.TESTIMONIALS, HEADERS.Testimonials, payload.testimonials);
+      if (Array.isArray(payload.contactMessages)) writeSheetObjects_(ss, SHEET_NAMES.CONTACT_MESSAGES, HEADERS.ContactMessages, payload.contactMessages);
 
       if (Array.isArray(payload.assessments)) {
         var mappedAssessments = payload.assessments.map(function (a) {

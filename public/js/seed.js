@@ -9,21 +9,175 @@
     siteSettings: {
       brandName: "THE ONE",
       brandSubtitle: "SAFETY TRAINING",
+      companyFullNameTh: "บริษัท เดอะ วัน เซฟตี้ เทรนนิ่ง จำกัด",
+      companyFullNameEn: "THE ONE SAFETY TRAINING CO., LTD.",
+      heroSloganTh: "จากความรู้สู่แนวคิด จากแนวคิดสู่ความปลอดภัย",
+      heroSloganEn: "From Knowledge to Mindset. From Mindset to Safety.",
       logoUrl: "assets/the-one-logo.jpg",
       announcementEnabled: true,
       announcementText: "เปิดรับสมัครรอบอบรม จป. คปอ. และทำงานบนที่สูง ประจำเดือนนี้ — ออกใบกำกับภาษีและลดหย่อนภาษีได้ 200% ตามกฎหมาย",
       heroEyebrow: "ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน • ใบอนุญาต จป.หัวหน้างาน 1301-03-2569-0154 • จป.บริหาร 1302-03-2569-0148 • ISO 9001:2015",
       heroTitle: "หลักสูตรอบรมความปลอดภัยในการทำงาน ครบวงจรตามกฎหมายและมาตรฐานสากล",
-      heroDescription: "บริการจัดอบรมทั้งรูปแบบ Public Training ณ ศูนย์ฝึกอบรมมาตรฐาน และ In-House Training ณ สถานประกอบการของท่าน โดยทีมวิทยากรผู้เชี่ยวชาญที่ขึ้นทะเบียนอย่างถูกต้อง",
+      heroDescription: "ศูนย์ฝึกอบรมด้านความปลอดภัยในการทำงาน อาชีวอนามัย และระบบการจัดการความปลอดภัย สำหรับองค์กรอุตสาหกรรม ครบทั้ง Public, In-House และ Online โดยทีมวิทยากรขึ้นทะเบียนถูกต้อง",
       primaryPhone: "091-887-5136",
       inhousePhone: "083-939-9514",
       irataPhone: "082-838-9541",
       email: "contact@theonesafety.com",
       lineId: "@theonesafety",
       facebookUrl: "https://www.facebook.com/share/19xTabPrc2/?mibextid=wwXIf",
-      facebookLabel: "ติดตามเพจ Facebook",
+      facebookLabel: "THE ONE Safety Training",
+      youtubeUrl: "",
+      mapUrl: "https://maps.google.com/?q=ทียู+โดม+พลาซ่า+ธรรมศาสตร์+รังสิต+ปทุมธานี",
+      officeHoursWeekday: "วันจันทร์ – วันศุกร์ เวลา 08:30 – 17:30 น.",
+      officeHoursWeekend: "หยุดวันเสาร์ – วันอาทิตย์ และวันหยุดนักขัตฤกษ์",
       address: "อาคาร A ชั้น 3 ศูนย์การค้า ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ ศูนย์รังสิต) ถ.เชียงราก ต.คลองหนึ่ง อ.คลองหลวง จ.ปทุมธานี 12120",
       taxBenefitNote: "สถานประกอบการสามารถนำค่าใช้จ่ายในการฝึกอบรมไปลดหย่อนภาษีได้ 200% ตาม พ.ร.บ.ส่งเสริมการพัฒนาฝีมือแรงงาน",
+      aboutWhoWeAre: "ศูนย์ฝึกอบรมและให้คำปรึกษาด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน ที่มุ่งพัฒนาองค์ความรู้และแนวคิดด้านความปลอดภัยให้กับบุคลากรในทุกระดับ เพื่อยกระดับมาตรฐานความปลอดภัยขององค์กรอย่างยั่งยืน",
+      aboutVision: "เป็นศูนย์ฝึกอบรมด้านความปลอดภัยที่ได้รับความไว้วางใจในระดับประเทศ และเป็นพันธมิตรด้านการพัฒนาความปลอดภัยขององค์กรอย่างยั่งยืน",
+      aboutMission: [
+        "จัดฝึกอบรมที่มีคุณภาพ ตามกฎหมายและมาตรฐานสากล",
+        "พัฒนาความรู้ ทักษะ และแนวคิดด้านความปลอดภัย",
+        "ให้คำปรึกษาและสนับสนุนองค์กรในการยกระดับระบบความปลอดภัย",
+        "ส่งเสริมวัฒนธรรมความปลอดภัยในสถานประกอบกิจการ"
+      ],
+      aboutExpertise: [
+        { icon: "helmet", title: "การฝึกอบรม จป. ทุกระดับ", subtitle: "จป.หัวหน้างาน / จป.บริหาร / จป.เทคนิค" },
+        { icon: "committee", title: "คณะกรรมการความปลอดภัย (คปอ.)", subtitle: "จัดตั้งและอบรม คปอ. ตามกฎหมาย" },
+        { icon: "iso", title: "ระบบมาตรฐาน ISO 45001 / 9001", subtitle: "วางระบบและตรวจประเมินภายใน" },
+        { icon: "chemical", title: "ความปลอดภัยสารเคมีอันตราย", subtitle: "GHS / SDS / การตอบโต้เหตุรั่วไหล" },
+        { icon: "fire", title: "อัคคีภัยและการตอบโต้เหตุฉุกเฉิน", subtitle: "ดับเพลิงขั้นต้นและอพยพหนีไฟ" },
+        { icon: "special", title: "ความปลอดภัยเฉพาะทาง", subtitle: "ที่สูง / IRATA / ที่อับอากาศ / ปั้นจั่น / รถยก" }
+      ],
+      aboutCertifications: [
+        "ได้รับการรับรองระบบบริหารคุณภาพมาตรฐานสากล ISO 9001:2015",
+        "เป็นหน่วยฝึกอบรมที่ได้รับการขึ้นทะเบียน (จป.หัวหน้างาน 1301-03-2569-0154 และ จป.บริหาร 1302-03-2569-0148)",
+        "ดำเนินการฝึกอบรมตามกฎหมายและมาตรฐานด้านความปลอดภัยครบถ้วน"
+      ],
+      aboutWhyChooseUs: [
+        "ทีมวิทยากรผู้เชี่ยวชาญและมีประสบการณ์จริงในภาคอุตสาหกรรม",
+        "หลักสูตรครบถ้วน ครอบคลุมตามกฎหมายและมาตรฐานสากล",
+        "รูปแบบการอบรมยืดหยุ่น (Public / In-House / Online)",
+        "สื่อการอบรมทันสมัย เข้าใจง่าย นำไปประยุกต์ใช้หน้างานได้จริง",
+        "ออกเอกสารวุฒิบัตร ใบกำกับภาษี ลดหย่อนภาษีได้ 200% และให้คำปรึกษาหลังอบรม"
+      ],
+      serviceFormats: [
+        {
+          id: "svc-public",
+          icon: "public",
+          title: "Public Training",
+          subtitle: "อบรมตามตาราง สำหรับบุคคลทั่วไป",
+          imageUrl: "assets/training-classroom.jpg",
+          bullets: [
+            "หลักสูตรมาตรฐานตามกฎหมายครบทุกหมวด",
+            "จัดอบรมตามตารางประจำเดือนที่กำหนด",
+            "เปิดรับสมัครบุคคลทั่วไปและส่งพนักงานเข้าอบรม",
+            "ได้รับวุฒิบัตรตามแบบกรมสวัสดิการฯ หลังอบรม"
+          ],
+          ctaText: "ดูตารางอบรม",
+          targetView: "schedule"
+        },
+        {
+          id: "svc-inhouse",
+          icon: "inhouse",
+          title: "In-House Training",
+          subtitle: "อบรมภายในองค์กร สำหรับบริษัท / โรงงาน",
+          imageUrl: "assets/training-kpo.jpg",
+          bullets: [
+            "ออกแบบหลักสูตรเฉพาะตามความต้องการและหน้างาน",
+            "จัดส่งวิทยากรและอุปกรณ์ฝึกถึงสถานประกอบการ",
+            "เน้นการประยุกต์ใช้กับงานจริงในโรงงาน",
+            "ประหยัดงบประมาณต่อหัวและลดหย่อนภาษีได้ 200%"
+          ],
+          ctaText: "ขอใบเสนอราคา",
+          targetView: "quote-inhouse"
+        },
+        {
+          id: "svc-online",
+          icon: "online",
+          title: "Online Training",
+          subtitle: "อบรมผ่านระบบออนไลน์ เรียนได้ทุกที่ ทุกเวลา",
+          imageUrl: "assets/training-online.jpg",
+          bullets: [
+            "อบรมผ่านระบบออนไลน์ (Zoom Live Interactive)",
+            "เนื้อหาครบถ้วนตามเกณฑ์ เข้าใจง่าย",
+            "รองรับผู้เข้าอบรมหลายสาขาพร้อมกัน",
+            "ได้รับวุฒิบัตรรับรองตามหลักสูตรที่กฎหมายอนุญาต"
+          ],
+          ctaText: "ดูหลักสูตรออนไลน์",
+          targetView: "courses-online"
+        }
+      ],
+      additionalServices: [
+        { icon: "clipboard", text: "ที่ปรึกษาด้านระบบความปลอดภัยและอาชีวอนามัยในสถานประกอบการ" },
+        { icon: "iso", text: "ให้คำปรึกษาและพัฒนาระบบมาตรฐาน ISO 45001 และ ISO 9001" },
+        { icon: "risk", text: "ประเมินความเสี่ยง (Risk Assessment / JSA) และจัดทำเอกสารด้านความปลอดภัย" },
+        { icon: "book", text: "จัดทำหลักสูตรและสื่อการอบรมเฉพาะองค์กรให้สอดคล้องกับเครื่องจักรหน้างาน" },
+        { icon: "fire", text: "ฝึกอบรมภาคปฏิบัติและการซ้อมแผนฉุกเฉิน (ดับเพลิง อพยพหนีไฟ กู้ภัยบนที่สูง)" }
+      ],
+      serviceAdvantages: [
+        { icon: "instructors", title: "ทีมวิทยากรผู้เชี่ยวชาญ", subtitle: "มีประสบการณ์ภาคอุตสาหกรรมจริง" },
+        { icon: "shield", title: "เนื้อหาครบถ้วน", subtitle: "ตามกฎหมายและมาตรฐานสากล" },
+        { icon: "gear", title: "ยืดหยุ่นสูง", subtitle: "ปรับหลักสูตรได้ตามความต้องการ" },
+        { icon: "growth", title: "เพิ่มความปลอดภัย", subtitle: "ลดความเสี่ยงและยกระดับองค์กร" }
+      ],
+      serviceProcess: [
+        { step: "1", title: "สอบถามความต้องการ", subtitle: "วิเคราะห์หลักสูตรและจำนวนผู้เข้าอบรม" },
+        { step: "2", title: "ออกแบบหลักสูตรและเสนอแผน", subtitle: "จัดทำใบเสนอราคาและเนื้อหาเฉพาะองค์กร" },
+        { step: "3", title: "ยืนยันการอบรมและกำหนดวัน", subtitle: "นัดหมายวัน เวลา และสถานที่จัดอบรม" },
+        { step: "4", title: "ดำเนินการอบรมโดยวิทยากร", subtitle: "บรรยายและฝึกปฏิบัติจริงครบทุกหัวข้อ" },
+        { step: "5", title: "ประเมินผลและออกใบวุฒิบัตร", subtitle: "จัดส่งวุฒิบัตรและรายงานผลการอบรม" },
+        { step: "6", title: "ติดตามผลและให้คำปรึกษา", subtitle: "ดูแลต่อเนื่องหลังจบการฝึกอบรม" }
+      ],
+      projectStats: [
+        { icon: "courses", value: "16+ หลักสูตร", label: "หลักสูตรมาตรฐานกฎหมาย" },
+        { icon: "formats", value: "3 รูปแบบ", label: "Public / In-House / Online" },
+        { icon: "iso", value: "ISO 9001:2015", label: "ระบบบริหารคุณภาพมาตรฐานสากล" },
+        { icon: "nationwide", value: "ครอบคลุม", label: "ให้บริการทั่วประเทศไทย" }
+      ],
+      pageBanners: {
+        about: {
+          titleTh: "เกี่ยวกับเรา",
+          titleEn: "About Us",
+          subtitle: "ผู้ให้บริการฝึกอบรมด้านความปลอดภัยในการทำงาน อาชีวอนามัย และระบบการจัดการความปลอดภัย สำหรับองค์กรอุตสาหกรรม",
+          imageUrl: "assets/office-building.jpg"
+        },
+        courses: {
+          titleTh: "หลักสูตรอบรม",
+          titleEn: "Our Training Courses",
+          subtitle: "หลักสูตรฝึกอบรมด้านความปลอดภัย อาชีวอนามัย และระบบการจัดการความปลอดภัย สำหรับองค์กรอุตสาหกรรม ครอบคลุมตามกฎหมายและมาตรฐานสากล",
+          imageUrl: "assets/training-classroom.jpg"
+        },
+        schedule: {
+          titleTh: "ตารางอบรม",
+          titleEn: "Training Schedule",
+          subtitle: "กำหนดการอบรมหลักสูตรด้านความปลอดภัย อาชีวอนามัย และระบบมาตรฐาน สำหรับบุคคลทั่วไปและองค์กร",
+          imageUrl: "assets/schedule-banner.jpg"
+        },
+        services: {
+          titleTh: "บริการฝึกอบรมสำหรับองค์กร",
+          titleEn: "Corporate Training Services",
+          subtitle: "บริการจัดฝึกอบรมด้านความปลอดภัย อาชีวอนามัย และระบบมาตรฐานแบบครบวงจร สำหรับองค์กรทุกขนาด ออกแบบหลักสูตรเฉพาะตามความต้องการของลูกค้า",
+          imageUrl: "assets/training-height.jpg"
+        },
+        knowledge: {
+          titleTh: "คลังความรู้ความปลอดภัย",
+          titleEn: "Safety Knowledge Hub",
+          subtitle: "เครื่องมือประเมินความสอดคล้องกฎหมายโรงงาน คลังค้นหากฎหมายความปลอดภัย และประวัติทีมวิทยากรผู้ทรงคุณวุฒิ",
+          imageUrl: "assets/training-kpo.jpg"
+        },
+        projects: {
+          titleTh: "ผลงานและลูกค้าของเรา",
+          titleEn: "Our Projects & Clients",
+          subtitle: "ประสบการณ์การฝึกอบรมด้านความปลอดภัย อาชีวอนามัย และระบบมาตรฐาน ให้กับองค์กรในหลากหลายอุตสาหกรรมทั่วประเทศ",
+          imageUrl: "assets/training-classroom.jpg"
+        },
+        contact: {
+          titleTh: "ติดต่อเรา",
+          titleEn: "Contact Us",
+          subtitle: "สอบถามข้อมูลหลักสูตร ขอใบเสนอราคา หรือปรึกษาการจัดอบรมสำหรับองค์กร ทีมงานยินดีให้บริการ",
+          imageUrl: "assets/contact-helmet.jpg"
+        }
+      },
       notifyEmail: "contact@theonesafety.com",
       sendCustomerEmail: true,
       notifyTelegramToken: "",
@@ -62,9 +216,11 @@
         about: true,
         courses: true,
         schedule: true,
+        services: true,
         assessment: true,
         laws: true,
         instructors: true,
+        projects: true,
         inhouse: true,
         contact: true,
         headerRegister: true,
@@ -309,6 +465,115 @@
         notes: "เกินกำหนดทบทวนความรู้ ควรส่งอบรมซ้ำ"
       }
     ],
+    projects: [
+      {
+        id: "prj-1",
+        title: "อบรม จป. หัวหน้างาน (ภายในบริษัท)",
+        category: "จป. และ คปอ.",
+        location: "นิคมอุตสาหกรรมภาคกลาง",
+        dateLabel: "ธ.ค. 2569",
+        courseId: "crs-jorpor-sup",
+        imageUrl: "assets/training-classroom.jpg",
+        order: 1,
+        active: true
+      },
+      {
+        id: "prj-2",
+        title: "ฝึกซ้อมดับเพลิงและอพยพหนีไฟ",
+        category: "อัคคีภัยและเหตุฉุกเฉิน",
+        location: "จ.ชลบุรี",
+        dateLabel: "พ.ย. 2569",
+        courseId: "crs-fire",
+        imageUrl: "assets/training-fire.jpg",
+        order: 2,
+        active: true
+      },
+      {
+        id: "prj-3",
+        title: "อบรมความปลอดภัยสารเคมีอันตราย",
+        category: "สารเคมีและสิ่งแวดล้อม",
+        location: "จ.ระยอง",
+        dateLabel: "พ.ย. 2569",
+        courseId: "crs-chem-firstaid",
+        imageUrl: "assets/training-chemical.jpg",
+        order: 3,
+        active: true
+      },
+      {
+        id: "prj-4",
+        title: "อบรมระบบมาตรฐาน ISO 45001 / Online",
+        category: "ระบบมาตรฐานสากล",
+        location: "Online / Zoom Live",
+        dateLabel: "ต.ค. 2569",
+        courseId: "crs-newemp",
+        imageUrl: "assets/training-online.jpg",
+        order: 4,
+        active: true
+      },
+      {
+        id: "prj-5",
+        title: "อบรมความปลอดภัยในการทำงานที่สูง (Working at Height)",
+        category: "ทำงานบนที่สูง & นั่งร้าน",
+        location: "ศูนย์ฝึกอบรม จ.ปทุมธานี",
+        dateLabel: "ธ.ค. 2569",
+        courseId: "crs-wah-basic",
+        imageUrl: "assets/training-height.jpg",
+        order: 5,
+        active: true
+      },
+      {
+        id: "prj-6",
+        title: "อบรมคณะกรรมการความปลอดภัย (คปอ.)",
+        category: "จป. และ คปอ.",
+        location: "ศูนย์ฝึกอบรม ทียู โดม รังสิต",
+        dateLabel: "พ.ย. 2569",
+        courseId: "crs-kpo",
+        imageUrl: "assets/training-kpo.jpg",
+        order: 6,
+        active: true
+      }
+    ],
+    clients: [
+      { id: "cli-1", name: "กลุ่มอุตสาหกรรมปิโตรเคมีและพลังงาน", sector: "ปิโตรเคมี / โรงกลั่น", logoUrl: "", order: 1, active: true },
+      { id: "cli-2", name: "กลุ่มอุตสาหกรรมยานยนต์และชิ้นส่วน", sector: "ผลิตชิ้นส่วนยานยนต์", logoUrl: "", order: 2, active: true },
+      { id: "cli-3", name: "กลุ่มอุตสาหกรรมอาหารและเครื่องดื่ม", sector: "โรงงานอาหาร / GMP", logoUrl: "", order: 3, active: true },
+      { id: "cli-4", name: "กลุ่มโลจิสติกส์และคลังสินค้า", sector: "ขนส่ง / คลังสินค้า", logoUrl: "", order: 4, active: true },
+      { id: "cli-5", name: "กลุ่มก่อสร้างและวิศวกรรมโครงสร้าง", sector: "ก่อสร้าง / งานที่สูง", logoUrl: "", order: 5, active: true },
+      { id: "cli-6", name: "กลุ่มโรงพยาบาลและบริการ", sector: "สถานพยาบาล / บริการ", logoUrl: "", order: 6, active: true }
+    ],
+    testimonials: [
+      {
+        id: "tes-1",
+        quote: "วิทยากรมีความเชี่ยวชาญ ถ่ายทอดเข้าใจง่าย สามารถนำไปปรับใช้ในหน้างานได้จริง",
+        authorRole: "ผู้จัดการฝ่ายความปลอดภัย",
+        companyType: "องค์กรในกลุ่มอุตสาหกรรมปิโตรเคมี",
+        rating: 5,
+        imageUrl: "assets/training-height.jpg",
+        order: 1,
+        active: true
+      },
+      {
+        id: "tes-2",
+        quote: "เนื้อหาครอบคลุมกฎหมายและมาตรฐาน มีตัวอย่างกรณีจริง ช่วยให้พนักงานตระหนักถึงความปลอดภัย",
+        authorRole: "ฝ่ายทรัพยากรบุคคล",
+        companyType: "องค์กรผลิตชิ้นส่วนยานยนต์",
+        rating: 5,
+        imageUrl: "assets/training-kpo.jpg",
+        order: 2,
+        active: true
+      },
+      {
+        id: "tes-3",
+        quote: "บริการจัดอบรม In-House มีความยืดหยุ่น ตรงตามความต้องการขององค์กร และติดตามผลหลังอบรมครบถ้วน",
+        authorRole: "ผู้จัดการโรงงาน",
+        companyType: "องค์กรในกลุ่มอุตสาหกรรมอาหาร",
+        rating: 5,
+        imageUrl: "assets/office-building.jpg",
+        order: 3,
+        active: true
+      }
+    ],
+    contactMessages: [],
     instructors: [
       {
         id: "ins-01",

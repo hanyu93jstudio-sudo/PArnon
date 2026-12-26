@@ -18,6 +18,11 @@
       base.siteSettings.visibleMenus,
       (raw && raw.siteSettings && raw.siteSettings.visibleMenus) || {}
     );
+    merged.siteSettings.pageBanners = Object.assign(
+      {},
+      base.siteSettings.pageBanners || {},
+      (raw && raw.siteSettings && raw.siteSettings.pageBanners) || {}
+    );
     merged.siteSettings.licenses = Array.isArray(raw && raw.siteSettings && raw.siteSettings.licenses)
       ? raw.siteSettings.licenses
       : (Array.isArray(base.siteSettings.licenses) ? base.siteSettings.licenses : []);
@@ -38,6 +43,16 @@
     merged.roster = Array.isArray(raw && raw.roster)
       ? raw.roster
       : (Array.isArray(base.roster) ? base.roster : []);
+    merged.projects = Array.isArray(raw && raw.projects)
+      ? raw.projects
+      : (Array.isArray(base.projects) ? base.projects : []);
+    merged.clients = Array.isArray(raw && raw.clients)
+      ? raw.clients
+      : (Array.isArray(base.clients) ? base.clients : []);
+    merged.testimonials = Array.isArray(raw && raw.testimonials)
+      ? raw.testimonials
+      : (Array.isArray(base.testimonials) ? base.testimonials : []);
+    merged.contactMessages = Array.isArray(raw && raw.contactMessages) ? raw.contactMessages : [];
     const useSeedInstructors =
       !raw ||
       !Array.isArray(raw.instructors) ||
@@ -251,7 +266,11 @@
           instructors: normalized.instructors,
           members: normalized.members,
           assessments: normalized.assessments,
-          trainingGallery: normalized.trainingGallery
+          trainingGallery: normalized.trainingGallery,
+          projects: normalized.projects,
+          clients: normalized.clients,
+          testimonials: normalized.testimonials,
+          contactMessages: normalized.contactMessages
         });
         normalized.members = (normalized.members || []).map((m) => {
           const clean = Object.assign({}, m);
@@ -292,7 +311,11 @@
         instructors: normalized.instructors,
         members: normalized.members,
         assessments: normalized.assessments,
-        trainingGallery: normalized.trainingGallery
+        trainingGallery: normalized.trainingGallery,
+        projects: normalized.projects,
+        clients: normalized.clients,
+        testimonials: normalized.testimonials,
+        contactMessages: normalized.contactMessages
       });
     },
 
@@ -486,6 +509,28 @@
       next.roster.unshift(entry);
       await this.save(next);
       return next;
+    },
+
+    async addContactMessage(db, entry) {
+      if (this.mode === "gas") {
+        const res = await gasPost("submit_contact", entry);
+        return { db: await this.load(), entry: res.entry || entry };
+      }
+      if (this.mode === "server") {
+        const res = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || "ส่งข้อความติดต่อไม่สำเร็จ");
+        return { db: await this.load(), entry };
+      }
+      const next = normalizeDb(db);
+      next.contactMessages = next.contactMessages || [];
+      next.contactMessages.unshift(entry);
+      await this.save(next);
+      return { db: next, entry };
     },
 
     async updateMemberProfile(db, userId, payload) {

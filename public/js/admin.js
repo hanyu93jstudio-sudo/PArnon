@@ -655,6 +655,7 @@
   }
 
   const MENU_VISIBILITY_ITEMS = [
+    { key: "announcement", label: "แถบประกาศด่วนด้านบน (ปิดไว้เป็นค่าเริ่มต้น)", desc: "แถบข้อความประกาศสีทองด้านล่างเมนูหลัก" },
     { key: "gallery", label: "ภาพการอบรม (สไลด์โชว์บนหน้าแรก)", desc: "เมนูด้านบน และกรอบสไลด์ภาพกิจกรรมการอบรมที่ผ่านมาในส่วนบนของหน้าแรก" },
     { key: "coursePopup", label: "Pop-up แนะนำคอร์สเมื่อเข้าเว็บ (ปิดไว้เป็นค่าเริ่มต้น)", desc: "เลือกเปิดได้เมื่อต้องการโปรโมตหลักสูตรแบบ Pop-up ทันทีที่เข้าหน้าเว็บ" },
     { key: "galleryPopup", label: "ป๊อปอัปภาพกิจกรรมอัตโนมัติเมื่อเข้าเว็บ", desc: "ปิดไว้เป็นค่าเริ่มต้น (ใช้ Pop-up เลือกคอร์สเรียนแทน)" },
@@ -939,18 +940,225 @@
     `;
   }
 
+  const ICON_OPTION_CHOICES = [
+    { value: "helmet", label: "หมวกนิรภัย (จป.)" },
+    { value: "committee", label: "คณะกรรมการ / ทีม (คปอ.)" },
+    { value: "iso", label: "ลูกโลกมาตรฐาน (ISO)" },
+    { value: "chemical", label: "สารเคมีอันตราย" },
+    { value: "fire", label: "อัคคีภัย / ดับเพลิง" },
+    { value: "special", label: "เฟือง / เฉพาะทาง" },
+    { value: "public", label: "กลุ่มผู้เรียน (Public)" },
+    { value: "inhouse", label: "อาคาร / โรงงาน (In-House)" },
+    { value: "online", label: "หน้าจอ (Online)" },
+    { value: "clipboard", label: "เอกสาร / ที่ปรึกษา" },
+    { value: "risk", label: "เตือนภัย / ประเมินความเสี่ยง" },
+    { value: "book", label: "คู่มือ / หลักสูตร" },
+    { value: "shield", label: "โล่รับรอง / มาตรฐาน" },
+    { value: "growth", label: "กราฟเติบโต / พัฒนา" },
+    { value: "pin", label: "หมุดสถานที่ / ทั่วประเทศ" },
+    { value: "instructors", label: "วิทยากร / ผู้เชี่ยวชาญ" },
+    { value: "gear", label: "ยืดหยุ่น / ปรับแต่งได้" }
+  ];
+
+  const BANNER_PAGE_META = [
+    { key: "about", label: "หน้าเกี่ยวกับเรา (about.html)" },
+    { key: "courses", label: "หน้าหลักสูตรอบรม (courses.html)" },
+    { key: "schedule", label: "หน้าตารางอบรม (schedule.html)" },
+    { key: "services", label: "หน้าบริการองค์กร (services.html)" },
+    { key: "knowledge", label: "หน้าคลังความรู้ (knowledge.html)" },
+    { key: "projects", label: "หน้าผลงานและลูกค้า (projects.html)" },
+    { key: "contact", label: "หน้าติดต่อเรา (contact.html)" }
+  ];
+
+  function buildIconSelectHtml(fieldAttr, selectedVal) {
+    const val = String(selectedVal || "shield");
+    const opts = ICON_OPTION_CHOICES.map(
+      (c) => `<option value="${escapeHtml(c.value)}" ${c.value === val ? "selected" : ""}>${escapeHtml(c.label)}</option>`
+    ).join("");
+    return `<select ${fieldAttr}>${opts}</select>`;
+  }
+
+  function buildExpertiseRowHtml(item) {
+    const x = item || {};
+    return `
+      <div class="admin-license-row" data-expertise-row>
+        <div class="form-group">
+          <label>ไอคอน</label>
+          ${buildIconSelectHtml('data-exp-field="icon"', x.icon || "helmet")}
+        </div>
+        <div class="form-group">
+          <label>หัวข้อความเชี่ยวชาญ</label>
+          <input type="text" data-exp-field="title" value="${escapeHtml(x.title || "")}" placeholder="เช่น การฝึกอบรม จป. ทุกระดับ">
+        </div>
+        <div class="form-group">
+          <label>คำอธิบายย่อย</label>
+          <input type="text" data-exp-field="subtitle" value="${escapeHtml(x.subtitle || "")}" placeholder="เช่น จป.หัวหน้างาน / จป.บริหาร">
+        </div>
+        <div class="admin-license-remove-cell">
+          <button type="button" class="btn btn-sm btn-danger-outline" data-row-remove>ลบ</button>
+        </div>
+      </div>`;
+  }
+
+  function buildServiceFormatRowHtml(item) {
+    const x = item || {};
+    const targetChoices = [
+      { value: "schedule", label: "ลิงก์ไปตารางอบรม (schedule.html)" },
+      { value: "quote-inhouse", label: "เปิดฟอร์มขอใบเสนอราคา In-House" },
+      { value: "courses-online", label: "ลิงก์ไปหลักสูตรออนไลน์" }
+    ];
+    const targetOpts = targetChoices.map(
+      (t) => `<option value="${t.value}" ${(x.targetView || "schedule") === t.value ? "selected" : ""}>${t.label}</option>`
+    ).join("");
+    return `
+      <div class="admin-sub-card" data-svcformat-row>
+        <input type="hidden" data-sf-field="id" value="${escapeHtml(x.id || "")}">
+        <div class="form-row">
+          <div class="form-group">
+            <label>ไอคอน</label>
+            ${buildIconSelectHtml('data-sf-field="icon"', x.icon || "public")}
+          </div>
+          <div class="form-group">
+            <label>ชื่อรูปแบบบริการ</label>
+            <input type="text" data-sf-field="title" value="${escapeHtml(x.title || "")}" placeholder="เช่น Public Training">
+          </div>
+          <div class="form-group">
+            <label>คำอธิบายย่อ</label>
+            <input type="text" data-sf-field="subtitle" value="${escapeHtml(x.subtitle || "")}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>รูปภาพประกอบ (Path / URL)</label>
+            <input type="text" data-sf-field="imageUrl" value="${escapeHtml(x.imageUrl || "assets/training-classroom.jpg")}">
+          </div>
+          <div class="form-group">
+            <label>ข้อความปุ่ม</label>
+            <input type="text" data-sf-field="ctaText" value="${escapeHtml(x.ctaText || "ดูรายละเอียด")}">
+          </div>
+          <div class="form-group">
+            <label>การทำงานเมื่อกดปุ่ม</label>
+            <select data-sf-field="targetView">${targetOpts}</select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>รายการจุดเด่น (แยกบรรทัดละ 1 ข้อ)</label>
+          <textarea data-sf-field="bullets" rows="3">${escapeHtml((x.bullets || []).join("\n"))}</textarea>
+        </div>
+        <div style="text-align:right">
+          <button type="button" class="btn btn-sm btn-danger-outline" data-row-remove>ลบรูปแบบบริการนี้</button>
+        </div>
+      </div>`;
+  }
+
+  function buildAddServiceRowHtml(item) {
+    const x = item || {};
+    return `
+      <div class="admin-license-row admin-row-2col-rm" data-addsvc-row>
+        <div class="form-group">
+          <label>ไอคอน</label>
+          ${buildIconSelectHtml('data-addsvc-field="icon"', x.icon || "clipboard")}
+        </div>
+        <div class="form-group" style="grid-column:span 2">
+          <label>รายละเอียดบริการเพิ่มเติม</label>
+          <input type="text" data-addsvc-field="text" value="${escapeHtml(x.text || "")}" placeholder="เช่น ที่ปรึกษาด้านระบบความปลอดภัย...">
+        </div>
+        <div class="admin-license-remove-cell">
+          <button type="button" class="btn btn-sm btn-danger-outline" data-row-remove>ลบ</button>
+        </div>
+      </div>`;
+  }
+
+  function buildServiceAdvantageRowHtml(item) {
+    const x = item || {};
+    return `
+      <div class="admin-license-row" data-adv-row>
+        <div class="form-group">
+          <label>ไอคอน</label>
+          ${buildIconSelectHtml('data-adv-field="icon"', x.icon || "shield")}
+        </div>
+        <div class="form-group">
+          <label>หัวข้อจุดเด่น</label>
+          <input type="text" data-adv-field="title" value="${escapeHtml(x.title || "")}">
+        </div>
+        <div class="form-group">
+          <label>คำอธิบาย</label>
+          <input type="text" data-adv-field="subtitle" value="${escapeHtml(x.subtitle || "")}">
+        </div>
+        <div class="admin-license-remove-cell">
+          <button type="button" class="btn btn-sm btn-danger-outline" data-row-remove>ลบ</button>
+        </div>
+      </div>`;
+  }
+
+  function buildServiceProcessRowHtml(item) {
+    const x = item || {};
+    return `
+      <div class="admin-license-row" data-process-row>
+        <div class="form-group">
+          <label>ลำดับขั้น</label>
+          <input type="text" data-proc-field="step" value="${escapeHtml(x.step || "")}" placeholder="1">
+        </div>
+        <div class="form-group">
+          <label>ชื่อขั้นตอน</label>
+          <input type="text" data-proc-field="title" value="${escapeHtml(x.title || "")}">
+        </div>
+        <div class="form-group">
+          <label>คำอธิบายขั้นตอน</label>
+          <input type="text" data-proc-field="subtitle" value="${escapeHtml(x.subtitle || "")}">
+        </div>
+        <div class="admin-license-remove-cell">
+          <button type="button" class="btn btn-sm btn-danger-outline" data-row-remove>ลบ</button>
+        </div>
+      </div>`;
+  }
+
+  function buildProjectStatRowHtml(item) {
+    const x = item || {};
+    const statIcons = [
+      { value: "courses", label: "หลักสูตร / กลุ่มผู้เรียน" },
+      { value: "formats", label: "รูปแบบการอบรม" },
+      { value: "iso", label: "มาตรฐาน ISO" },
+      { value: "nationwide", label: "ทั่วประเทศ (หมุด)" }
+    ];
+    const opts = statIcons.map(
+      (i) => `<option value="${i.value}" ${(x.icon || "courses") === i.value ? "selected" : ""}>${i.label}</option>`
+    ).join("");
+    return `
+      <div class="admin-license-row" data-projstat-row>
+        <div class="form-group">
+          <label>ไอคอน</label>
+          <select data-ps-field="icon">${opts}</select>
+        </div>
+        <div class="form-group">
+          <label>ค่าตัวเลข / ข้อความเด่น</label>
+          <input type="text" data-ps-field="value" value="${escapeHtml(x.value || "")}" placeholder="เช่น 16+ หลักสูตร">
+        </div>
+        <div class="form-group">
+          <label>คำอธิบายใต้ตัวเลข</label>
+          <input type="text" data-ps-field="label" value="${escapeHtml(x.label || "")}">
+        </div>
+        <div class="admin-license-remove-cell">
+          <button type="button" class="btn btn-sm btn-danger-outline" data-row-remove>ลบ</button>
+        </div>
+      </div>`;
+  }
+
   function renderSettingsTab(db) {
     const s = db.siteSettings || {};
     const vm = Object.assign({
+      announcement: false,
       gallery: true,
       galleryPopup: false,
       coursePopup: false,
       about: true,
       courses: true,
       schedule: true,
+      services: true,
       assessment: true,
       laws: true,
       instructors: true,
+      projects: true,
       inhouse: true,
       contact: true,
       headerRegister: true,
@@ -1200,8 +1408,28 @@
             </div>
           </div>
 
+          <div class="form-group">
+            <label for="set-contact-hours-img">รูปอาคารหน้าติดต่อเรา (Path / URL)</label>
+            <input id="set-contact-hours-img" name="contactHoursImageUrl" type="text" value="${escapeHtml(s.contactHoursImageUrl || "assets/office-building.jpg")}">
+          </div>
+
+          <div class="form-group">
+            <label for="set-home-highlights">หน้าแรก: จุดเด่น 3 ข้อใต้ "ผลงานและประสบการณ์" (แยกบรรทัดละ 1 ข้อ)</label>
+            <textarea id="set-home-highlights" name="homeProjectsHighlights" rows="3">${escapeHtml((s.homeProjectsHighlights || ["ประสบการณ์จัดอบรมให้กับองค์กรอุตสาหกรรมหลากหลาย", "เน้นการเรียนรู้จากการปฏิบัติจริง (Practical Training)", "ปรับหลักสูตรตามลักษณะงานและความเสี่ยงขององค์กร"]).join("\n"))}</textarea>
+          </div>
+
           <hr style="border:0;border-top:1px solid var(--color-border);margin:0.5rem 0">
           <h4 style="margin:0;color:var(--color-navy)">เนื้อหาหน้า "เกี่ยวกับเรา (About Us)"</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-about-who-img">รูปภาพบล็อก "เราเป็นใคร" (Path / URL)</label>
+              <input id="set-about-who-img" name="aboutWhoImageUrl" type="text" value="${escapeHtml(s.aboutWhoImageUrl || "assets/training-classroom.jpg")}">
+            </div>
+            <div class="form-group">
+              <label for="set-about-cert-img">รูปใบรับรอง ISO / มาตรฐาน (Path / URL)</label>
+              <input id="set-about-cert-img" name="aboutCertImageUrl" type="text" value="${escapeHtml(s.aboutCertImageUrl || "assets/iso-certificate.jpg")}">
+            </div>
+          </div>
           <div class="form-group">
             <label for="set-about-who">เราเป็นใคร (Who We Are)</label>
             <textarea id="set-about-who" name="aboutWhoWeAre" rows="2">${escapeHtml(s.aboutWhoWeAre || "")}</textarea>
@@ -1224,6 +1452,100 @@
             <label for="set-about-certs">รายการมาตรฐานและการรับรอง (แยกบรรทัดละ 1 ข้อ)</label>
             <textarea id="set-about-certs" name="aboutCertifications" rows="3">${escapeHtml((s.aboutCertifications || []).join("\n"))}</textarea>
           </div>
+
+          <details class="admin-settings-collapsible">
+            <summary>ความเชี่ยวชาญของเรา (About Us — ${(s.aboutExpertise || []).length} การ์ด)</summary>
+            <div class="admin-collapsible-body">
+              <div id="admin-expertise-list" class="admin-licenses-list">
+                ${(s.aboutExpertise || []).map((x) => buildExpertiseRowHtml(x)).join("")}
+              </div>
+              <div class="inline-actions" style="margin-top:0.5rem">
+                <button type="button" class="btn btn-outline btn-sm" data-expertise-add>+ เพิ่มความเชี่ยวชาญ</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="admin-settings-collapsible">
+            <summary>เนื้อหาหน้า "บริการองค์กร (services.html)" — รูปแบบ, บริการเพิ่มเติม, จุดเด่น, ขั้นตอน</summary>
+            <div class="admin-collapsible-body">
+              <h5 style="margin:0 0 0.4rem">รูปแบบบริการ (${(s.serviceFormats || []).length} การ์ด — แสดงหน้าแรกและหน้าบริการองค์กร)</h5>
+              <div id="admin-svcformats-list" class="admin-licenses-list">
+                ${(s.serviceFormats || []).map((x) => buildServiceFormatRowHtml(x)).join("")}
+              </div>
+              <div class="inline-actions" style="margin:0.5rem 0 1rem">
+                <button type="button" class="btn btn-outline btn-sm" data-svcformat-add>+ เพิ่มรูปแบบบริการ</button>
+              </div>
+
+              <h5 style="margin:0 0 0.4rem">บริการเพิ่มเติม (Additional Services — ${(s.additionalServices || []).length} รายการ)</h5>
+              <div id="admin-addsvc-list" class="admin-licenses-list">
+                ${(s.additionalServices || []).map((x) => buildAddServiceRowHtml(x)).join("")}
+              </div>
+              <div class="inline-actions" style="margin:0.5rem 0 1rem">
+                <button type="button" class="btn btn-outline btn-sm" data-addsvc-add>+ เพิ่มบริการเพิ่มเติม</button>
+              </div>
+
+              <h5 style="margin:0 0 0.4rem">จุดเด่นของบริการเรา (Our Advantages — ${(s.serviceAdvantages || []).length} รายการ)</h5>
+              <div id="admin-adv-list" class="admin-licenses-list">
+                ${(s.serviceAdvantages || []).map((x) => buildServiceAdvantageRowHtml(x)).join("")}
+              </div>
+              <div class="inline-actions" style="margin:0.5rem 0 1rem">
+                <button type="button" class="btn btn-outline btn-sm" data-adv-add>+ เพิ่มจุดเด่นบริการ</button>
+              </div>
+
+              <h5 style="margin:0 0 0.4rem">ขั้นตอนการให้บริการ (Service Process — ${(s.serviceProcess || []).length} ขั้น)</h5>
+              <div id="admin-process-list" class="admin-licenses-list">
+                ${(s.serviceProcess || []).map((x) => buildServiceProcessRowHtml(x)).join("")}
+              </div>
+              <div class="inline-actions" style="margin-top:0.5rem">
+                <button type="button" class="btn btn-outline btn-sm" data-process-add>+ เพิ่มขั้นตอนบริการ</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="admin-settings-collapsible">
+            <summary>สถิติหน้า "ผลงานและลูกค้า (projects.html)" (${(s.projectStats || []).length} ช่อง)</summary>
+            <div class="admin-collapsible-body">
+              <div id="admin-projstats-list" class="admin-licenses-list">
+                ${(s.projectStats || []).map((x) => buildProjectStatRowHtml(x)).join("")}
+              </div>
+              <div class="inline-actions" style="margin-top:0.5rem">
+                <button type="button" class="btn btn-outline btn-sm" data-projstat-add>+ เพิ่มสถิติผลงาน</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="admin-settings-collapsible">
+            <summary>แบนเนอร์หัวเรื่องแต่ละหน้า (${BANNER_PAGE_META.length} หน้า)</summary>
+            <div class="admin-collapsible-body">
+              ${BANNER_PAGE_META.map((bp) => {
+                const cur = (s.pageBanners && s.pageBanners[bp.key]) || {};
+                return `
+                  <div class="admin-sub-card" data-banner-key="${escapeHtml(bp.key)}">
+                    <strong>${escapeHtml(bp.label)}</strong>
+                    <div class="form-row" style="margin-top:0.45rem">
+                      <div class="form-group">
+                        <label>หัวข้อภาษาไทย</label>
+                        <input type="text" data-banner-field="titleTh" value="${escapeHtml(cur.titleTh || "")}">
+                      </div>
+                      <div class="form-group">
+                        <label>หัวข้อภาษาอังกฤษ</label>
+                        <input type="text" data-banner-field="titleEn" value="${escapeHtml(cur.titleEn || "")}">
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label>คำโปรยใต้หัวข้อ</label>
+                        <input type="text" data-banner-field="subtitle" value="${escapeHtml(cur.subtitle || "")}">
+                      </div>
+                      <div class="form-group">
+                        <label>รูปพื้นหลังแบนเนอร์ (Path / URL)</label>
+                        <input type="text" data-banner-field="imageUrl" value="${escapeHtml(cur.imageUrl || "assets/training-classroom.jpg")}">
+                      </div>
+                    </div>
+                  </div>`;
+              }).join("")}
+            </div>
+          </details>
 
           <hr style="border:0;border-top:1px solid var(--color-border);margin:0.5rem 0">
           <h4 style="margin:0;color:var(--color-navy)">ตั้งค่าการแจ้งเตือนเมื่อมีผู้สมัครอบรม (ใช้ร่วมกับ Google Sheets Backend)</h4>
@@ -2735,6 +3057,33 @@
     });
 
     body.addEventListener("click", async (e) => {
+      const repeatableAdders = [
+        { attr: "[data-expertise-add]", listId: "admin-expertise-list", build: () => buildExpertiseRowHtml({}) },
+        { attr: "[data-svcformat-add]", listId: "admin-svcformats-list", build: () => buildServiceFormatRowHtml({ id: window.TheOneSafetyStorage.generateId("svc") }) },
+        { attr: "[data-addsvc-add]", listId: "admin-addsvc-list", build: () => buildAddServiceRowHtml({}) },
+        { attr: "[data-adv-add]", listId: "admin-adv-list", build: () => buildServiceAdvantageRowHtml({}) },
+        { attr: "[data-process-add]", listId: "admin-process-list", build: (listEl) => buildServiceProcessRowHtml({ step: String(listEl.children.length + 1) }) },
+        { attr: "[data-projstat-add]", listId: "admin-projstats-list", build: () => buildProjectStatRowHtml({}) }
+      ];
+      for (const spec of repeatableAdders) {
+        if (e.target.closest(spec.attr)) {
+          const listEl = document.getElementById(spec.listId);
+          if (listEl) {
+            listEl.insertAdjacentHTML("beforeend", spec.build(listEl));
+            const last = listEl.lastElementChild;
+            const firstInput = last && last.querySelector("input, textarea");
+            if (firstInput) firstInput.focus();
+          }
+          return;
+        }
+      }
+      const genericRmBtn = e.target.closest("[data-row-remove]");
+      if (genericRmBtn) {
+        const row = genericRmBtn.closest(".admin-license-row, .admin-sub-card");
+        if (row) row.remove();
+        return;
+      }
+
       if (e.target.closest("[data-stat-add]")) {
         const statsListEl = document.getElementById("admin-stats-list");
         if (statsListEl) {
@@ -3273,11 +3622,55 @@
           s.mapUrl = String(fd.get("mapUrl") || "").trim();
           s.officeHoursWeekday = String(fd.get("officeHoursWeekday") || "").trim();
           s.officeHoursWeekend = String(fd.get("officeHoursWeekend") || "").trim();
+          s.contactHoursImageUrl = String(fd.get("contactHoursImageUrl") || "assets/office-building.jpg").trim();
+          s.aboutWhoImageUrl = String(fd.get("aboutWhoImageUrl") || "assets/training-classroom.jpg").trim();
+          s.aboutCertImageUrl = String(fd.get("aboutCertImageUrl") || "assets/iso-certificate.jpg").trim();
+          s.homeProjectsHighlights = String(fd.get("homeProjectsHighlights") || "").split("\n").map((x) => x.trim()).filter(Boolean);
           s.aboutWhoWeAre = String(fd.get("aboutWhoWeAre") || "").trim();
           s.aboutVision = String(fd.get("aboutVision") || "").trim();
           s.aboutMission = String(fd.get("aboutMission") || "").split("\n").map((x) => x.trim()).filter(Boolean);
           s.aboutWhyChooseUs = String(fd.get("aboutWhyChooseUs") || "").split("\n").map((x) => x.trim()).filter(Boolean);
           s.aboutCertifications = String(fd.get("aboutCertifications") || "").split("\n").map((x) => x.trim()).filter(Boolean);
+
+          const valOf = (rootEl, sel) => String((rootEl.querySelector(sel) || {}).value || "").trim();
+          s.aboutExpertise = Array.from(e.target.querySelectorAll("[data-expertise-row]"))
+            .map((row) => ({ icon: valOf(row, '[data-exp-field="icon"]') || "shield", title: valOf(row, '[data-exp-field="title"]'), subtitle: valOf(row, '[data-exp-field="subtitle"]') }))
+            .filter((x) => x.title || x.subtitle);
+          s.serviceFormats = Array.from(e.target.querySelectorAll("[data-svcformat-row]"))
+            .map((row, idx) => ({
+              id: valOf(row, '[data-sf-field="id"]') || `svc-${idx + 1}`,
+              icon: valOf(row, '[data-sf-field="icon"]') || "public",
+              title: valOf(row, '[data-sf-field="title"]'),
+              subtitle: valOf(row, '[data-sf-field="subtitle"]'),
+              imageUrl: valOf(row, '[data-sf-field="imageUrl"]') || "assets/training-classroom.jpg",
+              bullets: valOf(row, '[data-sf-field="bullets"]').split("\n").map((b) => b.trim()).filter(Boolean),
+              ctaText: valOf(row, '[data-sf-field="ctaText"]') || "ดูรายละเอียด",
+              targetView: valOf(row, '[data-sf-field="targetView"]') || "schedule"
+            }))
+            .filter((x) => x.title);
+          s.additionalServices = Array.from(e.target.querySelectorAll("[data-addsvc-row]"))
+            .map((row) => ({ icon: valOf(row, '[data-addsvc-field="icon"]') || "clipboard", text: valOf(row, '[data-addsvc-field="text"]') }))
+            .filter((x) => x.text);
+          s.serviceAdvantages = Array.from(e.target.querySelectorAll("[data-adv-row]"))
+            .map((row) => ({ icon: valOf(row, '[data-adv-field="icon"]') || "shield", title: valOf(row, '[data-adv-field="title"]'), subtitle: valOf(row, '[data-adv-field="subtitle"]') }))
+            .filter((x) => x.title || x.subtitle);
+          s.serviceProcess = Array.from(e.target.querySelectorAll("[data-process-row]"))
+            .map((row, idx) => ({ step: valOf(row, '[data-proc-field="step"]') || String(idx + 1), title: valOf(row, '[data-proc-field="title"]'), subtitle: valOf(row, '[data-proc-field="subtitle"]') }))
+            .filter((x) => x.title);
+          s.projectStats = Array.from(e.target.querySelectorAll("[data-projstat-row]"))
+            .map((row) => ({ icon: valOf(row, '[data-ps-field="icon"]') || "courses", value: valOf(row, '[data-ps-field="value"]'), label: valOf(row, '[data-ps-field="label"]') }))
+            .filter((x) => x.value || x.label);
+          s.pageBanners = Object.assign({}, s.pageBanners || {});
+          e.target.querySelectorAll("[data-banner-key]").forEach((box) => {
+            const key = box.dataset.bannerKey;
+            if (!key) return;
+            s.pageBanners[key] = {
+              titleTh: valOf(box, '[data-banner-field="titleTh"]'),
+              titleEn: valOf(box, '[data-banner-field="titleEn"]'),
+              subtitle: valOf(box, '[data-banner-field="subtitle"]'),
+              imageUrl: valOf(box, '[data-banner-field="imageUrl"]') || "assets/training-classroom.jpg"
+            };
+          });
           s.floatingLogoEnabled = fd.get("floatingLogoEnabled") === "on";
           s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
           s.address = String(fd.get("address") || "").trim();

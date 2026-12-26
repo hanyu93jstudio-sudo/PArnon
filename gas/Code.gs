@@ -336,7 +336,8 @@ function readSiteSettings_(ss) {
   var jsonArrayKeys = {
     stats: true, licenses: true, aboutMission: true, aboutExpertise: true,
     aboutCertifications: true, aboutWhyChooseUs: true, serviceFormats: true,
-    additionalServices: true, serviceAdvantages: true, serviceProcess: true, projectStats: true
+    additionalServices: true, serviceAdvantages: true, serviceProcess: true, projectStats: true,
+    homeProjectsHighlights: true
   };
   var jsonObjectKeys = { visibleMenus: true, pageBanners: true };
   rows.forEach(function (r) {

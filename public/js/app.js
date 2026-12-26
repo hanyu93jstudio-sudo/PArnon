@@ -673,6 +673,12 @@
           const step = action === "carousel-next" ? 320 : -320;
           track.scrollBy({ left: step, behavior: "smooth" });
         }
+      } else if (action === "related-prev" || action === "related-next") {
+        const track = document.getElementById("related-courses-track");
+        if (track) {
+          const step = action === "related-next" ? 310 : -310;
+          track.scrollBy({ left: step, behavior: "smooth" });
+        }
       } else if (action === "popup-prev" || action === "popup-next") {
         const list = getCoursePopupList(state.db, state.coursePopupFilter);
         if (list.length > 0) {

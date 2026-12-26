@@ -79,6 +79,22 @@
     return n.toLocaleString("th-TH");
   }
 
+  function formatShortDateLabel(raw) {
+    const str = String(raw || "").trim();
+    if (!str) return "";
+    if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
+      const dt = new Date(str);
+      if (!Number.isNaN(dt.getTime())) {
+        const bkk = new Date(dt.getTime() + 7 * 60 * 60 * 1000);
+        const y = bkk.getUTCFullYear();
+        const m = bkk.getUTCMonth();
+        const thYear = y < 2400 ? y + 543 : y;
+        return `${THAI_MONTHS_SHORT[m] || ""} ${thYear}`;
+      }
+    }
+    return str;
+  }
+
   function formatThaiDate(isoDate) {
     if (i18n() && i18n().formatDate) return i18n().formatDate(isoDate);
     if (!isoDate) return "-";
@@ -1933,7 +1949,7 @@
     const slot = document.getElementById(slotId);
     if (!slot) return;
     const cfg = bannerCfg || {};
-    const imgUrl = cfg.imageUrl || "assets/training-classroom.jpg";
+    const imgUrl = resolveOptimizedAssetUrl(cfg.imageUrl || "assets/training-classroom.jpg") || "assets/training-classroom.jpg";
     slot.innerHTML = `
       <section class="page-banner" style="--banner-img: url('${escapeHtml(imgUrl)}')">
         <div class="page-banner-bg" aria-hidden="true">
@@ -1991,6 +2007,32 @@
       const el = document.getElementById(id);
       if (el) el.innerHTML = html;
     });
+  }
+
+  function getShowcaseProjects(database) {
+    const fromDb = (database.projects || [])
+      .filter((p) => p && p.active !== false)
+      .slice()
+      .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    if (fromDb.length) return fromDb;
+
+    const fromGallery = (database.trainingGallery || [])
+      .filter((g) => g && g.active !== false && g.imageUrl)
+      .slice()
+      .sort((a, b) => Number(a.order || 999) - Number(b.order || 999))
+      .map((g, idx) => ({
+        id: g.id || `gal-proj-${idx + 1}`,
+        title: g.title || "ภาพกิจกรรมการฝึกอบรม",
+        location: g.location || "",
+        dateLabel: g.dateLabel || "",
+        imageUrl: g.imageUrl,
+        order: g.order || idx + 1,
+        active: true
+      }));
+    if (fromGallery.length) return fromGallery;
+
+    const seedList = (window.TheOneSafetySeed && window.TheOneSafetySeed.projects) || [];
+    return seedList.filter((p) => p && p.active !== false);
   }
 
   function renderHomeView(db) {
@@ -2062,7 +2104,7 @@
 
     const homeProjectsEl = document.getElementById("home-projects-photos");
     if (homeProjectsEl) {
-      const items = (db.projects || []).filter((p) => p.active !== false).slice(0, 2);
+      const items = getShowcaseProjects(db).slice(0, 2);
       homeProjectsEl.innerHTML = items
         .map(
           (p) => `
@@ -2071,6 +2113,18 @@
           </a>`
         )
         .join("");
+    }
+
+    const highlightsEl = document.getElementById("home-projects-highlights");
+    if (highlightsEl) {
+      const bullets = Array.isArray(s.homeProjectsHighlights) && s.homeProjectsHighlights.length
+        ? s.homeProjectsHighlights
+        : [
+            "ประสบการณ์จัดอบรมให้กับองค์กรอุตสาหกรรมหลากหลาย",
+            "เน้นการเรียนรู้จากการปฏิบัติจริง (Practical Training)",
+            "ปรับหลักสูตรตามลักษณะงานและความเสี่ยงขององค์กร"
+          ];
+      highlightsEl.innerHTML = bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
     }
   }
 
@@ -2099,12 +2153,12 @@
       .join("");
     const certsHtml = (s.aboutCertifications || []).map((c) => `<li>${escapeHtml(c)}</li>`).join("");
     const whyHtml = (s.aboutWhyChooseUs || []).map((w) => `<li>${escapeHtml(w)}</li>`).join("");
-    const gallery4 = (db.projects || []).filter((p) => p.active !== false).slice(0, 4);
+    const gallery4 = getShowcaseProjects(db).slice(0, 4);
 
     root.innerHTML = `
       <section class="about-who-card">
         <div class="about-who-media">
-          <img src="assets/training-classroom.jpg" alt="THE ONE SAFETY TRAINING" loading="lazy">
+          <img src="${escapeHtml(resolveOptimizedAssetUrl(s.aboutWhoImageUrl || "assets/training-classroom.jpg"))}" alt="THE ONE SAFETY TRAINING" loading="lazy">
         </div>
         <div class="about-who-copy">
           <h2>เราเป็นใคร</h2>
@@ -2144,7 +2198,7 @@
             <div><h3>มาตรฐานและการรับรอง</h3><small>Certifications &amp; Standards</small></div>
           </div>
           <div class="about-certs-body">
-            <img src="assets/iso-certificate.jpg" alt="ISO 9001:2015 Certificate" class="about-cert-thumb" loading="lazy">
+            <img src="${escapeHtml(resolveOptimizedAssetUrl(s.aboutCertImageUrl || "assets/iso-certificate.jpg"))}" alt="ISO 9001:2015 Certificate" class="about-cert-thumb" loading="lazy">
             <ul class="gold-check-list">${certsHtml}</ul>
           </div>
         </article>
@@ -2161,7 +2215,7 @@
         ${gallery4
           .map(
             (g) => `
-            <a href="#projects" data-route="projects" class="about-gallery-tile">
+            <a href="projects.html" class="about-gallery-tile">
               <img src="${escapeHtml(resolveOptimizedAssetUrl(g.imageUrl))}" alt="${escapeHtml(g.title)}" loading="lazy">
             </a>`
           )
@@ -2273,7 +2327,7 @@
     const related = (db.courses || [])
       .filter((c) => c.active !== false && c.id !== rawCourse.id)
       .sort((a, b) => Number(b.categoryId === rawCourse.categoryId) - Number(a.categoryId === rawCourse.categoryId))
-      .slice(0, 4);
+      .slice(0, 8);
 
     root.innerHTML = `
       <div class="course-detail-layout">
@@ -2364,22 +2418,26 @@
         <h2>หลักสูตรที่เกี่ยวข้อง</h2>
         <span class="heading-rule" aria-hidden="true"></span>
       </div>
-      <div class="cd-related-grid">
-        ${related
-          .map((rcRaw) => {
-            const rc = i18n() ? i18n().localizeCourse(rcRaw) : rcRaw;
-            return `
-              <article class="home-popular-card">
-                <a href="course-detail.html?id=${escapeHtml(rcRaw.id)}" class="home-popular-img">
-                  <img src="${escapeHtml(getCoursePopupCoverUrl(rcRaw, rc))}" alt="${escapeHtml(rc.title)}" loading="lazy">
-                </a>
-                <div class="home-popular-body">
-                  <h3><a href="course-detail.html?id=${escapeHtml(rcRaw.id)}">${escapeHtml(rc.title)}</a></h3>
-                  <a href="course-detail.html?id=${escapeHtml(rcRaw.id)}" class="btn btn-outline-gold btn-sm">ดูรายละเอียด ›</a>
-                </div>
-              </article>`;
-          })
-          .join("")}
+      <div class="featured-carousel-arrows-row cd-related-arrows-row">
+        <button type="button" class="carousel-arrow-btn" data-action="related-prev" aria-label="หลักสูตรที่เกี่ยวข้องก่อนหน้า">‹</button>
+        <div id="related-courses-track" class="cd-related-track">
+          ${related
+            .map((rcRaw) => {
+              const rc = i18n() ? i18n().localizeCourse(rcRaw) : rcRaw;
+              return `
+                <article class="home-popular-card cd-related-card">
+                  <a href="course-detail.html?id=${escapeHtml(rcRaw.id)}" class="home-popular-img">
+                    <img src="${escapeHtml(getCoursePopupCoverUrl(rcRaw, rc))}" alt="${escapeHtml(rc.title)}" loading="lazy">
+                  </a>
+                  <div class="home-popular-body">
+                    <h3><a href="course-detail.html?id=${escapeHtml(rcRaw.id)}">${escapeHtml(rc.title)}</a></h3>
+                    <a href="course-detail.html?id=${escapeHtml(rcRaw.id)}" class="btn btn-outline-gold btn-sm">ดูรายละเอียด ›</a>
+                  </div>
+                </article>`;
+            })
+            .join("")}
+        </div>
+        <button type="button" class="carousel-arrow-btn" data-action="related-next" aria-label="หลักสูตรที่เกี่ยวข้องถัดไป">›</button>
       </div>
     `;
   }
@@ -2523,10 +2581,7 @@
       )
       .join("");
 
-    const projects = (db.projects || [])
-      .filter((p) => p.active !== false)
-      .slice()
-      .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    const projects = getShowcaseProjects(db);
 
     const projectsHtml = projects
       .map(
@@ -2539,15 +2594,16 @@
             <span class="project-card-icon" aria-hidden="true">${getIconSvg("helmet", 22)}</span>
             <div>
               <strong>${escapeHtml(p.title)}</strong>
-              ${(p.location || p.dateLabel) ? `<small>${escapeHtml([p.location, p.dateLabel].filter(Boolean).join(" • "))}</small>` : ""}
+              ${(p.location || p.dateLabel) ? `<small>${escapeHtml([p.location, formatShortDateLabel(p.dateLabel)].filter(Boolean).join(" • "))}</small>` : ""}
             </div>
           </div>
         </article>`
       )
       .join("");
 
-    const clients = (db.clients || [])
-      .filter((c) => c.active !== false)
+    const rawClients = (db.clients || []).filter((c) => c && c.active !== false);
+    const seedClients = ((window.TheOneSafetySeed && window.TheOneSafetySeed.clients) || []).filter((c) => c && c.active !== false);
+    const clients = (rawClients.length ? rawClients : seedClients)
       .slice()
       .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
 
@@ -2559,8 +2615,9 @@
       )
       .join("");
 
-    const testimonials = (db.testimonials || [])
-      .filter((tItem) => tItem.active !== false)
+    const rawTestimonials = (db.testimonials || []).filter((tItem) => tItem && tItem.active !== false);
+    const seedTestimonials = ((window.TheOneSafetySeed && window.TheOneSafetySeed.testimonials) || []).filter((tItem) => tItem && tItem.active !== false);
+    const testimonials = (rawTestimonials.length ? rawTestimonials : seedTestimonials)
       .slice()
       .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
 
@@ -2728,7 +2785,7 @@
             </ul>
           </div>
           <div class="contact-hours-photo">
-            <img src="assets/office-building.jpg" alt="อาคารศูนย์ฝึกอบรม THE ONE SAFETY TRAINING" loading="lazy">
+            <img src="${escapeHtml(resolveOptimizedAssetUrl(s.contactHoursImageUrl || "assets/office-building.jpg"))}" alt="อาคารศูนย์ฝึกอบรม THE ONE SAFETY TRAINING" loading="lazy">
           </div>
         </article>
       `;

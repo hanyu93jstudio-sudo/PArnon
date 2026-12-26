@@ -6198,7 +6198,7 @@ dialog.modal.gallery-lightbox-dialog[open] {
 
 .about-gallery-4col {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.85rem;
 }
 
@@ -7915,4 +7915,69 @@ dialog.modal.gallery-lightbox-dialog[open] {
   .home-projects-dual-frame {
     grid-template-columns: 1fr;
   }
+}
+
+.cd-related-track {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3rem) / 4);
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 0.2rem 0.1rem;
+}
+
+.cd-related-track::-webkit-scrollbar {
+  display: none;
+}
+
+.cd-related-card {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 900px) {
+  .cd-related-track {
+    grid-auto-columns: calc((100% - 1rem) / 2);
+  }
+}
+
+@media (max-width: 600px) {
+  .cd-related-track {
+    grid-auto-columns: 88%;
+  }
+}
+
+.admin-settings-collapsible {
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #F8FAFC;
+  padding: 0.7rem 0.95rem;
+}
+
+.admin-settings-collapsible > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-navy);
+  font-size: 0.94rem;
+}
+
+.admin-collapsible-body {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.admin-sub-card {
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.admin-row-2col-rm {
+  grid-template-columns: minmax(170px, 0.8fr) 2fr auto;
 }

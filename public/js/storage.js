@@ -23,6 +23,22 @@
       base.siteSettings.pageBanners || {},
       (raw && raw.siteSettings && raw.siteSettings.pageBanners) || {}
     );
+    [
+      "aboutMission",
+      "aboutExpertise",
+      "aboutCertifications",
+      "aboutWhyChooseUs",
+      "serviceFormats",
+      "additionalServices",
+      "serviceAdvantages",
+      "serviceProcess",
+      "projectStats",
+      "homeProjectsHighlights"
+    ].forEach((k) => {
+      if (!Array.isArray(merged.siteSettings[k])) {
+        merged.siteSettings[k] = clone(base.siteSettings[k] || []);
+      }
+    });
     merged.siteSettings.licenses = Array.isArray(raw && raw.siteSettings && raw.siteSettings.licenses)
       ? raw.siteSettings.licenses
       : (Array.isArray(base.siteSettings.licenses) ? base.siteSettings.licenses : []);

@@ -5406,11 +5406,13 @@ dialog.modal.gallery-lightbox-dialog[open] {
 }
 
 .hero-licenses-wrap {
-  background: #FFFFFF;
-  border: 1px solid var(--color-border);
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFFDF7 62%, #FAF1D8 100%);
+  border: 1.5px solid #DFBE6A;
   border-radius: 16px;
-  padding: 0.9rem 1.2rem;
-  box-shadow: var(--shadow-sm);
+  padding: 0.9rem 1.15rem;
+  box-shadow:
+    0 10px 26px -10px rgba(133, 92, 16, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5433,24 +5435,86 @@ dialog.modal.gallery-lightbox-dialog[open] {
 }
 
 .standards-main-label {
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: var(--color-navy);
 }
 
 .hero-licenses-grid {
-  flex: 1;
+  flex: 1 1 680px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 0.78rem;
 }
 
 .license-plaque {
-  padding: 0.45rem 0.65rem;
+  padding: 0.68rem 0.9rem;
   border-radius: 12px;
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  box-shadow: none;
+  min-width: 0;
+  gap: 0.72rem;
+  background: linear-gradient(
+    132deg,
+    #FFFDF6 0%,
+    #F6E4B0 22%,
+    #FFF9E5 46%,
+    #E5C268 74%,
+    #FAF0CE 90%,
+    #D6A83E 100%
+  );
+  border: 1.5px solid #C8992E;
+  outline: 1px solid rgba(255, 250, 232, 0.85);
+  box-shadow:
+    0 8px 18px -6px rgba(133, 92, 16, 0.24),
+    0 2px 6px rgba(133, 92, 16, 0.1),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 0 rgba(138, 94, 14, 0.34);
+}
+
+.license-plaque::after {
+  border-color: rgba(255, 249, 224, 0.72);
+}
+
+.license-plaque:hover {
+  transform: translateY(-2px);
+  border-color: #9E6B0C;
+  box-shadow:
+    0 12px 24px -6px rgba(133, 92, 16, 0.32),
+    0 0 16px rgba(217, 167, 62, 0.34),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1.5px 0 rgba(138, 94, 14, 0.42);
+}
+
+.license-plaque-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: #462D05;
+  background: linear-gradient(145deg, #FFF9E2 0%, #E7BE58 44%, #FFF2C6 70%, #BA8117 100%);
+  border: 1px solid #9E6B0C;
+  box-shadow:
+    0 4px 10px rgba(122, 82, 12, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1.5px 0 rgba(120, 79, 10, 0.45);
+}
+
+.license-plaque-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #5C4314;
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.72);
+}
+
+.license-plaque-number {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: #291B04;
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.8);
+}
+
+.license-plaque-issuer {
+  font-size: 0.7rem;
+  color: #6B5221;
 }
 
 /* Mockup Section Heading with Gold Divider Rules */

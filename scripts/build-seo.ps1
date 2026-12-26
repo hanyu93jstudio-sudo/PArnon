@@ -367,7 +367,7 @@ foreach ($c in $courses) {
   <meta name="twitter:title" content="$(Esc $c.title) | THE ONE SAFETY">
   <meta name="twitter:description" content="$(Esc $c.summary)">
   <meta name="twitter:image" content="$ogImage">
-  <link rel="icon" type="image/jpeg" href="../assets/the-one-logo.jpg?v=20261226b">
+  <link rel="icon" type="image/jpeg" href="../assets/the-one-logo.jpg?v=20261226c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -378,7 +378,7 @@ foreach ($c in $courses) {
   <header class="site-header">
     <div class="container header-inner">
       <a href="../index.html" class="brand">
-        <img src="../assets/the-one-logo.jpg?v=20261226b" alt="THE ONE — SAFETY TRAINING" class="brand-logo" width="46" height="46">
+        <img src="../assets/the-one-logo.jpg?v=20261226c" alt="THE ONE — SAFETY TRAINING" class="brand-logo" width="46" height="46">
         <span class="brand-text">
           <strong class="brand-wordmark"><span class="wordmark-the">THE</span> <span class="wordmark-one">ONE</span></strong>
           <span>SAFETY TRAINING</span>
@@ -582,7 +582,7 @@ $dirHtml = @"
   <meta property="og:image" content="$BaseUrl/assets/training-classroom.jpg">
   <meta property="og:locale" content="th_TH">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/jpeg" href="../assets/the-one-logo.jpg?v=20261226b">
+  <link rel="icon" type="image/jpeg" href="../assets/the-one-logo.jpg?v=20261226c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -593,7 +593,7 @@ $dirHtml = @"
   <header class="site-header">
     <div class="container header-inner">
       <a href="../index.html" class="brand">
-        <img src="../assets/the-one-logo.jpg?v=20261226b" alt="THE ONE — SAFETY TRAINING" class="brand-logo" width="46" height="46">
+        <img src="../assets/the-one-logo.jpg?v=20261226c" alt="THE ONE — SAFETY TRAINING" class="brand-logo" width="46" height="46">
         <span class="brand-text">
           <strong class="brand-wordmark"><span class="wordmark-the">THE</span> <span class="wordmark-one">ONE</span></strong>
           <span>SAFETY TRAINING</span>

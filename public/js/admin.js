@@ -3398,7 +3398,7 @@
           const logoPreview = document.getElementById("set-logo-preview");
           const logoFile = document.getElementById("set-logo-file");
           if (logoUrlInput) logoUrlInput.value = "assets/the-one-logo.jpg";
-          if (logoPreview) logoPreview.src = "assets/the-one-logo.jpg?v=20261220g";
+          if (logoPreview) logoPreview.src = "assets/the-one-logo.jpg?v=20261226c";
           if (logoFile) logoFile.value = "";
           showToast("รีเซ็ตเป็นโลโก้เริ่มต้นแล้ว (กดบันทึกการตั้งค่าเว็บไซต์เพื่อยืนยัน)");
         } else if (action === "export-reg-csv") {

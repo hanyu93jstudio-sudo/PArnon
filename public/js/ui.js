@@ -215,7 +215,7 @@
 
     const rawLogoUrl = String(s.logoUrl || "assets/the-one-logo.jpg").trim();
     const logoSrc = rawLogoUrl === "assets/the-one-logo.jpg"
-      ? "assets/the-one-logo.jpg?v=20261220g"
+      ? "assets/the-one-logo.jpg?v=20261226c"
       : rawLogoUrl;
 
     document.title = `${s.brandName || "THE ONE"} — ${s.brandSubtitle || "SAFETY TRAINING"}`;

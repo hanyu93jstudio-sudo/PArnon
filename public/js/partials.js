@@ -33,7 +33,7 @@
     <div class="container header-shell">
       <a href="${href("index.html")}" class="brand" aria-label="หน้าแรก THE ONE SAFETY TRAINING">
         <span class="brand-seal">
-          <img id="brand-logo-img" src="${href("assets/the-one-logo.jpg?v=20261226b")}" alt="THE ONE Safety Training">
+          <img id="brand-logo-img" src="${href("assets/the-one-logo.jpg?v=20261226c")}" alt="THE ONE Safety Training">
         </span>
         <span class="brand-text">
           <strong id="brand-name">THE ONE</strong>
@@ -128,7 +128,7 @@
     <div class="container footer-mockup-grid" data-menu-section="contact">
       <div class="footer-col footer-col-brand">
         <a href="${href("index.html")}" class="footer-brand-lockup">
-          <img id="footer-logo-img" src="${href("assets/the-one-logo.jpg?v=20261226b")}" alt="THE ONE SAFETY TRAINING">
+          <img id="footer-logo-img" src="${href("assets/the-one-logo.jpg?v=20261226c")}" alt="THE ONE SAFETY TRAINING">
           <div>
             <h3 id="footer-brand-name">THE ONE</h3>
             <small>SAFETY TRAINING CO., LTD.</small>

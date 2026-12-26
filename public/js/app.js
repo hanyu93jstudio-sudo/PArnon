@@ -17,6 +17,7 @@
     evaluateFactoryAssessment,
     renderAssessmentResults,
     renderLawsSection,
+    switchView,
     formatThaiDateRange,
     openDialog,
     closeDialog,
@@ -27,6 +28,9 @@
     db: null,
     currentUser: window.TheOneSafetyStorage.getCurrentUser(),
     isAdmin: window.TheOneSafetyStorage.isAdminLoggedIn(),
+    currentView: "home",
+    selectedCourseId: null,
+    knowledgeTab: "assessment",
     galleryIndex: 0,
     galleryPaused: false,
     coursePopupIndex: 0,
@@ -34,8 +38,11 @@
     selectedCategory: "ALL",
     selectedFormat: "ALL",
     searchQuery: "",
+    scheduleCourse: "ALL",
+    scheduleFormat: "ALL",
     scheduleMonth: "ALL",
     scheduleProvince: "ALL",
+    schedulePage: 1,
     lawSearchQuery: "",
     lawCategory: "ALL",
     instructorSearchQuery: "",
@@ -166,6 +173,11 @@
     state.db = await window.TheOneSafetyStorage.saveAssessment(state.db, payload);
   }
 
+  function onEl(id, evt, fn) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(evt, fn);
+  }
+
   async function init() {
     state.db = await window.TheOneSafetyStorage.load();
     state.currentUser = window.TheOneSafetyStorage.getCurrentUser();
@@ -173,20 +185,58 @@
     (state.db.complianceFactors || []).forEach((f) => {
       if (f.defaultChecked) state.quizSelectedFactors.add(f.id);
     });
+
+    const params = new URLSearchParams(window.location.search || "");
+    const pageName = document.body.dataset.page || "home";
+    state.currentView = pageName;
+
+    if (pageName === "course-detail") {
+      state.selectedCourseId = (params.get("id") || params.get("course") || "").trim() || null;
+    }
+    if (pageName === "courses") {
+      const fmt = (params.get("format") || "").trim();
+      const cat = (params.get("category") || "").trim();
+      const q = (params.get("q") || "").trim();
+      if (fmt) state.selectedFormat = fmt;
+      if (cat) state.selectedCategory = cat;
+      if (q) {
+        state.searchQuery = q;
+        const catSearch = document.getElementById("catalog-search-input");
+        if (catSearch) catSearch.value = q;
+      }
+    }
+    if (pageName === "knowledge") {
+      const h = (window.location.hash || "").replace(/^#/, "");
+      if (h === "laws" || h === "instructors" || h === "assessment") {
+        state.knowledgeTab = h;
+      } else if (h.startsWith("law-card-")) {
+        state.knowledgeTab = "laws";
+      }
+    }
+
     renderAll(state.db, state);
+    if (pageName === "courses" && state.selectedFormat !== "ALL") {
+      document.querySelectorAll(".format-chip").forEach((c) => c.classList.toggle("is-active", c.dataset.format === state.selectedFormat));
+    }
+    if (pageName === "knowledge" && (window.location.hash || "").startsWith("#law-card-")) {
+      setTimeout(() => {
+        const targetLaw = document.getElementById(window.location.hash.slice(1));
+        if (targetLaw) targetLaw.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    }
+
     startGalleryAutoplay();
     wireDialogCloseAndBackdrop();
     window.TheOneSafetyAdmin.initAdminHandlers(getState, commitDb);
 
     // Course & gallery welcome pop-ups stay OFF by default unless Admin explicitly enabled them
-    const params = new URLSearchParams(window.location.search || "");
     const registerCourseId = (params.get("register") || "").trim();
     const entryMenus = (state.db.siteSettings && state.db.siteSettings.visibleMenus) || {};
     if (registerCourseId && ((state.db && state.db.courses) || []).some((c) => c && c.id === registerCourseId)) {
       populateRegistrationForm(state.db, { courseId: registerCourseId, currentUser: state.currentUser });
-    } else if (getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup === true) {
+    } else if (pageName === "home" && getActiveGallerySlides(state.db).length > 0 && entryMenus.gallery !== false && entryMenus.galleryPopup === true) {
       openGalleryLightbox(state.db, state, 0);
-    } else if (((state.db && state.db.courses) || []).some((c) => c && c.active !== false) && entryMenus.coursePopup === true) {
+    } else if (pageName === "home" && ((state.db && state.db.courses) || []).some((c) => c && c.active !== false) && entryMenus.coursePopup === true) {
       openCoursePromoPopup(state.db, state);
     }
 
@@ -307,87 +357,154 @@
       });
     }
 
-    // Mobile nav toggle & active link highlighting
+    // Mobile nav toggle & multi-page hash support
     const navToggle = document.getElementById("mobile-nav-toggle");
     const primaryNav = document.getElementById("primary-nav");
-    navToggle.addEventListener("click", () => {
-      const open = primaryNav.classList.toggle("is-open");
-      navToggle.setAttribute("aria-expanded", String(open));
-    });
-    primaryNav.querySelectorAll("a.nav-link").forEach((link) => {
-      link.addEventListener("click", () => {
-        primaryNav.querySelectorAll("a.nav-link").forEach((el) => el.classList.remove("is-active"));
-        link.classList.add("is-active");
-        primaryNav.classList.remove("is-open");
-        navToggle.setAttribute("aria-expanded", "false");
+    if (navToggle && primaryNav) {
+      navToggle.addEventListener("click", () => {
+        const open = primaryNav.classList.toggle("is-open");
+        navToggle.setAttribute("aria-expanded", String(open));
+      });
+    }
+
+    function applyKnowledgeHash() {
+      if ((document.body.dataset.page || "") !== "knowledge") return;
+      const h = (window.location.hash || "").replace(/^#/, "");
+      if (h === "assessment" || h === "laws" || h === "instructors") {
+        state.knowledgeTab = h;
+        renderAll(state.db, state);
+      } else if (h.startsWith("law-card-")) {
+        state.knowledgeTab = "laws";
+        renderAll(state.db, state);
+        setTimeout(() => {
+          const el = document.getElementById(h);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
+      }
+    }
+    window.addEventListener("hashchange", applyKnowledgeHash);
+
+    // Knowledge Hub sub-tab switching
+    document.querySelectorAll("[data-knowledge-tab]").forEach((tabBtn) => {
+      tabBtn.addEventListener("click", () => {
+        state.knowledgeTab = tabBtn.dataset.knowledgeTab || "assessment";
+        window.location.hash = state.knowledgeTab;
+        renderAll(state.db, state);
       });
     });
 
-    // Hero search -> sync with catalog search & scroll
-    document.getElementById("hero-search-form").addEventListener("submit", (e) => {
+    onEl("hero-search-form", "submit", (e) => {
       e.preventDefault();
-      const val = document.getElementById("hero-search-input").value;
-      state.searchQuery = val;
-      document.getElementById("catalog-search-input").value = val;
-      renderAll(state.db, state);
-      document.getElementById("courses-section").scrollIntoView({ behavior: "smooth" });
+      const inputEl = document.getElementById("hero-search-input");
+      const val = inputEl ? inputEl.value : "";
+      window.location.href = `courses.html${val ? `?q=${encodeURIComponent(val)}` : ""}#catalog`;
     });
 
-    document.getElementById("catalog-search-input").addEventListener("input", (e) => {
+    onEl("catalog-search-input", "input", (e) => {
       state.searchQuery = e.target.value;
       renderAll(state.db, state);
     });
 
-    const instructorSearchInput = document.getElementById("instructor-search-input");
-    if (instructorSearchInput) {
-      instructorSearchInput.addEventListener("input", (e) => {
-        state.instructorSearchQuery = e.target.value;
-        renderInstructorsSection(state.db, state);
-      });
-    }
+    onEl("instructor-search-input", "input", (e) => {
+      state.instructorSearchQuery = e.target.value;
+      renderInstructorsSection(state.db, state);
+    });
 
-    // Category filter click
-    document.getElementById("category-filter-bar").addEventListener("click", (e) => {
+    onEl("category-filter-bar", "click", (e) => {
       const tab = e.target.closest("[data-category]");
       if (!tab) return;
       state.selectedCategory = tab.dataset.category;
       renderAll(state.db, state);
     });
 
-    // Format chip click
-    document.querySelector(".format-filters").addEventListener("click", (e) => {
-      const chip = e.target.closest("[data-format]");
-      if (!chip) return;
-      state.selectedFormat = chip.dataset.format;
-      document.querySelectorAll(".format-chip").forEach((c) => c.classList.toggle("is-active", c === chip));
-      renderAll(state.db, state);
-    });
+    const formatFiltersEl = document.querySelector(".format-filters");
+    if (formatFiltersEl) {
+      formatFiltersEl.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-format]");
+        if (!chip) return;
+        state.selectedFormat = chip.dataset.format;
+        document.querySelectorAll(".format-chip").forEach((c) => c.classList.toggle("is-active", c === chip));
+        renderAll(state.db, state);
+      });
+    }
 
-    // Schedule filters
-    document.getElementById("schedule-month-filter").addEventListener("change", (e) => {
+    onEl("schedule-course-filter", "change", (e) => {
+      state.scheduleCourse = e.target.value;
+      state.schedulePage = 1;
+      renderAll(state.db, state);
+    });
+    onEl("schedule-month-filter", "change", (e) => {
       state.scheduleMonth = e.target.value;
+      state.schedulePage = 1;
       renderAll(state.db, state);
     });
-    document.getElementById("schedule-province-filter").addEventListener("change", (e) => {
+    onEl("schedule-province-filter", "change", (e) => {
       state.scheduleProvince = e.target.value;
+      state.schedulePage = 1;
       renderAll(state.db, state);
     });
-    document.getElementById("reset-schedule-filter-btn").addEventListener("click", () => {
+    onEl("schedule-search-form", "submit", (e) => {
+      e.preventDefault();
+      state.schedulePage = 1;
+      renderAll(state.db, state);
+    });
+    onEl("schedule-format-tabs", "click", (e) => {
+      const tabBtn = e.target.closest("[data-sch-format]");
+      if (!tabBtn) return;
+      state.scheduleFormat = tabBtn.dataset.schFormat || "ALL";
+      state.schedulePage = 1;
+      renderAll(state.db, state);
+    });
+    onEl("reset-schedule-filter-btn", "click", () => {
+      state.scheduleCourse = "ALL";
+      state.scheduleFormat = "ALL";
       state.scheduleMonth = "ALL";
       state.scheduleProvince = "ALL";
+      state.schedulePage = 1;
       renderAll(state.db, state);
     });
 
+    // Contact Page Inquiry Form Submit
+    const contactPageForm = document.getElementById("contact-page-form");
+    if (contactPageForm) {
+      contactPageForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const courseId = String(fd.get("courseId") || "");
+        const course = state.db.courses.find((c) => c.id === courseId);
+        const entry = {
+          id: window.TheOneSafetyStorage.generateId("msg"),
+          createdAt: new Date().toISOString(),
+          fullName: String(fd.get("fullName") || "").trim(),
+          phone: String(fd.get("phone") || "").trim(),
+          email: String(fd.get("email") || "").trim(),
+          company: String(fd.get("company") || "").trim(),
+          courseId,
+          courseTitle: course ? `${course.code} — ${course.title}` : "",
+          message: String(fd.get("message") || "").trim(),
+          status: "new"
+        };
+        try {
+          const res = await window.TheOneSafetyStorage.addContactMessage(state.db, entry);
+          state.db = res.db;
+          e.target.reset();
+          showToast("ส่งข้อความเรียบร้อยแล้ว เจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุด");
+        } catch (err) {
+          showToast(err.message || "ส่งข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
+        }
+      });
+    }
+
     // Factory Compliance Quiz events
-    document.getElementById("quiz-business-type").addEventListener("change", (e) => {
+    onEl("quiz-business-type", "change", (e) => {
       state.quizBusinessType = e.target.value;
       renderAssessmentResults(state.db, state);
     });
-    document.getElementById("quiz-headcount").addEventListener("change", (e) => {
+    onEl("quiz-headcount", "change", (e) => {
       state.quizHeadcount = Number(e.target.value || 30);
       renderAssessmentResults(state.db, state);
     });
-    document.getElementById("quiz-factors-grid").addEventListener("change", (e) => {
+    onEl("quiz-factors-grid", "change", (e) => {
       const cb = e.target.closest('input[name="quizFactor"]');
       if (!cb) return;
       if (cb.checked) state.quizSelectedFactors.add(cb.value);
@@ -395,7 +512,7 @@
       cb.closest(".factor-option").classList.toggle("is-checked", cb.checked);
       renderAssessmentResults(state.db, state);
     });
-    document.getElementById("factory-assessment-form").addEventListener("submit", async (e) => {
+    onEl("factory-assessment-form", "submit", async (e) => {
       e.preventDefault();
       if (!state.currentUser) {
         renderAssessmentResults(state.db, state);
@@ -406,17 +523,20 @@
       try {
         await saveCurrentAssessmentForUser();
         renderAssessmentResults(state.db, state);
-        document.getElementById("assessment-results-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const resPanel = document.getElementById("assessment-results-panel");
+        if (resPanel) resPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
         showToast("วิเคราะห์ผลและบันทึกประวัติให้บริษัทของท่านเรียบร้อยแล้ว");
       } catch (err) {
         showToast(err.message || "บันทึกผลประเมินไม่สำเร็จ", "error");
       }
     });
-    document.getElementById("quiz-reset-btn").addEventListener("click", () => {
+    onEl("quiz-reset-btn", "click", () => {
       state.quizBusinessType = "2";
       state.quizHeadcount = 30;
-      document.getElementById("quiz-business-type").value = "2";
-      document.getElementById("quiz-headcount").value = "30";
+      const bizEl = document.getElementById("quiz-business-type");
+      const hcEl = document.getElementById("quiz-headcount");
+      if (bizEl) bizEl.value = "2";
+      if (hcEl) hcEl.value = "30";
       state.quizSelectedFactors = new Set(
         (state.db.complianceFactors || []).filter((f) => f.defaultChecked).map((f) => f.id)
       );
@@ -424,11 +544,11 @@
     });
 
     // Safety Law search & filter events
-    document.getElementById("law-search-input").addEventListener("input", (e) => {
+    onEl("law-search-input", "input", (e) => {
       state.lawSearchQuery = e.target.value;
       renderLawsSection(state.db, state);
     });
-    document.getElementById("law-category-filters").addEventListener("click", (e) => {
+    onEl("law-category-filters", "click", (e) => {
       const chip = e.target.closest("[data-law-cat]");
       if (!chip) return;
       state.lawCategory = chip.dataset.lawCat;
@@ -496,11 +616,14 @@
             ? asm.selectedFactorIds
             : (Array.isArray(asm.selectedFactorIds_json) ? asm.selectedFactorIds_json : []);
           state.quizSelectedFactors = new Set(factorIds);
-          document.getElementById("quiz-business-type").value = state.quizBusinessType;
-          document.getElementById("quiz-headcount").value = String(state.quizHeadcount);
+          const bizEl = document.getElementById("quiz-business-type");
+          const hcEl = document.getElementById("quiz-headcount");
+          const resPanel = document.getElementById("assessment-results-panel");
+          if (bizEl) bizEl.value = state.quizBusinessType;
+          if (hcEl) hcEl.value = String(state.quizHeadcount);
           closeDialog("member-portal-dialog");
           renderAll(state.db, state);
-          document.getElementById("assessment-results-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if (resPanel) resPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
           showToast("โหลดผลประเมินย้อนหลังเรียบร้อยแล้ว");
         }
       } else if (action === "quote-saved-assessment") {
@@ -582,7 +705,33 @@
           openAdminEntry();
         }
       } else if (action === "view-course") {
-        openCourseDetailModal(state.db, trigger.dataset.courseId);
+        e.preventDefault();
+        window.location.href = `course-detail.html?id=${encodeURIComponent(trigger.dataset.courseId)}`;
+      } else if (action === "pick-category-card") {
+        state.selectedCategory = trigger.dataset.category || "ALL";
+        renderAll(state.db, state);
+        const catWrap = document.getElementById("courses-catalog-wrap");
+        if (catWrap) catWrap.scrollIntoView({ behavior: "smooth" });
+      } else if (action === "scroll-full-catalog") {
+        state.selectedCategory = "ALL";
+        state.selectedFormat = "ALL";
+        renderAll(state.db, state);
+        const catWrap = document.getElementById("courses-catalog-wrap");
+        if (catWrap) catWrap.scrollIntoView({ behavior: "smooth" });
+      } else if (action === "goto-online-courses") {
+        window.location.href = "courses.html?format=Online#catalog";
+      } else if (action === "open-inhouse-quote") {
+        populateRegistrationForm(state.db, { type: "In-House", currentUser: state.currentUser });
+      } else if (action === "copy-line-id") {
+        e.preventDefault();
+        const lineId = (state.db.siteSettings && state.db.siteSettings.lineId) || "@theonesafety";
+        try { await navigator.clipboard.writeText(lineId); } catch (_e) {}
+        showToast(`คัดลอก LINE ID: ${lineId} เรียบร้อยแล้ว`);
+      } else if (action === "schedule-page") {
+        state.schedulePage = Math.max(1, Number(trigger.dataset.page || 1));
+        renderAll(state.db, state);
+      } else if (action === "print-schedule") {
+        window.print();
       } else if (action === "view-instructor") {
         openInstructorDetailModal(state.db, trigger.dataset.instructorId);
       } else if (action === "view-course-from-instructor") {
@@ -617,14 +766,17 @@
         state.selectedCategory = "ALL";
         state.selectedFormat = "ALL";
         state.searchQuery = "";
-        document.getElementById("catalog-search-input").value = "";
-        document.getElementById("hero-search-input").value = "";
+        const catSearch = document.getElementById("catalog-search-input");
+        const heroSearch = document.getElementById("hero-search-input");
+        if (catSearch) catSearch.value = "";
+        if (heroSearch) heroSearch.value = "";
         document.querySelectorAll(".format-chip").forEach((c) => c.classList.toggle("is-active", c.dataset.format === "ALL"));
         renderAll(state.db, state);
       } else if (action === "reset-law-filters") {
         state.lawSearchQuery = "";
         state.lawCategory = "ALL";
-        document.getElementById("law-search-input").value = "";
+        const lawSearch = document.getElementById("law-search-input");
+        if (lawSearch) lawSearch.value = "";
         document.querySelectorAll("#law-category-filters .format-chip").forEach((c) => c.classList.toggle("is-active", c.dataset.lawCat === "ALL"));
         renderLawsSection(state.db, state);
       } else if (action === "print-assessment") {
@@ -663,17 +815,17 @@
       }
     });
 
-    document.getElementById("detail-register-btn").addEventListener("click", (e) => {
+    onEl("detail-register-btn", "click", (e) => {
       const courseId = e.currentTarget.dataset.courseId;
       closeDialog("course-detail-dialog");
       populateRegistrationForm(state.db, { courseId, currentUser: state.currentUser });
     });
 
-    document.getElementById("header-register-btn").addEventListener("click", () => {
+    onEl("header-register-btn", "click", () => {
       populateRegistrationForm(state.db, { currentUser: state.currentUser });
     });
 
-    document.getElementById("open-inhouse-quote-btn").addEventListener("click", () => {
+    onEl("open-inhouse-quote-btn", "click", () => {
       populateRegistrationForm(state.db, { type: "In-House", currentUser: state.currentUser });
     });
 
@@ -691,16 +843,17 @@
         pendingAfterAuth = null;
         await saveCurrentAssessmentForUser();
         renderAll(state.db, state);
-        document.getElementById("assessment-results-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const resPanel = document.getElementById("assessment-results-panel");
+        if (resPanel) resPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } else {
         renderAll(state.db, state);
       }
     }
 
-    document.getElementById("member-register-form").addEventListener("submit", async (e) => {
+    onEl("member-register-form", "submit", async (e) => {
       e.preventDefault();
       const errEl = document.getElementById("mem-reg-error");
-      errEl.hidden = true;
+      if (errEl) errEl.hidden = true;
       const fd = new FormData(e.target);
       try {
         const result = await window.TheOneSafetyStorage.registerMember(state.db, {
@@ -714,15 +867,17 @@
         await handleAuthSuccess(result);
         showToast("สมัครสมาชิกสำเร็จ! ปลดล็อกผลการประเมินเรียบร้อยแล้ว");
       } catch (err) {
-        errEl.textContent = err.message || "สมัครสมาชิกไม่สำเร็จ";
-        errEl.hidden = false;
+        if (errEl) {
+          errEl.textContent = err.message || "สมัครสมาชิกไม่สำเร็จ";
+          errEl.hidden = false;
+        }
       }
     });
 
-    document.getElementById("member-login-form").addEventListener("submit", async (e) => {
+    onEl("member-login-form", "submit", async (e) => {
       e.preventDefault();
       const errEl = document.getElementById("mem-login-error");
-      errEl.hidden = true;
+      if (errEl) errEl.hidden = true;
       const fd = new FormData(e.target);
       try {
         const result = await window.TheOneSafetyStorage.loginUser(state.db, fd.get("identifier"), fd.get("password"));
@@ -730,8 +885,10 @@
         await handleAuthSuccess(result);
         showToast("เข้าสู่ระบบเรียบร้อยแล้ว");
       } catch (err) {
-        errEl.textContent = err.message || "เข้าสู่ระบบไม่สำเร็จ";
-        errEl.hidden = false;
+        if (errEl) {
+          errEl.textContent = err.message || "เข้าสู่ระบบไม่สำเร็จ";
+          errEl.hidden = false;
+        }
       }
     });
 
@@ -890,7 +1047,7 @@
     });
 
     // Registration Form Submit
-    document.getElementById("registration-form").addEventListener("submit", async (e) => {
+    onEl("registration-form", "submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const courseId = String(fd.get("courseId") || "");
@@ -937,21 +1094,18 @@
     });
 
     // Admin Entry & Login
-    document.getElementById("admin-entry-btn").addEventListener("click", openAdminEntry);
-    document.getElementById("footer-admin-link").addEventListener("click", openAdminEntry);
-    document.getElementById("open-admin-console-btn").addEventListener("click", () => {
+    onEl("admin-entry-btn", "click", openAdminEntry);
+    onEl("footer-admin-link", "click", openAdminEntry);
+    onEl("open-admin-console-btn", "click", () => {
       window.TheOneSafetyAdmin.openConsole(state.db);
     });
-    document.getElementById("quick-add-course-btn").addEventListener("click", () => {
+    onEl("quick-add-course-btn", "click", () => {
       window.TheOneSafetyAdmin.openCourseEditor(state.db, null);
     });
-    const quickGalleryBtn = document.getElementById("quick-add-gallery-btn");
-    if (quickGalleryBtn) {
-      quickGalleryBtn.addEventListener("click", () => {
-        window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
-      });
-    }
-    document.getElementById("admin-logout-btn").addEventListener("click", async () => {
+    onEl("quick-add-gallery-btn", "click", () => {
+      window.TheOneSafetyAdmin.openConsole(state.db, "gallery");
+    });
+    onEl("admin-logout-btn", "click", async () => {
       await window.TheOneSafetyStorage.logoutUser();
       state.isAdmin = false;
       state.currentUser = null;
@@ -959,7 +1113,7 @@
       showToast("ออกจากโหมด Admin THE ONE SAFETY แล้ว");
     });
 
-    document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+    onEl("admin-login-form", "submit", async (e) => {
       e.preventDefault();
       const username = document.getElementById("login-username").value.trim();
       const password = document.getElementById("login-password").value;

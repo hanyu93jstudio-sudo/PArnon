@@ -34,6 +34,15 @@
   let editingRegId = null;
   let editingMemberId = null;
   let editingAssessmentId = null;
+  let editingProjectId = null;
+  let editingClientId = null;
+  let editingTestimonialId = null;
+
+  const CONTACT_STATUS_LABELS = {
+    new: "ข้อความใหม่",
+    contacted: "ติดต่อกลับแล้ว",
+    closed: "ปิดงานแล้ว"
+  };
 
   function compressGalleryImageFile(file, isGasMode) {
     return new Promise((resolve, reject) => {
@@ -85,6 +94,8 @@
     set("tab-count-schedules", db.schedules.length);
     set("tab-count-categories", db.categories.length);
     set("tab-count-laws", (db.safetyLaws || []).length);
+    set("tab-count-projects", (db.projects || []).length + (db.clients || []).length + (db.testimonials || []).length);
+    set("tab-count-contacts", (db.contactMessages || []).length);
     set("tab-count-instructors", (db.instructors || []).length);
     set("tab-count-factors", (db.complianceFactors || []).length);
     set("tab-count-registrations", db.registrations.length);
@@ -652,7 +663,9 @@
     { key: "assessment", label: "ประเมินกฎหมายโรงงาน", desc: "เมนูด้านบน ปุ่มใน Hero และแบบทดสอบประเมินโรงงาน" },
     { key: "laws", label: "ค้นหากฎหมาย", desc: "เมนูด้านบน ลิงก์ใน Hero และคลังสืบค้นกฎหมาย" },
     { key: "instructors", label: "ประวัติผู้สอน", desc: "เมนูด้านบน และการ์ดแนะนำทีมวิทยากรผู้เชี่ยวชาญ" },
-    { key: "about", label: "เกี่ยวกับเรา & มาตรฐานศูนย์ฝึก", desc: "เมนูด้านบน และส่วนข้อมูลเกี่ยวกับบริษัท/ISO 9001:2015" },
+    { key: "about", label: "เกี่ยวกับเรา & มาตรฐานศูนย์ฝึก", desc: "เมนูด้านบน และหน้าข้อมูลเกี่ยวกับบริษัท/ISO 9001:2015" },
+    { key: "services", label: "บริการองค์กร (Corporate Services)", desc: "เมนูด้านบน และหน้าบริการฝึกอบรมสำหรับองค์กร" },
+    { key: "projects", label: "ผลงานและลูกค้า", desc: "เมนูด้านบน และหน้าผลงานฝึกอบรม/ลูกค้า/คำนิยม" },
     { key: "inhouse", label: "บริการ In-House & ลดหย่อนภาษี", desc: "แบนเนอร์แนะนำการจัดอบรมภายในองค์กร" },
     { key: "contact", label: "ติดต่อเรา (Footer)", desc: "เมนูด้านบน และข้อมูลที่อยู่/เบอร์โทรด้านล่าง" },
     { key: "headerRegister", label: "ปุ่ม \"สมัครอบรม / ขอใบเสนอราคา\"", desc: "ปุ่ม CTA บนแถบเมนูนำทางหลัก" },
@@ -660,6 +673,271 @@
     { key: "heroLicenses", label: "กรอบใบอนุญาตบน Hero", desc: "ป้ายเลขที่ใบอนุญาตสีเงินเมทัลลิคในส่วนบนหน้าแรก" },
     { key: "floatingFacebook", label: "ปุ่มโลโก้ Facebook มุมขวาล่าง", desc: "ปุ่มโลโก้ลอยมุมขวาล่างสำหรับแนบลิงก์เพจ Facebook" }
   ];
+
+  function renderProjectsAdminTab(db) {
+    const projects = (db.projects || []).slice().sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    const clients = (db.clients || []).slice().sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+    const testimonials = (db.testimonials || []).slice().sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+
+    const edPrj = editingProjectId ? projects.find((p) => p.id === editingProjectId) : null;
+    const edCli = editingClientId ? clients.find((c) => c.id === editingClientId) : null;
+    const edTes = editingTestimonialId ? testimonials.find((t) => t.id === editingTestimonialId) : null;
+
+    const projectRows = projects
+      .map((p) => `
+        <tr>
+          <td><img src="${escapeHtml(p.imageUrl || "assets/training-classroom.jpg")}" alt="" class="admin-course-thumb" referrerpolicy="no-referrer"></td>
+          <td><strong>${escapeHtml(p.title)}</strong><br><small class="muted-sub">${escapeHtml(p.category || "-")} • ${escapeHtml(p.location || "-")} (${escapeHtml(p.dateLabel || "-")})</small></td>
+          <td>${p.active === false ? `<span class="badge badge-danger">ซ่อน</span>` : `<span class="badge badge-teal">แสดง</span>`}</td>
+          <td>
+            <div class="admin-actions-cell">
+              <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-project" data-id="${escapeHtml(p.id)}">แก้ไข</button>
+              <button type="button" class="btn btn-sm btn-outline" data-admin-action="toggle-project" data-id="${escapeHtml(p.id)}">${p.active === false ? "เปิด" : "ซ่อน"}</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-project" data-id="${escapeHtml(p.id)}">ลบ</button>
+            </div>
+          </td>
+        </tr>`)
+      .join("");
+
+    const clientRows = clients
+      .map((c) => `
+        <tr>
+          <td>${c.logoUrl ? `<img src="${escapeHtml(c.logoUrl)}" alt="" class="admin-course-thumb" referrerpolicy="no-referrer">` : `<span class="badge">กลุ่มอุตสาหกรรม</span>`}</td>
+          <td><strong>${escapeHtml(c.name)}</strong><br><small class="muted-sub">${escapeHtml(c.sector || "-")}</small></td>
+          <td>${c.active === false ? `<span class="badge badge-danger">ซ่อน</span>` : `<span class="badge badge-teal">แสดง</span>`}</td>
+          <td>
+            <div class="admin-actions-cell">
+              <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-client" data-id="${escapeHtml(c.id)}">แก้ไข</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-client" data-id="${escapeHtml(c.id)}">ลบ</button>
+            </div>
+          </td>
+        </tr>`)
+      .join("");
+
+    const testimonialRows = testimonials
+      .map((tItem) => `
+        <tr>
+          <td><img src="${escapeHtml(tItem.imageUrl || "assets/training-classroom.jpg")}" alt="" class="admin-course-thumb" referrerpolicy="no-referrer"></td>
+          <td><strong>${escapeHtml(tItem.authorRole)}</strong> (${escapeHtml(tItem.companyType || "-")})<br><small class="muted-sub">“${escapeHtml(tItem.quote)}” • ${Number(tItem.rating || 5)}★</small></td>
+          <td>${tItem.active === false ? `<span class="badge badge-danger">ซ่อน</span>` : `<span class="badge badge-teal">แสดง</span>`}</td>
+          <td>
+            <div class="admin-actions-cell">
+              <button type="button" class="btn btn-sm btn-outline" data-admin-action="edit-testimonial" data-id="${escapeHtml(tItem.id)}">แก้ไข</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-testimonial" data-id="${escapeHtml(tItem.id)}">ลบ</button>
+            </div>
+          </td>
+        </tr>`)
+      .join("");
+
+    return `
+      <div class="admin-card">
+        <h3>${edPrj ? "แก้ไขผลงานการฝึกอบรม" : "1. เพิ่มตัวอย่างผลงานการฝึกอบรม (Projects)"}</h3>
+        <form id="admin-project-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(edPrj ? edPrj.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label>ชื่อผลงาน / โครงการอบรม <span class="req">*</span></label>
+              <input name="title" type="text" required value="${escapeHtml(edPrj ? edPrj.title : "")}" placeholder="เช่น อบรม จป. หัวหน้างาน (In-House)">
+            </div>
+            <div class="form-group">
+              <label>หมวดหมู่</label>
+              <input name="category" type="text" value="${escapeHtml(edPrj ? (edPrj.category || "") : "")}" placeholder="เช่น จป. และ คปอ.">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>สถานที่ / จังหวัด</label>
+              <input name="location" type="text" value="${escapeHtml(edPrj ? (edPrj.location || "") : "")}" placeholder="เช่น จ.ชลบุรี">
+            </div>
+            <div class="form-group">
+              <label>ช่วงเวลา</label>
+              <input name="dateLabel" type="text" value="${escapeHtml(edPrj ? (edPrj.dateLabel || "") : "")}" placeholder="เช่น ธ.ค. 2569">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ลิงก์รูปภาพ (URL หรืออัปโหลด) <span class="req">*</span></label>
+              <input id="prj-image-url" name="imageUrl" type="text" required value="${escapeHtml(edPrj ? edPrj.imageUrl : "assets/training-classroom.jpg")}">
+            </div>
+            <div class="form-group">
+              <label>อัปโหลดรูปภาพ</label>
+              <input id="prj-image-file" type="file" accept="image/*">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ลำดับแสดงผล</label>
+              <input name="order" type="number" min="1" value="${Number(edPrj ? edPrj.order : projects.length + 1)}">
+            </div>
+            <div class="form-group" style="align-self:end">
+              <label><input type="checkbox" name="active" ${!edPrj || edPrj.active !== false ? "checked" : ""}> แสดงหน้าเว็บ</label>
+            </div>
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${edPrj ? "บันทึกผลงาน" : "+ เพิ่มผลงานใหม่"}</button>
+            ${edPrj ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-project">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+        <div class="table-card" style="margin-top:0.85rem">
+          <table class="admin-table">
+            <thead><tr><th>ภาพ</th><th>รายละเอียด</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+            <tbody>${projectRows || `<tr><td colspan="4" class="table-empty-cell">ยังไม่มีข้อมูลผลงาน</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>${edCli ? "แก้ไขข้อมูลองค์กรลูกค้า" : "2. จัดการองค์กร / กลุ่มอุตสาหกรรมลูกค้าที่ไว้วางใจ"}</h3>
+        <form id="admin-client-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(edCli ? edCli.id : "")}">
+          <div class="form-row">
+            <div class="form-group">
+              <label>ชื่อองค์กร / กลุ่มอุตสาหกรรม <span class="req">*</span></label>
+              <input name="name" type="text" required value="${escapeHtml(edCli ? edCli.name : "")}" placeholder="เช่น บริษัท ตัวอย่าง จำกัด">
+            </div>
+            <div class="form-group">
+              <label>ประเภทอุตสาหกรรม</label>
+              <input name="sector" type="text" value="${escapeHtml(edCli ? (edCli.sector || "") : "")}" placeholder="เช่น ปิโตรเคมี / ยานยนต์">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>URL โลโก้ลูกค้า (เว้นว่างเพื่อแสดงเป็นป้ายชื่อกลุ่ม)</label>
+              <input id="cli-logo-url" name="logoUrl" type="text" value="${escapeHtml(edCli ? (edCli.logoUrl || "") : "")}" placeholder="https://... หรือ assets/...">
+            </div>
+            <div class="form-group">
+              <label>อัปโหลดไฟล์โลโก้</label>
+              <input id="cli-logo-file" type="file" accept="image/*">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ลำดับแสดงผล</label>
+              <input name="order" type="number" min="1" value="${Number(edCli ? edCli.order : clients.length + 1)}">
+            </div>
+            <div class="form-group" style="align-self:end">
+              <label><input type="checkbox" name="active" ${!edCli || edCli.active !== false ? "checked" : ""}> แสดงหน้าเว็บ</label>
+            </div>
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${edCli ? "บันทึกข้อมูลลูกค้า" : "+ เพิ่มลูกค้าใหม่"}</button>
+            ${edCli ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-client">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+        <div class="table-card" style="margin-top:0.85rem">
+          <table class="admin-table">
+            <thead><tr><th>โลโก้</th><th>ชื่อองค์กร</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+            <tbody>${clientRows || `<tr><td colspan="4" class="table-empty-cell">ยังไม่มีข้อมูลลูกค้า</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h3>${edTes ? "แก้ไขเสียงจากลูกค้า" : "3. จัดการเสียงจากลูกค้า (Testimonials)"}</h3>
+        <form id="admin-testimonial-form" class="form-stack">
+          <input type="hidden" name="id" value="${escapeHtml(edTes ? edTes.id : "")}">
+          <div class="form-group">
+            <label>ข้อความรีวิวจากลูกค้า <span class="req">*</span></label>
+            <textarea name="quote" rows="2" required placeholder="ความประทับใจหลังการอบรม...">${escapeHtml(edTes ? edTes.quote : "")}</textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>ตำแหน่งผู้ให้สัมภาษณ์ <span class="req">*</span></label>
+              <input name="authorRole" type="text" required value="${escapeHtml(edTes ? edTes.authorRole : "")}" placeholder="เช่น ผู้จัดการฝ่ายความปลอดภัย">
+            </div>
+            <div class="form-group">
+              <label>ประเภทบริษัท / องค์กร</label>
+              <input name="companyType" type="text" value="${escapeHtml(edTes ? (edTes.companyType || "") : "")}" placeholder="เช่น โรงงานอุตสาหกรรมยานยนต์">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>รูปภาพประกอบ (URL หรืออัปโหลด)</label>
+              <input id="tes-image-url" name="imageUrl" type="text" value="${escapeHtml(edTes ? (edTes.imageUrl || "assets/training-classroom.jpg") : "assets/training-classroom.jpg")}">
+            </div>
+            <div class="form-group">
+              <label>อัปโหลดรูปภาพ</label>
+              <input id="tes-image-file" type="file" accept="image/*">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>คะแนน (1–5 ดาว)</label>
+              <input name="rating" type="number" min="1" max="5" value="${Number(edTes ? (edTes.rating || 5) : 5)}">
+            </div>
+            <div class="form-group">
+              <label>ลำดับแสดงผล</label>
+              <input name="order" type="number" min="1" value="${Number(edTes ? edTes.order : testimonials.length + 1)}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label><input type="checkbox" name="active" ${!edTes || edTes.active !== false ? "checked" : ""}> แสดงหน้าเว็บ</label>
+          </div>
+          <div class="inline-actions">
+            <button type="submit" class="btn btn-accent btn-sm">${edTes ? "บันทึกรีวิว" : "+ เพิ่มรีวิวลูกค้า"}</button>
+            ${edTes ? `<button type="button" class="btn btn-outline btn-sm" data-admin-action="cancel-edit-testimonial">ยกเลิก</button>` : ""}
+          </div>
+        </form>
+        <div class="table-card" style="margin-top:0.85rem">
+          <table class="admin-table">
+            <thead><tr><th>ภาพ</th><th>คำนิยม &amp; ผู้รีวิว</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+            <tbody>${testimonialRows || `<tr><td colspan="4" class="table-empty-cell">ยังไม่มีเสียงจากลูกค้า</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderContactsAdminTab(db) {
+    const msgs = db.contactMessages || [];
+    const rows = msgs
+      .map((m) => {
+        const opts = Object.keys(CONTACT_STATUS_LABELS)
+          .map((k) => `<option value="${k}" ${(m.status || "new") === k ? "selected" : ""}>${CONTACT_STATUS_LABELS[k]}</option>`)
+          .join("");
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(m.fullName)}</strong><br>
+              <small class="muted-sub">${escapeHtml(m.company || "-")} • ${escapeHtml(m.phone || "-")}</small>
+              ${m.email ? `<br><small class="muted-sub">${escapeHtml(m.email)}</small>` : ""}
+            </td>
+            <td>
+              <strong>${escapeHtml(m.courseTitle || "สอบถามข้อมูลทั่วไป")}</strong><br>
+              <small class="muted-sub">${escapeHtml(m.message || "-")}</small>
+            </td>
+            <td>${escapeHtml(String(m.createdAt || "").slice(0, 10))}</td>
+            <td>
+              <select class="select-input" data-admin-action="contact-status" data-id="${escapeHtml(m.id)}">${opts}</select>
+            </td>
+            <td>
+              <button type="button" class="btn btn-sm btn-danger-outline" data-admin-action="delete-contact" data-id="${escapeHtml(m.id)}">ลบ</button>
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    return `
+      <div class="admin-toolbar">
+        <strong>ข้อความติดต่อจากหน้า "ติดต่อเรา" (${msgs.length} รายการ)</strong>
+        <button type="button" class="btn btn-navy btn-sm" data-admin-action="export-contacts-csv">ส่งออก CSV (Excel)</button>
+      </div>
+      <div class="table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ผู้ติดต่อ / บริษัท</th>
+              <th>หลักสูตร &amp; ข้อความ</th>
+              <th>วันที่ส่ง</th>
+              <th>สถานะ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>${rows || `<tr><td colspan="5" class="table-empty-cell">ยังไม่มีข้อความติดต่อเข้ามา</td></tr>`}</tbody>
+        </table>
+      </div>
+    `;
+  }
 
   function renderSettingsTab(db) {
     const s = db.siteSettings || {};
@@ -789,6 +1067,28 @@
 
           <div class="form-row">
             <div class="form-group">
+              <label for="set-comp-th">ชื่อบริษัทเต็ม (ภาษาไทย)</label>
+              <input id="set-comp-th" name="companyFullNameTh" type="text" value="${escapeHtml(s.companyFullNameTh || "บริษัท เดอะ วัน เซฟตี้ เทรนนิ่ง จำกัด")}">
+            </div>
+            <div class="form-group">
+              <label for="set-comp-en">ชื่อบริษัทเต็ม (ภาษาอังกฤษ)</label>
+              <input id="set-comp-en" name="companyFullNameEn" type="text" value="${escapeHtml(s.companyFullNameEn || "THE ONE SAFETY TRAINING CO., LTD.")}">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-slogan-th">สโลแกนหน้าแรก (ไทย)</label>
+              <input id="set-slogan-th" name="heroSloganTh" type="text" value="${escapeHtml(s.heroSloganTh || "จากความรู้สู่แนวคิด จากแนวคิดสู่ความปลอดภัย")}">
+            </div>
+            <div class="form-group">
+              <label for="set-slogan-en">สโลแกนหน้าแรก (อังกฤษ)</label>
+              <input id="set-slogan-en" name="heroSloganEn" type="text" value="${escapeHtml(s.heroSloganEn || "From Knowledge to Mindset. From Mindset to Safety.")}">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
               <label for="set-logo-url">ที่อยู่ไฟล์ / URL โลโก้บริษัท</label>
               <input id="set-logo-url" name="logoUrl" type="text" value="${escapeHtml(currentLogo)}">
             </div>
@@ -876,6 +1176,53 @@
           <div class="form-group">
             <label for="set-address">ที่อยู่ศูนย์ฝึกอบรม</label>
             <textarea id="set-address" name="address" rows="2">${escapeHtml(s.address)}</textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-youtube">ลิงก์ YouTube Channel (ถ้ามี)</label>
+              <input id="set-youtube" name="youtubeUrl" type="text" value="${escapeHtml(s.youtubeUrl || "")}" placeholder="https://www.youtube.com/...">
+            </div>
+            <div class="form-group">
+              <label for="set-map-url">ลิงก์แผนที่ Google Maps</label>
+              <input id="set-map-url" name="mapUrl" type="text" value="${escapeHtml(s.mapUrl || "")}" placeholder="https://maps.google.com/...">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-hours-weekday">เวลาทำการปกติ (หน้าติดต่อเรา)</label>
+              <input id="set-hours-weekday" name="officeHoursWeekday" type="text" value="${escapeHtml(s.officeHoursWeekday || "วันจันทร์ – วันศุกร์ เวลา 08:30 – 17:30 น.")}">
+            </div>
+            <div class="form-group">
+              <label for="set-hours-weekend">วันหยุดทำการ</label>
+              <input id="set-hours-weekend" name="officeHoursWeekend" type="text" value="${escapeHtml(s.officeHoursWeekend || "หยุดวันเสาร์ – วันอาทิตย์ และวันหยุดนักขัตฤกษ์")}">
+            </div>
+          </div>
+
+          <hr style="border:0;border-top:1px solid var(--color-border);margin:0.5rem 0">
+          <h4 style="margin:0;color:var(--color-navy)">เนื้อหาหน้า "เกี่ยวกับเรา (About Us)"</h4>
+          <div class="form-group">
+            <label for="set-about-who">เราเป็นใคร (Who We Are)</label>
+            <textarea id="set-about-who" name="aboutWhoWeAre" rows="2">${escapeHtml(s.aboutWhoWeAre || "")}</textarea>
+          </div>
+          <div class="form-group">
+            <label for="set-about-vision">วิสัยทัศน์ (Vision)</label>
+            <textarea id="set-about-vision" name="aboutVision" rows="2">${escapeHtml(s.aboutVision || "")}</textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-about-mission">พันธกิจ (Mission — แยกบรรทัดละ 1 ข้อ)</label>
+              <textarea id="set-about-mission" name="aboutMission" rows="4">${escapeHtml((s.aboutMission || []).join("\n"))}</textarea>
+            </div>
+            <div class="form-group">
+              <label for="set-about-why">ทำไมต้องเลือกเรา (Why Choose Us — แยกบรรทัดละ 1 ข้อ)</label>
+              <textarea id="set-about-why" name="aboutWhyChooseUs" rows="4">${escapeHtml((s.aboutWhyChooseUs || []).join("\n"))}</textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="set-about-certs">รายการมาตรฐานและการรับรอง (แยกบรรทัดละ 1 ข้อ)</label>
+            <textarea id="set-about-certs" name="aboutCertifications" rows="3">${escapeHtml((s.aboutCertifications || []).join("\n"))}</textarea>
           </div>
 
           <hr style="border:0;border-top:1px solid var(--color-border);margin:0.5rem 0">
@@ -1957,6 +2304,8 @@
     }
     else if (activeTab === "schedules") body.innerHTML = renderSchedulesTab(db);
     else if (activeTab === "categories") body.innerHTML = renderCategoriesTab(db);
+    else if (activeTab === "projects") body.innerHTML = renderProjectsAdminTab(db);
+    else if (activeTab === "contacts") body.innerHTML = renderContactsAdminTab(db);
     else if (activeTab === "laws") body.innerHTML = renderLawsTab(db);
     else if (activeTab === "instructors") body.innerHTML = renderInstructorsTab(db);
     else if (activeTab === "factors") body.innerHTML = renderFactorsTab(db);
@@ -2228,6 +2577,29 @@
           await commitDb(nextDb);
           renderAdminConsole(getState().db);
           showToast("อัปเดตสถานะผู้เข้าอบรมแล้ว");
+        }
+      } else if (action === "contact-status") {
+        const id = e.target.dataset.id;
+        const nextDb = JSON.parse(JSON.stringify(getState().db));
+        const msg = (nextDb.contactMessages || []).find((m) => m.id === id);
+        if (msg) {
+          msg.status = e.target.value;
+          await commitDb(nextDb);
+          showToast("อัปเดตสถานะข้อความติดต่อแล้ว");
+        }
+      }
+      if (e.target.id === "prj-image-file" || e.target.id === "cli-logo-file" || e.target.id === "tes-image-file") {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const targetId = e.target.id === "prj-image-file" ? "prj-image-url" : (e.target.id === "cli-logo-file" ? "cli-logo-url" : "tes-image-url");
+        try {
+          const isGas = window.TheOneSafetyStorage.mode === "gas";
+          const dataUrl = await compressGalleryImageFile(file, isGas);
+          const inputEl = document.getElementById(targetId);
+          if (inputEl) inputEl.value = dataUrl;
+          showToast("เตรียมรูปภาพเรียบร้อยแล้ว (กดบันทึกเพื่อยืนยัน)");
+        } catch (err) {
+          showToast(`อัปโหลดรูปภาพไม่สำเร็จ: ${err.message}`, "error");
         }
       }
       if (e.target.id === "admin-gallery-file") {
@@ -2744,6 +3116,72 @@
           await commitDb(resetDb, true);
           renderAdminConsole(getState().db);
           showToast("รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นแล้ว");
+        } else if (action === "edit-project") {
+          editingProjectId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-project") {
+          editingProjectId = null;
+          renderAdminConsole(db);
+        } else if (action === "toggle-project") {
+          const nextDb = JSON.parse(JSON.stringify(db));
+          const p = (nextDb.projects || []).find((item) => item.id === id);
+          if (p) {
+            p.active = p.active === false;
+            await commitDb(nextDb);
+            renderAdminConsole(getState().db);
+            showToast(p.active ? "เปิดแสดงผลงานแล้ว" : "ซ่อนผลงานแล้ว");
+          }
+        } else if (action === "delete-project") {
+          if (!window.confirm("ลบผลงานนี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.projects = (nextDb.projects || []).filter((p) => p.id !== id);
+          await commitDb(nextDb);
+          if (editingProjectId === id) editingProjectId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบผลงานเรียบร้อยแล้ว");
+        } else if (action === "edit-client") {
+          editingClientId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-client") {
+          editingClientId = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-client") {
+          if (!window.confirm("ลบข้อมูลลูกค้านี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.clients = (nextDb.clients || []).filter((c) => c.id !== id);
+          await commitDb(nextDb);
+          if (editingClientId === id) editingClientId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบข้อมูลลูกค้าแล้ว");
+        } else if (action === "edit-testimonial") {
+          editingTestimonialId = id;
+          renderAdminConsole(db);
+        } else if (action === "cancel-edit-testimonial") {
+          editingTestimonialId = null;
+          renderAdminConsole(db);
+        } else if (action === "delete-testimonial") {
+          if (!window.confirm("ลบเสียงจากลูกค้ารายการนี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.testimonials = (nextDb.testimonials || []).filter((tItem) => tItem.id !== id);
+          await commitDb(nextDb);
+          if (editingTestimonialId === id) editingTestimonialId = null;
+          renderAdminConsole(getState().db);
+          showToast("ลบคำนิยมแล้ว");
+        } else if (action === "delete-contact") {
+          if (!window.confirm("ลบข้อความติดต่อนี้?")) return;
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.contactMessages = (nextDb.contactMessages || []).filter((m) => m.id !== id);
+          await commitDb(nextDb);
+          renderAdminConsole(getState().db);
+          showToast("ลบข้อความติดต่อแล้ว");
+        } else if (action === "export-contacts-csv") {
+          const header = ["ID", "วันที่ส่ง", "ผู้ติดต่อ", "บริษัท", "เบอร์โทร", "อีเมล", "หลักสูตรที่สนใจ", "ข้อความ", "สถานะ"];
+          const csvCell = (val) => `"${String(val == null ? "" : val).replace(/"/g, '""')}"`;
+          const lines = [header.map(csvCell).join(",")];
+          (db.contactMessages || []).forEach((m) => {
+            lines.push([m.id, m.createdAt, m.fullName, m.company, m.phone, m.email, m.courseTitle, m.message, CONTACT_STATUS_LABELS[m.status] || m.status].map(csvCell).join(","));
+          });
+          downloadFile("the-one-safety-contacts.csv", "\uFEFF" + lines.join("\n"), "text/csv;charset=utf-8");
         }
       } catch (err) {
         showToast(`ดำเนินการไม่สำเร็จ: ${err.message}`, "error");
@@ -2814,6 +3252,10 @@
           const s = nextDb.siteSettings;
           s.brandName = String(fd.get("brandName") || "").trim();
           s.brandSubtitle = String(fd.get("brandSubtitle") || "").trim();
+          s.companyFullNameTh = String(fd.get("companyFullNameTh") || "").trim();
+          s.companyFullNameEn = String(fd.get("companyFullNameEn") || "").trim();
+          s.heroSloganTh = String(fd.get("heroSloganTh") || "").trim();
+          s.heroSloganEn = String(fd.get("heroSloganEn") || "").trim();
           s.logoUrl = String(fd.get("logoUrl") || "assets/the-one-logo.jpg").trim();
           s.announcementEnabled = fd.get("announcementEnabled") === "on";
           s.announcementText = String(fd.get("announcementText") || "").trim();
@@ -2827,6 +3269,15 @@
           s.lineId = String(fd.get("lineId") || "").trim();
           s.facebookUrl = String(fd.get("facebookUrl") || "").trim();
           s.facebookLabel = String(fd.get("facebookLabel") || "ติดตามเพจ Facebook").trim();
+          s.youtubeUrl = String(fd.get("youtubeUrl") || "").trim();
+          s.mapUrl = String(fd.get("mapUrl") || "").trim();
+          s.officeHoursWeekday = String(fd.get("officeHoursWeekday") || "").trim();
+          s.officeHoursWeekend = String(fd.get("officeHoursWeekend") || "").trim();
+          s.aboutWhoWeAre = String(fd.get("aboutWhoWeAre") || "").trim();
+          s.aboutVision = String(fd.get("aboutVision") || "").trim();
+          s.aboutMission = String(fd.get("aboutMission") || "").split("\n").map((x) => x.trim()).filter(Boolean);
+          s.aboutWhyChooseUs = String(fd.get("aboutWhyChooseUs") || "").split("\n").map((x) => x.trim()).filter(Boolean);
+          s.aboutCertifications = String(fd.get("aboutCertifications") || "").split("\n").map((x) => x.trim()).filter(Boolean);
           s.floatingLogoEnabled = fd.get("floatingLogoEnabled") === "on";
           s.taxBenefitNote = String(fd.get("taxBenefitNote") || "").trim();
           s.address = String(fd.get("address") || "").trim();
@@ -3054,6 +3505,71 @@
           editingInstructorId = null;
           renderAdminConsole(getState().db);
           showToast(existingId ? "อัปเดตประวัติผู้สอนเรียบร้อยแล้ว" : "เพิ่มประวัติผู้สอนใหม่เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-project-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.projects = nextDb.projects || [];
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("prj"),
+            title: String(fd.get("title") || "").trim(),
+            category: String(fd.get("category") || "").trim(),
+            location: String(fd.get("location") || "").trim(),
+            dateLabel: String(fd.get("dateLabel") || "").trim(),
+            courseId: "",
+            imageUrl: String(fd.get("imageUrl") || "assets/training-classroom.jpg").trim(),
+            order: Math.max(1, Number(fd.get("order") || 1)),
+            active: fd.get("active") === "on"
+          };
+          const idx = nextDb.projects.findIndex((p) => p.id === item.id);
+          if (idx >= 0) nextDb.projects[idx] = item;
+          else nextDb.projects.push(item);
+          await commitDb(nextDb);
+          editingProjectId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "อัปเดตผลงานเรียบร้อยแล้ว" : "เพิ่มผลงานใหม่เรียบร้อยแล้ว");
+        } else if (e.target.id === "admin-client-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.clients = nextDb.clients || [];
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("cli"),
+            name: String(fd.get("name") || "").trim(),
+            sector: String(fd.get("sector") || "").trim(),
+            logoUrl: String(fd.get("logoUrl") || "").trim(),
+            order: Math.max(1, Number(fd.get("order") || 1)),
+            active: fd.get("active") === "on"
+          };
+          const idx = nextDb.clients.findIndex((c) => c.id === item.id);
+          if (idx >= 0) nextDb.clients[idx] = item;
+          else nextDb.clients.push(item);
+          await commitDb(nextDb);
+          editingClientId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "อัปเดตข้อมูลลูกค้าแล้ว" : "เพิ่มข้อมูลลูกค้าใหม่แล้ว");
+        } else if (e.target.id === "admin-testimonial-form") {
+          const fd = new FormData(e.target);
+          const existingId = String(fd.get("id") || "");
+          const nextDb = JSON.parse(JSON.stringify(db));
+          nextDb.testimonials = nextDb.testimonials || [];
+          const item = {
+            id: existingId || window.TheOneSafetyStorage.generateId("tes"),
+            quote: String(fd.get("quote") || "").trim(),
+            authorRole: String(fd.get("authorRole") || "").trim(),
+            companyType: String(fd.get("companyType") || "").trim(),
+            rating: Math.min(5, Math.max(1, Number(fd.get("rating") || 5))),
+            imageUrl: String(fd.get("imageUrl") || "assets/training-classroom.jpg").trim(),
+            order: Math.max(1, Number(fd.get("order") || 1)),
+            active: fd.get("active") === "on"
+          };
+          const idx = nextDb.testimonials.findIndex((tItem) => tItem.id === item.id);
+          if (idx >= 0) nextDb.testimonials[idx] = item;
+          else nextDb.testimonials.push(item);
+          await commitDb(nextDb);
+          editingTestimonialId = null;
+          renderAdminConsole(getState().db);
+          showToast(existingId ? "อัปเดตรีวิวลูกค้าแล้ว" : "เพิ่มรีวิวลูกค้าใหม่แล้ว");
         } else if (e.target.id === "admin-factor-form") {
           const fd = new FormData(e.target);
           const existingId = String(fd.get("id") || "");

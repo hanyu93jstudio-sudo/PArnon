@@ -204,19 +204,23 @@ $staticCoursesHtml = ($courses | ForEach-Object {
 "@
 }) -join "`n"
 
+$rowIdx = 0
 $staticSchedulesHtml = ($schedules | Sort-Object startDate | Select-Object -First 8 | ForEach-Object {
+  $rowIdx += 1
   $sch = $_
   $c = $courses | Where-Object { $_.id -eq $sch.courseId } | Select-Object -First 1
   $slug = if ($c) { Get-CourseSlug $c } else { "" }
   $cTitle = if ($c) { $c.title } else { "หลักสูตรอบรมความปลอดภัย" }
-  $priceText = if ($c -and [double]$c.pricePublic -gt 0) { "{0:N0} บาท" -f [double]$c.pricePublic } else { "ติดต่อเจ้าหน้าที่" }
+  $dur = if ($c) { $c.duration } else { "-" }
+  $fmt = if ($sch.format) { $sch.format } else { "Public" }
   @"
               <tr>
+                <td>$rowIdx</td>
+                <td>$(if ($slug) { "<a href=`"courses/$slug.html`" class=`"table-course-link`"><strong>$(Esc $cTitle)</strong></a>" } else { Esc $cTitle })</td>
+                <td>$(Esc $dur)</td>
                 <td><strong>$(Esc $sch.startDate) - $(Esc $sch.endDate)</strong><br><small>$(Esc $sch.timeRange)</small></td>
-                <td>$(if ($slug) { "<a href=`"courses/$slug.html`">$(Esc $cTitle)</a>" } else { Esc $cTitle })</td>
-                <td>$(Esc $sch.location) ($(Esc $sch.province))</td>
-                <td>$(Esc $priceText)</td>
-                <td>$(Esc $sch.seatsLeft) ที่นั่ง</td>
+                <td><span class="table-format-pill">$(Esc $fmt)</span></td>
+                <td>$(Esc $sch.province)<br><small>$(Esc $sch.location)</small></td>
                 <td>เปิดรับสมัคร</td>
                 <td><a class="btn btn-accent btn-sm" href="?register=$(Esc $sch.courseId)">จองรอบอบรม</a></td>
               </tr>
@@ -229,6 +233,20 @@ $indexHtml = [regex]::Replace($indexHtml, '(?s)<!-- STATIC-LICENSES:START -->.*?
 $indexHtml = [regex]::Replace($indexHtml, '(?s)<!-- STATIC-COURSES:START -->.*?<!-- STATIC-COURSES:END -->', "<!-- STATIC-COURSES:START -->`n$staticCoursesHtml`n          <!-- STATIC-COURSES:END -->")
 $indexHtml = [regex]::Replace($indexHtml, '(?s)<!-- STATIC-SCHEDULES:START -->.*?<!-- STATIC-SCHEDULES:END -->', "<!-- STATIC-SCHEDULES:START -->`n$staticSchedulesHtml`n            <!-- STATIC-SCHEDULES:END -->")
 Write-Utf8NoBom $indexPath $indexHtml
+
+$coursesPagePath = Join-Path $root "public\courses.html"
+if (Test-Path $coursesPagePath) {
+  $coursesPageHtml = Get-Content -Raw -Encoding UTF8 $coursesPagePath
+  $coursesPageHtml = [regex]::Replace($coursesPageHtml, '(?s)<!-- STATIC-COURSES:START -->.*?<!-- STATIC-COURSES:END -->', "<!-- STATIC-COURSES:START -->`n$staticCoursesHtml`n            <!-- STATIC-COURSES:END -->")
+  Write-Utf8NoBom $coursesPagePath $coursesPageHtml
+}
+
+$schedulePagePath = Join-Path $root "public\schedule.html"
+if (Test-Path $schedulePagePath) {
+  $schedulePageHtml = Get-Content -Raw -Encoding UTF8 $schedulePagePath
+  $schedulePageHtml = [regex]::Replace($schedulePageHtml, '(?s)<!-- STATIC-SCHEDULES:START -->.*?<!-- STATIC-SCHEDULES:END -->', "<!-- STATIC-SCHEDULES:START -->`n$staticSchedulesHtml`n              <!-- STATIC-SCHEDULES:END -->")
+  Write-Utf8NoBom $schedulePagePath $schedulePageHtml
+}
 
 # Generate individual static HTML page for every course
 $licenseBadgesHtml = ($licenses | ForEach-Object {
@@ -348,31 +366,32 @@ foreach ($c in $courses) {
   <meta name="twitter:title" content="$(Esc $c.title) | THE ONE SAFETY">
   <meta name="twitter:description" content="$(Esc $c.summary)">
   <meta name="twitter:image" content="$ogImage">
-  <link rel="icon" type="image/jpeg" href="../assets/the-one-logo.jpg?v=20261220f">
+  <link rel="icon" type="image/jpeg" href="../assets/the-one-logo.jpg?v=20261226b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=20261223d">
+  <link rel="stylesheet" href="../styles.css?v=20261226b">
   <script type="application/ld+json">$courseSchemaJson</script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="../" class="brand">
-        <img src="../assets/the-one-logo.jpg?v=20261220f" alt="THE ONE — SAFETY TRAINING" class="brand-logo" width="46" height="46">
+      <a href="../index.html" class="brand">
+        <img src="../assets/the-one-logo.jpg?v=20261226b" alt="THE ONE — SAFETY TRAINING" class="brand-logo" width="46" height="46">
         <span class="brand-text">
           <strong class="brand-wordmark"><span class="wordmark-the">THE</span> <span class="wordmark-one">ONE</span></strong>
           <span>SAFETY TRAINING</span>
         </span>
       </a>
       <nav class="main-nav" aria-label="เมนูหลัก">
-        <a href="../">หน้าแรก</a>
-        <a href="./">หลักสูตรทั้งหมด</a>
-        <a href="../#schedule-section">ตารางอบรม</a>
-        <a href="../#instructors-section">ประวัติผู้สอน</a>
-        <a href="../#contact-section">ติดต่อเรา</a>
+        <a href="../index.html">หน้าแรก</a>
+        <a href="../about.html">เกี่ยวกับเรา</a>
+        <a href="../courses.html">หลักสูตรอบรม</a>
+        <a href="../schedule.html">ตารางอบรม</a>
+        <a href="../knowledge.html">คลังความรู้</a>
+        <a href="../contact.html">ติดต่อเรา</a>
       </nav>
-      <a href="../?register=$(Esc $c.id)" class="btn btn-accent">สมัครอบรมหลักสูตรนี้</a>
+      <a href="../index.html?register=$(Esc $c.id)" class="btn btn-accent">สมัครอบรมหลักสูตรนี้</a>
     </div>
   </header>
 
@@ -561,31 +580,32 @@ $dirHtml = @"
   <meta property="og:image" content="$BaseUrl/assets/training-classroom.jpg">
   <meta property="og:locale" content="th_TH">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/jpeg" href="../assets/the-one-logo.jpg?v=20261220f">
+  <link rel="icon" type="image/jpeg" href="../assets/the-one-logo.jpg?v=20261226b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=20261223d">
+  <link rel="stylesheet" href="../styles.css?v=20261226b">
   <script type="application/ld+json">$dirSchemaJson</script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="../" class="brand">
-        <img src="../assets/the-one-logo.jpg?v=20261220f" alt="THE ONE — SAFETY TRAINING" class="brand-logo" width="46" height="46">
+      <a href="../index.html" class="brand">
+        <img src="../assets/the-one-logo.jpg?v=20261226b" alt="THE ONE — SAFETY TRAINING" class="brand-logo" width="46" height="46">
         <span class="brand-text">
           <strong class="brand-wordmark"><span class="wordmark-the">THE</span> <span class="wordmark-one">ONE</span></strong>
           <span>SAFETY TRAINING</span>
         </span>
       </a>
       <nav class="main-nav" aria-label="เมนูหลัก">
-        <a href="../">หน้าแรก</a>
-        <a href="./">หลักสูตรทั้งหมด</a>
-        <a href="../#schedule-section">ตารางอบรม</a>
-        <a href="../#instructors-section">ประวัติผู้สอน</a>
-        <a href="../#contact-section">ติดต่อเรา</a>
+        <a href="../index.html">หน้าแรก</a>
+        <a href="../about.html">เกี่ยวกับเรา</a>
+        <a href="../courses.html">หลักสูตรอบรม</a>
+        <a href="../schedule.html">ตารางอบรม</a>
+        <a href="../knowledge.html">คลังความรู้</a>
+        <a href="../contact.html">ติดต่อเรา</a>
       </nav>
-      <a href="../?register=$($courses[0].id)" class="btn btn-accent">สมัครอบรม / ขอใบเสนอราคา</a>
+      <a href="../index.html?register=$($courses[0].id)" class="btn btn-accent">สมัครอบรม / ขอใบเสนอราคา</a>
     </div>
   </header>
 

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ตารางอบรม (Training Schedule) | THE ONE — SAFETY TRAINING</title>
+  <meta name="description" content="ตารางอบรมหลักสูตรด้านความปลอดภัยในการทำงาน อาชีวอนามัย และระบบมาตรฐาน สำหรับบุคคลทั่วไปและองค์กร">
+  <link rel="icon" type="image/jpeg" href="assets/the-one-logo.jpg?v=20261226b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261226b">
+</head>
+<body data-page="schedule">
+  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+  <div id="site-header-slot"></div>
+
+  <main id="main-content">
+    <div id="schedule-banner-slot"></div>
+    <section id="schedule-section" class="section" data-menu-section="schedule">
+      <div class="container">
+        <form id="schedule-search-form" class="schedule-search-card">
+          <div class="schedule-search-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <h3>ค้นหาหลักสูตรอบรม</h3>
+          </div>
+          <div class="schedule-search-grid">
+            <div class="schedule-filter-pill">
+              <label for="schedule-course-filter">เลือกหลักสูตร</label>
+              <select id="schedule-course-filter" class="select-input"><option value="ALL">ทั้งหมด</option></select>
+            </div>
+            <div class="schedule-filter-pill">
+              <label for="schedule-month-filter">เลือกเดือน</label>
+              <select id="schedule-month-filter" class="select-input"><option value="ALL" data-i18n="schedule.allMonths">ทั้งหมด</option></select>
+            </div>
+            <div class="schedule-filter-pill">
+              <label for="schedule-province-filter">เลือกสถานที่</label>
+              <select id="schedule-province-filter" class="select-input"><option value="ALL" data-i18n="schedule.allLocations">ทั้งหมด</option></select>
+            </div>
+            <button type="submit" class="btn btn-accent">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>ค้นหา</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="schedule-table-header-bar">
+          <div class="schedule-table-title-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <h2 id="schedule-mode-heading" data-i18n="schedule.title">ตารางอบรม (Public Training)</h2>
+          </div>
+          <div id="schedule-format-tabs" class="schedule-format-tabs" role="tablist">
+            <button type="button" class="schedule-mode-tab is-active" data-sch-format="ALL">ทั้งหมด</button>
+            <button type="button" class="schedule-mode-tab" data-sch-format="Public">อบรมทั่วไป (Public)</button>
+            <button type="button" class="schedule-mode-tab" data-sch-format="In-House">อบรมในองค์กร (In-House)</button>
+            <button type="button" class="schedule-mode-tab" data-sch-format="Online">อบรมออนไลน์ (Online)</button>
+          </div>
+        </div>
+
+        <div class="table-card table-card--gold">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>ลำดับ</th>
+                <th data-i18n="schedule.colCourse">หลักสูตรอบรม</th>
+                <th>ระยะเวลา</th>
+                <th data-i18n="schedule.colDate">วันที่อบรม</th>
+                <th>รูปแบบ</th>
+                <th data-i18n="schedule.colLocation">สถานที่</th>
+                <th data-i18n="schedule.colStatus">สถานะ</th>
+                <th data-i18n="schedule.colAction">ดำเนินการ</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-table-body">
+              <!-- STATIC-SCHEDULES:START -->
+              <tr>
+                <td>1</td>
+                <td><a href="courses/jorpor-supervisor.html" class="table-course-link"><strong>เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับหัวหน้างาน (จป.หัวหน้างาน)</strong></a></td>
+                <td>2 วัน (12 ชั่วโมง)</td>
+                <td><strong>2026-12-26 - 2026-12-27</strong><br><small>09:00 - 16:00 น.</small></td>
+                <td><span class="table-format-pill">Public</span></td>
+                <td>ปทุมธานี<br><small>ศูนย์ฝึกอบรม ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ รังสิต)</small></td>
+                <td>เปิดรับสมัคร</td>
+                <td><a class="btn btn-accent btn-sm" href="?register=crs-jorpor-sup">จองรอบอบรม</a></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><a href="courses/safety-committee-kpo.html" class="table-course-link"><strong>คณะกรรมการความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (คปอ.)</strong></a></td>
+                <td>2 วัน (12 ชั่วโมง)</td>
+                <td><strong>2026-12-28 - 2026-12-29</strong><br><small>09:00 - 16:00 น.</small></td>
+                <td><span class="table-format-pill">Public</span></td>
+                <td>ปทุมธานี<br><small>ศูนย์ฝึกอบรม ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ รังสิต)</small></td>
+                <td>เปิดรับสมัคร</td>
+                <td><a class="btn btn-accent btn-sm" href="?register=crs-kpo">จองรอบอบรม</a></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><a href="courses/working-at-height.html" class="table-course-link"><strong>ความปลอดภัยในการทำงานบนที่สูง (Working at Height)</strong></a></td>
+                <td>1 วัน (6 ชั่วโมง)</td>
+                <td><strong>2027-01-08 - 2027-01-08</strong><br><small>09:00 - 16:00 น.</small></td>
+                <td><span class="table-format-pill">Public</span></td>
+                <td>ปทุมธานี<br><small>ฐานฝึกที่สูง The One Safety ทียู โดม รังสิต</small></td>
+                <td>เปิดรับสมัคร</td>
+                <td><a class="btn btn-accent btn-sm" href="?register=crs-wah-basic">จองรอบอบรม</a></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><a href="courses/jorpor-management.html" class="table-course-link"><strong>เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับบริหาร (จป.บริหาร)</strong></a></td>
+                <td>2 วัน (12 ชั่วโมง)</td>
+                <td><strong>2027-01-12 - 2027-01-13</strong><br><small>09:00 - 16:00 น.</small></td>
+                <td><span class="table-format-pill">Public</span></td>
+                <td>ปทุมธานี<br><small>ศูนย์ฝึกอบรม ทียู โดม พลาซ่า (ม.ธรรมศาสตร์ รังสิต)</small></td>
+                <td>เปิดรับสมัคร</td>
+                <td><a class="btn btn-accent btn-sm" href="?register=crs-jorpor-mgmt">จองรอบอบรม</a></td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><a href="courses/irata-rope-access.html" class="table-course-link"><strong>IRATA Rope Access Training (Level 1 / 2 / 3)</strong></a></td>
+                <td>5 วัน (ฝึก 4 วัน + สอบประเมิน 1 วัน)</td>
+                <td><strong>2027-01-18 - 2027-01-22</strong><br><small>08:30 - 17:00 น.</small></td>
+                <td><span class="table-format-pill">Public</span></td>
+                <td>ปทุมธานี<br><small>ศูนย์ฝึก IRATA Thai Rope Access (รังสิต)</small></td>
+                <td>เปิดรับสมัคร</td>
+                <td><a class="btn btn-accent btn-sm" href="?register=crs-irata">จองรอบอบรม</a></td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><a href="courses/confined-space-4-roles.html" class="table-course-link"><strong>ความปลอดภัยในการทำงานในที่อับอากาศ (ครบ 4 ผู้)</strong></a></td>
+                <td>1-2 วัน (6-12 ชั่วโมง)</td>
+                <td><strong>2027-01-26 - 2027-01-27</strong><br><small>09:00 - 16:00 น.</small></td>
+                <td><span class="table-format-pill">Public</span></td>
+                <td>ชลบุรี<br><small>ศูนย์ฝึกอบรมภาคตะวันออก (นิคมฯ อมตะซิตี้ ชลบุรี)</small></td>
+                <td>เปิดรับสมัคร</td>
+                <td><a class="btn btn-accent btn-sm" href="?register=crs-confined">จองรอบอบรม</a></td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><a href="courses/new-employee-safety-6hr.html" class="table-course-link"><strong>ความปลอดภัยในการทำงานสำหรับลูกจ้างทั่วไปและลูกจ้างเข้าทำงานใหม่ (6 ชั่วโมง)</strong></a></td>
+                <td>1 วัน (6 ชั่วโมง)</td>
+                <td><strong>2027-01-29 - 2027-01-29</strong><br><small>09:00 - 16:00 น.</small></td>
+                <td><span class="table-format-pill">Online</span></td>
+                <td>Online<br><small>อบรมออนไลน์ผ่านระบบ Zoom Live</small></td>
+                <td>เปิดรับสมัคร</td>
+                <td><a class="btn btn-accent btn-sm" href="?register=crs-newemp">จองรอบอบรม</a></td>
+              </tr>
+              <!-- STATIC-SCHEDULES:END -->
+            </tbody>
+          </table>
+          <div id="schedule-empty" class="empty-state" hidden>
+            <p data-i18n="schedule.empty">ไม่พบรอบอบรมตามตัวกรองที่เลือก</p>
+            <button id="reset-schedule-filter-btn" type="button" class="btn btn-outline btn-sm" data-i18n="schedule.showAll">แสดงรอบอบรมทั้งหมด</button>
+          </div>
+          <div class="schedule-table-footer">
+            <span id="schedule-pagination-info" class="muted-sub"></span>
+            <div id="schedule-pagination" class="pagination-bar"></div>
+            <button type="button" class="btn btn-outline-gold btn-sm no-print" data-action="print-schedule">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>พิมพ์ / ดาวน์โหลดตารางอบรม (PDF)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="schedule-formats-band">
+          <div class="schedule-formats-copy">
+            <h3>รูปแบบการอบรมของเรา</h3>
+            <div class="schedule-formats-3col">
+              <div class="mini-format-item"><strong>Public Training</strong><span>อบรมตามตาราง เปิดรับสมัครทั่วไป</span></div>
+              <div class="mini-format-item"><strong>In-House Training</strong><span>จัดอบรมภายในองค์กร ตามความต้องการ</span></div>
+              <div class="mini-format-item"><strong>Online Training</strong><span>อบรมผ่านระบบออนไลน์ ได้ทุกที่</span></div>
+            </div>
+          </div>
+          <div class="schedule-formats-photo">
+            <img src="assets/training-classroom.jpg" alt="รูปแบบการอบรม THE ONE SAFETY TRAINING" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container cta-strip-wrap">
+      <div id="cta-strip-schedule" class="cta-strip-banner"></div>
+    </div>
+  </main>
+
+  <div id="site-footer-slot"></div>
+
+  <script src="js/config.js?v=20261226b" defer></script>
+  <script src="js/seed.js?v=20261226b" defer></script>
+  <script src="js/i18n.js?v=20261226b" defer></script>
+  <script src="js/storage.js?v=20261226b" defer></script>
+  <script src="js/partials.js?v=20261226b" defer></script>
+  <script src="js/ui.js?v=20261226b" defer></script>
+  <script src="js/admin.js?v=20261226b" defer></script>
+  <script src="js/app.js?v=20261226b" defer></script>
+</body>
+</html>

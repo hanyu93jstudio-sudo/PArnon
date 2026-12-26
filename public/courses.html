@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หลักสูตรอบรม (Our Training Courses) | THE ONE — SAFETY TRAINING</title>
+  <meta name="description" content="รวมหมวดหมู่หลักสูตรอบรมความปลอดภัยในการทำงาน จป. คปอ. งานบนที่สูง IRATA ที่อับอากาศ ดับเพลิง สารเคมีอันตราย และมาตรฐาน ISO">
+  <link rel="icon" type="image/jpeg" href="assets/the-one-logo.jpg?v=20261226b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261226b">
+</head>
+<body data-page="courses">
+  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+  <div id="site-header-slot"></div>
+
+  <main id="main-content">
+    <div id="courses-banner-slot"></div>
+    <section id="courses-section" class="section" data-menu-section="courses">
+      <div class="container">
+        <div class="mockup-section-heading">
+          <span class="heading-rule" aria-hidden="true"></span>
+          <h2>หมวดหมู่หลักสูตรอบรม</h2>
+          <span class="heading-rule" aria-hidden="true"></span>
+        </div>
+        <div id="course-categories-grid" class="course-categories-grid"></div>
+
+        <div id="featured-carousel-section" class="featured-carousel-box">
+          <div class="mockup-section-heading">
+            <span class="heading-rule" aria-hidden="true"></span>
+            <h2>หลักสูตรอบรมที่ได้รับความนิยม</h2>
+            <span class="heading-rule" aria-hidden="true"></span>
+          </div>
+          <div class="featured-carousel-arrows-row">
+            <button type="button" class="carousel-arrow-btn" data-action="carousel-prev" aria-label="หลักสูตรก่อนหน้า">‹</button>
+            <div id="featured-courses-track" class="featured-courses-track" role="region" aria-label="หลักสูตรอบรมยอดนิยม"></div>
+            <button type="button" class="carousel-arrow-btn" data-action="carousel-next" aria-label="หลักสูตรถัดไป">›</button>
+          </div>
+        </div>
+
+        <div class="view-all-courses-strip">
+          <div class="view-all-courses-copy">
+            <span class="view-all-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+            <div>
+              <h3>ดูหลักสูตรทั้งหมด</h3>
+              <p>พร้อมรายละเอียดเนื้อหา ระยะเวลา กฎหมายอ้างอิง และใบรับรอง</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-accent" data-action="scroll-full-catalog">ดูหลักสูตรทั้งหมด →</button>
+        </div>
+
+        <div id="courses-catalog-wrap" class="courses-catalog-wrap">
+          <div class="section-header">
+            <div class="section-header-main">
+              <div>
+                <h2 data-i18n="courses.title">หลักสูตรอบรมความปลอดภัยในการทำงานทั้งหมด</h2>
+                <p class="section-subtitle" data-i18n="courses.subtitle">เลือกดูตามหมวดหมู่ รูปแบบการจัดอบรม หรือค้นหาตามกฎหมายที่เกี่ยวข้อง</p>
+              </div>
+            </div>
+            <div class="catalog-controls-right">
+              <button type="button" class="btn btn-outline btn-sm" data-action="open-course-popup">🎬 สไลด์แนะนำคอร์ส</button>
+              <span id="course-result-count" class="result-count"></span>
+            </div>
+          </div>
+
+          <div id="category-filter-bar" class="category-filter-bar" role="tablist" aria-label="หมวดหมู่หลักสูตร"></div>
+
+          <div class="filter-toolbar">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <label for="catalog-search-input" class="sr-only">กรองหลักสูตรตามคำค้น</label>
+              <input id="catalog-search-input" type="search" data-i18n-placeholder="courses.searchPlaceholder" placeholder="กรองชื่อหลักสูตร รหัส หรือกฎหมาย...">
+            </div>
+
+            <div class="format-filters" role="group" aria-label="รูปแบบการอบรม">
+              <button type="button" class="format-chip is-active" data-format="ALL" data-i18n="courses.formatAll">ทุกรูปแบบ</button>
+              <button type="button" class="format-chip" data-format="Public" data-i18n="courses.formatPublic">Public Training</button>
+              <button type="button" class="format-chip" data-format="In-House" data-i18n="courses.formatInhouse">In-House</button>
+              <button type="button" class="format-chip" data-format="Online" data-i18n="courses.formatOnline">Online / Zoom</button>
+            </div>
+          </div>
+
+          <div id="courses-grid" class="courses-grid">
+            <!-- STATIC-COURSES:START -->
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-JP01</span>
+                  <span class="course-cat-label">จป. และ คปอ. ตามกฎหมาย</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/jorpor-supervisor.html">เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับหัวหน้างาน (จป.หัวหน้างาน)</a></h3>
+              <p class="course-card-summary">หลักสูตรบังคับตามกฎหมายสำหรับผู้บังคับบัญชาทุกระดับ เพื่อควบคุมดูแลความปลอดภัยของผู้ใต้บังคับบัญชาและลดอุบัติเหตุในหน่วยงาน</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>2 วัน (12 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>2,200 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/jorpor-supervisor.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-jorpor-sup">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-JP02</span>
+                  <span class="course-cat-label">จป. และ คปอ. ตามกฎหมาย</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/jorpor-management.html">เจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับบริหาร (จป.บริหาร)</a></h3>
+              <p class="course-card-summary">เสริมสร้างวิสัยทัศน์และระบบการบริหารจัดการความปลอดภัยสำหรับผู้บริหารระดับสูง เพื่อกำหนดนโยบายและงบประมาณด้านความปลอดภัยอย่างมีประสิทธิภาพ</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>2 วัน (12 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>2,900 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/jorpor-management.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-jorpor-mgmt">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-KP01</span>
+                  <span class="course-cat-label">จป. และ คปอ. ตามกฎหมาย</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/safety-committee-kpo.html">คณะกรรมการความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน (คปอ.)</a></h3>
+              <p class="course-card-summary">สำหรับสถานประกอบการที่มีลูกจ้างตั้งแต่ 50 คนขึ้นไป เพื่อจัดตั้งคณะกรรมการ คปอ. ตามกฎหมายและขับเคลื่อนกิจกรรมความปลอดภัยในองค์กร</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>2 วัน (12 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>2,200 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/safety-committee-kpo.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-kpo">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-WH01</span>
+                  <span class="course-cat-label">ทำงานบนที่สูง &amp; IRATA</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/working-at-height.html">ความปลอดภัยในการทำงานบนที่สูง (Working at Height)</a></h3>
+              <p class="course-card-summary">ฝึกภาคทฤษฎีและภาคปฏิบัติจริงบนฐานฝึกมาตรฐาน เรียนรู้การสวมใส่ Full Body Harness ระบบกันตก และการประเมินอันตรายก่อนขึ้นทำงานบนที่สูง</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>1 วัน (6 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>1,900 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/working-at-height.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-wah-basic">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-IR01</span>
+                  <span class="course-cat-label">ทำงานบนที่สูง &amp; IRATA</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/irata-rope-access.html">IRATA Rope Access Training (Level 1 / 2 / 3)</a></h3>
+              <p class="course-card-summary">หลักสูตรการทำงานบนที่สูงด้วยเชือกระดับสากลตามมาตรฐาน IRATA International พร้อมผู้ประเมินอิสระ (IRATA Assessor) รับรองผลสอบ</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>5 วัน (ฝึก 4 วัน + สอบประเมิน 1 วัน)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>29,500 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/irata-rope-access.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-irata">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-CS01</span>
+                  <span class="course-cat-label">ที่อับอากาศ &amp; ดับเพลิง</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/confined-space-4-roles.html">ความปลอดภัยในการทำงานในที่อับอากาศ (ครบ 4 ผู้)</a></h3>
+              <p class="course-card-summary">อบรมครบทั้ง 4 ตำแหน่งตามกฎหมาย ได้แก่ ผู้อนุญาต ผู้ควบคุมงาน ผู้ช่วยเหลือ และผู้ปฏิบัติงานในที่อับอากาศ พร้อมฝึกจำลองสถานการณ์ฉุกเฉิน</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>1-2 วัน (6-12 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>2,500 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/confined-space-4-roles.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-confined">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-FR01</span>
+                  <span class="course-cat-label">ที่อับอากาศ &amp; ดับเพลิง</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/basic-firefighting-evacuation.html">การดับเพลิงขั้นต้น และการฝึกซ้อมอพยพหนีไฟ</a></h3>
+              <p class="course-card-summary">เรียนรู้ทฤษฎีการเกิดเพลิงไหม้ การแบ่งประเภทของเพลิง และการฝึกปฏิบัติดับเพลิงจริงด้วยถังดับเพลิงชนิดต่างๆ อย่างถูกวิธีและปลอดภัย</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>1 วัน (6 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>1,500 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/basic-firefighting-evacuation.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-fire">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-EL01</span>
+                  <span class="course-cat-label">ไฟฟ้า &amp; ปั้นจั่น &amp; เครื่องจักร</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/electrical-safety.html">ความปลอดภัยในการทำงานเกี่ยวกับไฟฟ้า (สำหรับลูกจ้าง)</a></h3>
+              <p class="course-card-summary">ป้องกันอันตรายจากไฟฟ้าดูด ไฟฟ้าลัดวงจร และ Arc Flash พร้อมฝึกปฏิบัติระบบ Lockout/Tagout (LOTO) และการปฐมพยาบาลผู้ประสบภัยจากไฟฟ้า</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>1 วัน (6 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>1,800 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/electrical-safety.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-electric">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-CR01</span>
+                  <span class="course-cat-label">ไฟฟ้า &amp; ปั้นจั่น &amp; เครื่องจักร</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/crane-safety-4-roles.html">ความปลอดภัยในการทำงานปั้นจั่น (ผู้บังคับ ผู้ให้สัญญาณ ผู้ยึดเกาะวัสดุ และผู้ควบคุม)</a></h3>
+              <p class="course-card-summary">อบรมหลักสูตรปั้นจั่น 4 ผู้ ตามกฎหมายทั้งปั้นจั่นเหนือศีรษะ (Overhead Crane) และปั้นจั่นเคลื่อนที่ (Mobile Crane) พร้อมสอบภาคปฏิบัติ</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>2 วัน (12 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>2,600 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/crane-safety-4-roles.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-crane">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-FK01</span>
+                  <span class="course-cat-label">ไฟฟ้า &amp; ปั้นจั่น &amp; เครื่องจักร</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/forklift-safety.html">การขับรถโฟล์คลิฟท์ (Forklift) อย่างปลอดภัยและถูกวิธี</a></h3>
+              <p class="course-card-summary">ฝึกทักษะการขับรถยก การทรงตัวของรถยก (Stability Triangle) การตรวจเช็กสภาพก่อนใช้งาน และการยก-วางพาเลทในพื้นที่คลังสินค้า</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>1 วัน (6 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>1,800 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/forklift-safety.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-forklift">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-CH01</span>
+                  <span class="course-cat-label">สารเคมี &amp; ปฐมพยาบาล</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/hazardous-chemicals-first-aid.html">ความปลอดภัยในการทำงานกับสารเคมีอันตราย &amp; ปฐมพยาบาลเบื้องต้น</a></h3>
+              <p class="course-card-summary">ทำความเข้าใจระบบ GHS, การอ่านเอกสารข้อมูลความปลอดภัย (SDS), การจัดเก็บสารเคมีเข้ากันไม่ได้ และขั้นตอนปฐมพยาบาลเมื่อสัมผัสสารเคมี</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>1 วัน (6 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>1,700 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/hazardous-chemicals-first-aid.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-chem-firstaid">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="course-card">
+            <div class="course-card-body">
+              <div class="course-card-top">
+                <div class="course-headband-left">
+                  <span class="course-code-pill">SS-GN01</span>
+                  <span class="course-cat-label">พนักงานใหม่ &amp; ออนไลน์</span>
+                </div>
+              </div>
+              <h3 class="course-card-title"><a class="course-card-title-link" href="courses/new-employee-safety-6hr.html">ความปลอดภัยในการทำงานสำหรับลูกจ้างทั่วไปและลูกจ้างเข้าทำงานใหม่ (6 ชั่วโมง)</a></h3>
+              <p class="course-card-summary">หลักสูตรปฐมนิเทศด้านความปลอดภัยสำหรับพนักงานใหม่หรือผู้รับเหมาเข้าพื้นที่ เพื่อสร้างจิตสำนึกและปฏิบัติตามกฎความปลอดภัยขององค์กร</p>
+              <div class="course-card-footer">
+                <div class="course-meta-inline">
+                  <div class="course-meta-pill"><span>ระยะเวลา</span><strong>1 วัน (6 ชั่วโมง)</strong></div>
+                  <div class="course-meta-pill"><span>Public</span><strong>950 บาท/ท่าน</strong></div>
+                </div>
+                <div class="course-card-actions">
+                  <a class="btn btn-outline btn-sm" href="courses/new-employee-safety-6hr.html">รายละเอียดหลักสูตร</a>
+                  <a class="btn btn-accent btn-sm" href="?register=crs-newemp">สมัครอบรม</a>
+                </div>
+              </div>
+            </div>
+          </article>
+            <!-- STATIC-COURSES:END -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container cta-strip-wrap">
+      <div id="cta-strip-courses" class="cta-strip-banner"></div>
+    </div>
+  </main>
+
+  <div id="site-footer-slot"></div>
+
+  <script src="js/config.js?v=20261226b" defer></script>
+  <script src="js/seed.js?v=20261226b" defer></script>
+  <script src="js/i18n.js?v=20261226b" defer></script>
+  <script src="js/storage.js?v=20261226b" defer></script>
+  <script src="js/partials.js?v=20261226b" defer></script>
+  <script src="js/ui.js?v=20261226b" defer></script>
+  <script src="js/admin.js?v=20261226b" defer></script>
+  <script src="js/app.js?v=20261226b" defer></script>
+</body>
+</html>

@@ -203,12 +203,22 @@
       : rawLogoUrl;
 
     document.title = `${s.brandName || "THE ONE"} — ${s.brandSubtitle || "SAFETY TRAINING"}`;
-    document.getElementById("brand-name").innerHTML = renderBrandWordmark(s.brandName);
-    document.getElementById("brand-subtitle").textContent = s.brandSubtitle || "SAFETY TRAINING";
+    const brandNameEl = document.getElementById("brand-name");
+    if (brandNameEl) brandNameEl.innerHTML = renderBrandWordmark(s.brandName);
+    const brandSubEl = document.getElementById("brand-subtitle");
+    if (brandSubEl) brandSubEl.textContent = s.brandSubtitle || "SAFETY TRAINING CO., LTD.";
+    const headerCompanyTh = document.getElementById("header-company-th");
+    const headerCompanyEn = document.getElementById("header-company-en");
+    if (headerCompanyTh) headerCompanyTh.textContent = s.companyFullNameTh || "บริษัท เดอะ วัน เซฟตี้ เทรนนิ่ง จำกัด";
+    if (headerCompanyEn) headerCompanyEn.textContent = s.companyFullNameEn || "THE ONE SAFETY TRAINING CO., LTD.";
     const brandLogoImg = document.getElementById("brand-logo-img");
     if (brandLogoImg) {
       brandLogoImg.src = logoSrc;
       brandLogoImg.hidden = false;
+    }
+    const footerLogoImg = document.getElementById("footer-logo-img");
+    if (footerLogoImg) {
+      footerLogoImg.src = logoSrc;
     }
 
     const licenses = Array.isArray(rawSettings.licenses)
@@ -269,20 +279,27 @@
     }
 
     const phoneLink = document.getElementById("utility-phone");
-    phoneLink.textContent = `${t("utility.telPrefix")} ${s.primaryPhone}`;
-    phoneLink.href = `tel:${String(s.primaryPhone || "").replace(/[^0-9+]/g, "")}`;
-    document.getElementById("utility-line").textContent = `LINE: ${s.lineId}`;
+    if (phoneLink) {
+      phoneLink.textContent = `${t("utility.telPrefix")} ${s.primaryPhone}`;
+      phoneLink.href = `tel:${String(s.primaryPhone || "").replace(/[^0-9+]/g, "")}`;
+    }
+    const utilityLine = document.getElementById("utility-line");
+    if (utilityLine) {
+      utilityLine.textContent = `LINE: ${s.lineId}`;
+    }
 
     const modeBadge = document.getElementById("storage-mode-badge");
-    if (window.TheOneSafetyStorage.mode === "gas") {
-      modeBadge.textContent = "Google Sheets DB";
-      modeBadge.title = "เชื่อมต่อฐานข้อมูล Google Sheets ผ่าน Apps Script";
-    } else if (window.TheOneSafetyStorage.mode === "server") {
-      modeBadge.textContent = "Server Sync (db.json)";
-      modeBadge.title = "บันทึกข้อมูลจริงลงไฟล์ data/db.json บนเครื่อง";
-    } else {
-      modeBadge.textContent = "Local Browser Mode";
-      modeBadge.title = "บันทึกข้อมูลในเบราว์เซอร์ (รองรับ Export/Import JSON)";
+    if (modeBadge) {
+      if (window.TheOneSafetyStorage.mode === "gas") {
+        modeBadge.textContent = "Google Sheets DB";
+        modeBadge.title = "เชื่อมต่อฐานข้อมูล Google Sheets ผ่าน Apps Script";
+      } else if (window.TheOneSafetyStorage.mode === "server") {
+        modeBadge.textContent = "Server Sync (db.json)";
+        modeBadge.title = "บันทึกข้อมูลจริงลงไฟล์ data/db.json บนเครื่อง";
+      } else {
+        modeBadge.textContent = "Local Browser Mode";
+        modeBadge.title = "บันทึกข้อมูลในเบราว์เซอร์ (รองรับ Export/Import JSON)";
+      }
     }
 
     const memberSlot = document.getElementById("member-utility-slot");
@@ -302,25 +319,50 @@
     }
 
     const annBar = document.getElementById("announcement-bar");
-    annBar.hidden = !s.announcementEnabled || !s.announcementText;
-    document.getElementById("announcement-text").textContent = s.announcementText || "";
+    const annText = document.getElementById("announcement-text");
+    if (annBar) annBar.hidden = !s.announcementEnabled || !s.announcementText;
+    if (annText) annText.textContent = s.announcementText || "";
 
-    const heroEyebrowEl = document.getElementById("hero-eyebrow");
-    if (heroEyebrowEl) heroEyebrowEl.textContent = s.heroEyebrow || "";
-    document.getElementById("hero-title").textContent = s.heroTitle || "";
-    document.getElementById("hero-description").textContent = s.heroDescription || "";
-    document.getElementById("tax-benefit-text").textContent = s.taxBenefitNote || "";
-    document.getElementById("inhouse-phone-display").textContent = s.inhousePhone || "";
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const heroSloganTh = document.getElementById("hero-slogan-th");
+    const heroSloganEn = document.getElementById("hero-slogan-en");
+    if (heroSloganTh) heroSloganTh.textContent = s.heroSloganTh || "จากความรู้สู่แนวคิด จากแนวคิดสู่ความปลอดภัย";
+    if (heroSloganEn) heroSloganEn.textContent = s.heroSloganEn || "From Knowledge to Mindset. From Mindset to Safety.";
 
-    document.getElementById("footer-brand-name").innerHTML = renderBrandWordmark(s.brandName);
-    document.getElementById("footer-copyright-brand").textContent = s.brandName || "THE ONE";
-    document.getElementById("footer-address").textContent = s.address || "";
-    document.getElementById("footer-phone-public").textContent = s.primaryPhone || "";
-    document.getElementById("footer-phone-inhouse").textContent = s.inhousePhone || "";
-    document.getElementById("footer-phone-irata").textContent = s.irataPhone || "";
-    document.getElementById("footer-email").textContent = s.email || "";
-    document.getElementById("footer-line").textContent = s.lineId || "";
-    document.getElementById("footer-year").textContent = String(new Date().getFullYear() + 543);
+    setTxt("hero-eyebrow", s.heroEyebrow || "");
+    setTxt("hero-title", s.heroTitle || "");
+    setTxt("hero-description", s.heroDescription || "");
+    setTxt("tax-benefit-text", s.taxBenefitNote || "");
+    setTxt("inhouse-phone-display", s.inhousePhone || "");
+
+    const footerBrand = document.getElementById("footer-brand-name");
+    if (footerBrand) footerBrand.innerHTML = renderBrandWordmark(s.brandName);
+    const footerCompTh = document.getElementById("footer-company-th");
+    const footerCompEn = document.getElementById("footer-company-en");
+    if (footerCompTh) footerCompTh.textContent = s.companyFullNameTh || "บริษัท เดอะ วัน เซฟตี้ เทรนนิ่ง จำกัด";
+    if (footerCompEn) footerCompEn.textContent = s.companyFullNameEn || "THE ONE SAFETY TRAINING CO., LTD.";
+    setTxt("footer-copyright-brand", s.brandName || "THE ONE");
+    setTxt("footer-address", s.address || "");
+    setTxt("footer-phone-public", s.primaryPhone || "");
+    setTxt("footer-phone-inhouse", s.inhousePhone || "");
+    setTxt("footer-phone-irata", s.irataPhone || "");
+    setTxt("footer-email", s.email || "");
+    setTxt("footer-line", s.lineId || "");
+    setTxt("footer-year", String(new Date().getFullYear() + 543));
+
+    const fbUrlSocial = sanitizeExternalUrl(rawSettings.facebookUrl || s.facebookUrl);
+    const ytUrlSocial = sanitizeExternalUrl(rawSettings.youtubeUrl || s.youtubeUrl);
+    const socialIconsEl = document.getElementById("footer-social-icons");
+    if (socialIconsEl) {
+      const lineBtn = `<button type="button" class="social-circle-btn social-circle--line" data-action="copy-line-id" title="LINE: ${escapeHtml(s.lineId || "@theonesafety")}" aria-label="LINE Official">LINE</button>`;
+      const fbBtn = fbUrlSocial
+        ? `<a href="${escapeHtml(fbUrlSocial)}" target="_blank" rel="noopener noreferrer" class="social-circle-btn social-circle--fb" aria-label="Facebook">f</a>`
+        : "";
+      const ytBtn = ytUrlSocial
+        ? `<a href="${escapeHtml(ytUrlSocial)}" target="_blank" rel="noopener noreferrer" class="social-circle-btn social-circle--yt" aria-label="YouTube">▶</a>`
+        : "";
+      socialIconsEl.innerHTML = lineBtn + fbBtn + ytBtn;
+    }
 
     const fbUrl = sanitizeExternalUrl(rawSettings.facebookUrl || s.facebookUrl);
     const fbLabel = (rawSettings.facebookLabel || "").trim() || t("floating.fbDefault");
@@ -380,21 +422,26 @@
 
     const adminBar = document.getElementById("admin-session-bar");
     const adminEntryBtn = document.getElementById("admin-entry-btn");
-    adminBar.hidden = !state.isAdmin;
-    adminEntryBtn.innerHTML = state.isAdmin
-      ? `<span>${escapeHtml(t("utility.adminOpen"))}</span>`
-      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>${escapeHtml(t("utility.adminLogin"))}</span>`;
+    if (adminBar) adminBar.hidden = !state.isAdmin;
+    if (adminEntryBtn) {
+      adminEntryBtn.innerHTML = state.isAdmin
+        ? `<span>${escapeHtml(t("utility.adminOpen"))}</span>`
+        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>${escapeHtml(t("utility.adminLogin"))}</span>`;
+    }
 
     const visibleMenus = Object.assign({
       gallery: true,
       galleryPopup: false,
       coursePopup: false,
+      announcement: false,
       about: true,
       courses: true,
       schedule: true,
+      services: true,
       assessment: true,
       laws: true,
       instructors: true,
+      projects: true,
       inhouse: true,
       contact: true,
       headerRegister: true,
@@ -402,6 +449,8 @@
       heroLicenses: true,
       floatingFacebook: true
     }, rawSettings.visibleMenus || {});
+
+    if (annBar) annBar.hidden = visibleMenus.announcement !== true || !s.announcementEnabled || !s.announcementText;
 
     document.querySelectorAll("[data-menu-key]").forEach((el) => {
       const key = el.dataset.menuKey;
@@ -433,6 +482,7 @@
 
   function renderCategoryTabs(db, state) {
     const bar = document.getElementById("category-filter-bar");
+    if (!bar) return;
     const visibleCourses = state.isAdmin
       ? db.courses
       : db.courses.filter((c) => c.active !== false);
@@ -460,6 +510,7 @@
   function renderCourseGrid(db, state) {
     const grid = document.getElementById("courses-grid");
     const countEl = document.getElementById("course-result-count");
+    if (!grid || !countEl) return;
     const q = (state.searchQuery || "").trim().toLowerCase();
 
     const filtered = db.courses.filter((rawCourse) => {
@@ -589,10 +640,33 @@
   }
 
   function renderSchedules(db, state) {
+    const s = db.siteSettings || {};
+    const schBanner = (s.pageBanners && s.pageBanners.schedule) || {
+      titleTh: "ตารางอบรม",
+      titleEn: "Training Schedule",
+      subtitle: t("schedule.subtitle"),
+      imageUrl: "assets/schedule-banner.jpg"
+    };
+    renderPageBanner("schedule-banner-slot", schBanner, `<span aria-hidden="true">›</span><span>ตารางอบรม</span>`);
+
+    const courseSelect = document.getElementById("schedule-course-filter");
     const monthSelect = document.getElementById("schedule-month-filter");
     const provinceSelect = document.getElementById("schedule-province-filter");
     const tbody = document.getElementById("schedule-table-body");
     const emptyEl = document.getElementById("schedule-empty");
+    if (!tbody || !monthSelect || !provinceSelect) return;
+    const paginationInfo = document.getElementById("schedule-pagination-info");
+    const paginationBar = document.getElementById("schedule-pagination");
+    const modeHeading = document.getElementById("schedule-mode-heading");
+
+    if (courseSelect) {
+      const activeCourses = (db.courses || []).filter((c) => c.active !== false);
+      courseSelect.innerHTML = `<option value="ALL">ทั้งหมด</option>` +
+        activeCourses.map((rawC) => {
+          const c = i18n() ? i18n().localizeCourse(rawC) : rawC;
+          return `<option value="${escapeHtml(c.id)}" ${state.scheduleCourse === c.id ? "selected" : ""}>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`;
+        }).join("");
+    }
 
     const months = Array.from(new Set(db.schedules.map((s) => (s.startDate || "").slice(0, 7)).filter(Boolean))).sort();
     const provinces = Array.from(new Set(db.schedules.map((s) => s.province).filter(Boolean))).sort();
@@ -603,10 +677,30 @@
     provinceSelect.innerHTML = `<option value="ALL">${escapeHtml(t("schedule.allLocations"))}</option>` +
       provinces.map((p) => `<option value="${escapeHtml(p)}" ${state.scheduleProvince === p ? "selected" : ""}>${escapeHtml(p)}</option>`).join("");
 
+    const fmtFilter = state.scheduleFormat || "ALL";
+    if (modeHeading) {
+      const modeMap = {
+        ALL: "ตารางอบรม (ทั้งหมด)",
+        Public: "ตารางอบรม (Public Training)",
+        "In-House": "ตารางอบรม (In-House Training)",
+        Online: "ตารางอบรม (Online Training)"
+      };
+      modeHeading.textContent = modeMap[fmtFilter] || t("schedule.title");
+    }
+    document.querySelectorAll("#schedule-format-tabs [data-sch-format]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.schFormat === fmtFilter);
+    });
+
     const filtered = db.schedules
       .filter((sch) => {
+        if (state.scheduleCourse && state.scheduleCourse !== "ALL" && sch.courseId !== state.scheduleCourse) return false;
         if (state.scheduleMonth !== "ALL" && !(sch.startDate || "").startsWith(state.scheduleMonth)) return false;
         if (state.scheduleProvince !== "ALL" && sch.province !== state.scheduleProvince) return false;
+        if (fmtFilter !== "ALL") {
+          const fmt = String(sch.format || "Public");
+          if (fmtFilter === "Online" && !/online|zoom/i.test(fmt)) return false;
+          else if (fmtFilter !== "Online" && fmt !== fmtFilter) return false;
+        }
         return true;
       })
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
@@ -614,46 +708,70 @@
     if (filtered.length === 0) {
       tbody.innerHTML = "";
       emptyEl.hidden = false;
+      if (paginationInfo) paginationInfo.textContent = "แสดง 0 รายการ";
+      if (paginationBar) paginationBar.innerHTML = "";
       return;
     }
 
     emptyEl.hidden = true;
-    tbody.innerHTML = filtered
-      .map((sch) => {
+    const perPage = 8;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    const currentPage = Math.min(Math.max(1, Number(state.schedulePage || 1)), totalPages);
+    state.schedulePage = currentPage;
+    const startIdx = (currentPage - 1) * perPage;
+    const pageItems = filtered.slice(startIdx, startIdx + perPage);
+
+    if (paginationInfo) {
+      paginationInfo.textContent = `แสดง ${startIdx + 1} – ${Math.min(startIdx + pageItems.length, filtered.length)} จาก ${filtered.length} รายการ`;
+    }
+    if (paginationBar) {
+      if (totalPages <= 1) {
+        paginationBar.innerHTML = `<span class="page-btn is-active">1</span>`;
+      } else {
+        const btns = [`<button type="button" class="page-btn" data-action="schedule-page" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>‹</button>`];
+        for (let p = 1; p <= totalPages; p += 1) {
+          btns.push(`<button type="button" class="page-btn ${p === currentPage ? "is-active" : ""}" data-action="schedule-page" data-page="${p}">${p}</button>`);
+        }
+        btns.push(`<button type="button" class="page-btn" data-action="schedule-page" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>›</button>`);
+        paginationBar.innerHTML = btns.join("");
+      }
+    }
+
+    tbody.innerHTML = pageItems
+      .map((sch, idx) => {
         const rawCourse = db.courses.find((c) => c.id === sch.courseId);
         const course = rawCourse && i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
         const statusMeta = getScheduleStatusMeta(sch);
         const isDisabled = sch.status === "full" || sch.status === "closed" || Number(sch.seatsLeft) <= 0;
-        const cap = Math.max(1, Number(sch.capacity || 1));
-        const pct = Math.max(0, Math.min(100, Math.round((Number(sch.seatsLeft || 0) / cap) * 100)));
+        const rowNum = startIdx + idx + 1;
+        const fmtLabel = /online|zoom/i.test(String(sch.format || "")) ? "Online" : (sch.format || "Onsite");
 
         return `
           <tr>
+            <td data-label="ลำดับ" class="tabular-nums">${rowNum}</td>
+            <td data-label="${escapeHtml(t("schedule.colCourse"))}">
+              <a href="course-detail.html?id=${escapeHtml(sch.courseId)}" class="table-course-link">
+                <strong>${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</strong>
+              </a>
+              <small class="muted-sub">${escapeHtml(course ? course.code : "")} • ${course ? `${formatMoney(course.pricePublic)} บ./ท่าน` : ""}</small>
+            </td>
+            <td data-label="ระยะเวลา">${escapeHtml(course ? course.duration : "-")}</td>
             <td data-label="${escapeHtml(t("schedule.colDate"))}">
               <strong class="tabular-nums">${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</strong><br>
               <small class="muted-sub">${escapeHtml(sch.timeRange || "09:00 - 16:00")}</small>
             </td>
-            <td data-label="${escapeHtml(t("schedule.colCourse"))}">
-              <strong>${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</strong><br>
-              <small class="muted-sub">${escapeHtml(course ? course.code : "")} • ${escapeHtml(sch.format || "Public")}</small>
-            </td>
+            <td data-label="รูปแบบ"><span class="table-format-pill">${escapeHtml(fmtLabel)}</span></td>
             <td data-label="${escapeHtml(t("schedule.colLocation"))}">
-              ${escapeHtml(sch.location)}<br>
-              <small class="muted-sub">${escapeHtml(sch.province)}</small>
-            </td>
-            <td data-label="${escapeHtml(t("schedule.colPrice"))}">
-              <strong class="tabular-nums">${course ? `${formatMoney(course.pricePublic)} ${escapeHtml(t("courses.bahtShort"))}` : "-"}</strong>
-            </td>
-            <td data-label="${escapeHtml(t("schedule.colSeats"))}">
-              <strong class="tabular-nums">${Number(sch.seatsLeft)}</strong> / <span class="tabular-nums">${Number(sch.capacity)}</span>
-              <div class="seat-meter" aria-hidden="true"><span class="seat-meter-fill ${Number(sch.seatsLeft) <= 5 ? "is-low" : ""}" style="width:${pct}%"></span></div>
+              <strong>${escapeHtml(sch.province || "-")}</strong><br>
+              <small class="muted-sub">${escapeHtml(sch.location || "")}</small>
             </td>
             <td data-label="${escapeHtml(t("schedule.colStatus"))}">
               <span class="${statusMeta.cls}">${statusMeta.label}</span>
+              <small class="muted-sub">เหลือ ${Number(sch.seatsLeft)}/${Number(sch.capacity)}</small>
             </td>
             <td data-label="${escapeHtml(t("schedule.colAction"))}">
-              <button type="button" class="btn btn-sm ${isDisabled ? "btn-outline" : "btn-accent"}" ${isDisabled ? "disabled" : ""} data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(sch.courseId)}">
-                ${escapeHtml(isDisabled ? t("schedule.statusFull") : t("courses.registerBtn"))}
+              <button type="button" class="schedule-row-cta ${isDisabled ? "is-disabled" : ""}" ${isDisabled ? "disabled" : ""} data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(sch.courseId)}" title="${escapeHtml(isDisabled ? t("schedule.statusFull") : t("courses.registerBtn"))}">
+                ${isDisabled ? "×" : "›"}
               </button>
             </td>
           </tr>
@@ -1365,19 +1483,15 @@
     if (!root) return;
 
     if (manageBtn) {
-      manageBtn.hidden = false;
-      manageBtn.textContent = state.isAdmin ? t("gallery.manage") : "⚙ จัดการภาพ (Admin)";
+      manageBtn.hidden = !state.isAdmin;
+      manageBtn.textContent = t("gallery.manage");
     }
 
     const slides = getActiveGallerySlides(db);
     if (slides.length === 0) {
       state.galleryIndex = 0;
       if (counterEl) counterEl.textContent = "00 / 00";
-      root.innerHTML = `
-        <div class="gallery-empty-card">
-          <p class="no-margin">${escapeHtml(t("gallery.empty"))}</p>
-          ${state.isAdmin ? `<div style="margin-top:0.85rem;"><button type="button" class="btn btn-accent btn-sm" data-action="open-gallery-admin">+ เพิ่มภาพการอบรมแรก</button></div>` : ""}
-        </div>`;
+      root.innerHTML = `<div class="gallery-empty-card"><p class="no-margin">${escapeHtml(t("gallery.empty"))}</p></div>`;
       return;
     }
 
@@ -1388,58 +1502,22 @@
     if (counterEl) counterEl.textContent = formatCounter(currentIdx, slides.length);
 
     const slidesHtml = slides
-      .map((slide, idx) => {
-        const rawCourse = slide.courseId ? db.courses.find((c) => c.id === slide.courseId) : null;
-        const course = rawCourse && i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
-        return `
-          <div class="training-slide" role="group" aria-roledescription="slide" aria-label="${escapeHtml(t("gallery.photoN", { n: idx + 1, total: slides.length }))}">
-            <img
-              class="training-slide-img"
-              src="${escapeHtml(resolveOptimizedAssetUrl(slide.imageUrl))}"
-              alt="${escapeHtml(slide.title || t("gallery.title"))}"
-              width="1200"
-              height="670"
-              loading="${idx === 0 ? "eager" : "lazy"}"
-              decoding="async"
-              fetchpriority="${idx === 0 ? "high" : "auto"}"
-              data-action="open-gallery-lightbox"
-              data-slide-index="${idx}"
-            >
-            <div class="training-slide-scrim" aria-hidden="true"></div>
-            <div class="training-slide-overlay">
-              <div class="training-slide-meta">
-                ${slide.dateLabel ? `<span class="slide-meta-pill slide-meta-pill--gold">${escapeHtml(formatSlideDateLabel(slide.dateLabel))}</span>` : ""}
-                ${slide.location ? `<span class="slide-meta-pill slide-meta-pill--silver">${escapeHtml(slide.location)}</span>` : ""}
-                ${course ? `<button type="button" class="slide-course-link" data-action="view-course" data-course-id="${escapeHtml(course.id)}">${escapeHtml(t("gallery.coursePrefix"))}: ${escapeHtml(course.code)} →</button>` : ""}
-              </div>
-              <h3 class="training-slide-title">${escapeHtml(slide.title || t("gallery.title"))}</h3>
-              ${slide.caption ? `<p class="training-slide-caption">${escapeHtml(slide.caption)}</p>` : ""}
-            </div>
-          </div>`;
-      })
+      .map((slide, idx) => `
+        <div class="training-slide" role="group" aria-roledescription="slide" aria-label="${escapeHtml(t("gallery.photoN", { n: idx + 1, total: slides.length }))}">
+          <img
+            class="training-slide-img"
+            src="${escapeHtml(resolveOptimizedAssetUrl(slide.imageUrl))}"
+            alt="${escapeHtml(slide.title || t("gallery.title"))}"
+            width="1200"
+            height="670"
+            loading="${idx === 0 ? "eager" : "lazy"}"
+            decoding="async"
+            fetchpriority="${idx === 0 ? "high" : "auto"}"
+            data-action="open-gallery-lightbox"
+            data-slide-index="${idx}"
+          >
+        </div>`)
       .join("");
-
-    const thumbsHtml = slides.length > 1
-      ? `<div class="training-thumbs-row" role="tablist" aria-label="เลือกดูภาพการอบรม">
-           ${slides
-             .map(
-               (slide, idx) => `
-               <button
-                 type="button"
-                 role="tab"
-                 aria-selected="${idx === currentIdx}"
-                 class="training-thumb-btn ${idx === currentIdx ? "is-active" : ""}"
-                 data-action="gallery-goto"
-                 data-slide-index="${idx}"
-                 aria-label="${escapeHtml(slide.title || t("gallery.photoN", { n: idx + 1, total: slides.length }))}"
-               >
-                 <img class="training-thumb-img" src="${escapeHtml(resolveOptimizedAssetUrl(slide.imageUrl))}" alt="" loading="lazy" decoding="async">
-                 <span class="training-thumb-label">${escapeHtml(slide.title || `ภาพที่ ${idx + 1}`)}</span>
-               </button>`
-             )
-             .join("")}
-         </div>`
-      : "";
 
     const navControlsHtml = slides.length > 1
       ? `<button type="button" class="slider-nav-btn slider-nav-prev" data-action="gallery-prev" aria-label="Previous">
@@ -1447,29 +1525,19 @@
          </button>
          <button type="button" class="slider-nav-btn slider-nav-next" data-action="gallery-next" aria-label="Next">
            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-         </button>`
-      : "";
-
-    const pauseBtnHtml = slides.length > 1
-      ? `<button type="button" class="slider-pill-btn" data-action="gallery-toggle-autoplay" aria-pressed="${Boolean(state.galleryPaused)}">
-           ${escapeHtml(state.galleryPaused ? t("gallery.play") : t("gallery.pause"))}
-         </button>`
+         </button>
+         <div class="hero-slider-dots" role="tablist" aria-label="เลือกดูภาพสไลด์">
+           ${slides.map((sItem, i) => `<button type="button" class="hero-slider-dot ${i === currentIdx ? "is-active" : ""}" data-action="gallery-goto" data-slide-index="${i}" aria-label="${escapeHtml(sItem.title || `ภาพที่ ${i + 1}`)}"></button>`).join("")}
+         </div>`
       : "";
 
     root.innerHTML = `
       <div class="training-slider-viewport" role="region" aria-roledescription="carousel" aria-label="${escapeHtml(t("gallery.title"))}" tabindex="0">
-        <div class="slider-top-controls">
-          ${pauseBtnHtml}
-          <button type="button" class="slider-pill-btn" data-action="open-gallery-lightbox" data-slide-index="${currentIdx}" aria-label="${escapeHtml(t("gallery.expand"))}">
-            ${escapeHtml(t("gallery.expand"))}
-          </button>
-        </div>
         ${navControlsHtml}
         <div id="training-slider-track" class="training-slider-track" style="transform:translateX(-${currentIdx * 100}%)">
           ${slidesHtml}
         </div>
       </div>
-      ${thumbsHtml}
     `;
   }
 
@@ -1565,10 +1633,9 @@
     if (expandBtn) {
       expandBtn.dataset.slideIndex = String(state.galleryIndex);
     }
-    document.querySelectorAll("#training-slider-root .training-thumb-btn").forEach((btn, idx) => {
+    document.querySelectorAll("#training-slider-root .hero-slider-dot").forEach((btn, idx) => {
       const active = idx === state.galleryIndex;
       btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", String(active));
     });
 
     const dlg = document.getElementById("gallery-lightbox-dialog");
@@ -1609,6 +1676,15 @@
     if (catId === "cat-height" || /สูง|irata|โรย|scaffold|นั่งร้าน|height/i.test(text)) {
       return "assets/training-height.jpg";
     }
+    if (catId === "cat-chemical" || /สารเคมี|chemical|ghs|sds/i.test(text)) {
+      return "assets/training-chemical.jpg";
+    }
+    if (/คปอ|committee|kpo/i.test(text)) {
+      return "assets/training-kpo.jpg";
+    }
+    if (catId === "cat-general" || /online|iso|พนักงานใหม่|newemp/i.test(text)) {
+      return "assets/training-online.jpg";
+    }
     if (catId === "cat-hazard" || catId === "cat-confined" || catId === "cat-electrical" || /ไฟ|เพลิง|ดับเพลิง|เครน|forklift|โฟล์คลิฟ|อับอากาศ|boiler|หม้อน้ำ|fire|crane|confined/i.test(text)) {
       return "assets/training-fire.jpg";
     }
@@ -1639,14 +1715,13 @@
               <span class="course-code-pill featured-slide-code">${escapeHtml(course.code)}</span>
             </a>
             <div class="featured-slide-body">
-              <h4 class="featured-slide-title"><a href="${escapeHtml(getCoursePageUrl(rawCourse))}" class="course-card-title-link">${escapeHtml(course.title)}</a></h4>
+              <h4 class="featured-slide-title"><a href="#course/${escapeHtml(rawCourse.id)}" data-action="view-course" data-course-id="${escapeHtml(rawCourse.id)}" class="course-card-title-link">${escapeHtml(course.title)}</a></h4>
               <div class="featured-slide-meta">
                 <span>⏱ ${escapeHtml(course.duration)}</span>
-                <strong>${escapeHtml(priceText)}</strong>
+                <span>🏅 ได้รับวุฒิบัตร</span>
               </div>
               <div class="featured-slide-actions">
-                <button type="button" class="btn btn-outline btn-sm flex-1" data-action="view-course" data-course-id="${escapeHtml(rawCourse.id)}">${escapeHtml(t("courses.detailBtn"))}</button>
-                <button type="button" class="btn btn-accent btn-sm flex-1" data-action="register-course" data-course-id="${escapeHtml(rawCourse.id)}">${escapeHtml(t("courses.registerBtn"))}</button>
+                <button type="button" class="btn btn-outline-gold btn-sm" data-action="view-course" data-course-id="${escapeHtml(rawCourse.id)}">ดูรายละเอียด →</button>
               </div>
             </div>
           </article>`;
@@ -1827,6 +1902,894 @@
     openDialog("booking-receipt-dialog");
   }
 
+  function getIconSvg(name, size) {
+    const sz = Number(size || 24);
+    const icons = {
+      public: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      inhouse: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01"/></svg>`,
+      online: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+      helmet: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M12 4v5"/><path d="M2 15h20v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2z"/></svg>`,
+      committee: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="9" r="2.5"/><circle cx="19" cy="9" r="2.5"/><path d="M7 20v-2a5 5 0 0 1 10 0v2"/><path d="M1 20v-1.5a3.5 3.5 0 0 1 5-3.2"/><path d="M23 20v-1.5a3.5 3.5 0 0 0-5-3.2"/></svg>`,
+      iso: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/></svg>`,
+      chemical: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7 15h10"/></svg>`,
+      fire: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 4-2 6.5-2 9.5a3 3 0 0 0 6 0c0-1.5-.5-2.8-1-4 2.5 1.5 4 4.3 4 7.5a7 7 0 1 1-14 0c0-4.2 3.2-7.8 7-13z"/></svg>`,
+      special: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      clipboard: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`,
+      risk: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+      book: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+      shield: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+      growth: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+      pin: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      phone: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+      mail: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+      headset: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>`,
+      clock: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      calendar: `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+    };
+    return icons[name] || icons.shield;
+  }
+
+  function renderPageBanner(slotId, bannerCfg, breadcrumbsHtml, badgeText) {
+    const slot = document.getElementById(slotId);
+    if (!slot) return;
+    const cfg = bannerCfg || {};
+    const imgUrl = cfg.imageUrl || "assets/training-classroom.jpg";
+    slot.innerHTML = `
+      <section class="page-banner" style="--banner-img: url('${escapeHtml(imgUrl)}')">
+        <div class="page-banner-bg" aria-hidden="true">
+          <img src="${escapeHtml(imgUrl)}" alt="" loading="eager" decoding="async">
+        </div>
+        <div class="container page-banner-grid">
+          <div class="page-banner-copy">
+            ${badgeText ? `<span class="page-banner-badge">${escapeHtml(badgeText)}</span>` : ""}
+            <h1 class="page-banner-title">${escapeHtml(cfg.titleTh || "")}</h1>
+            ${cfg.titleEn ? `<p class="page-banner-subtitle-en">${escapeHtml(cfg.titleEn)}</p>` : ""}
+            ${cfg.subtitle ? `<p class="page-banner-desc">${escapeHtml(cfg.subtitle)}</p>` : ""}
+          </div>
+        </div>
+      </section>
+      <div class="breadcrumb-bar">
+        <div class="container breadcrumb-inner">
+          <a href="index.html" class="breadcrumb-home">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>หน้าแรก</span>
+          </a>
+          ${breadcrumbsHtml || ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSharedCtaBanner(db) {
+    const s = db.siteSettings || {};
+    const html = `
+      <div class="cta-strip-inner">
+        <div class="cta-strip-left">
+          <span class="cta-strip-icon" aria-hidden="true">${getIconSvg("headset", 26)}</span>
+          <div>
+            <strong>สนใจอบรม / ขอใบเสนอราคา</strong>
+            <p>ยินดีให้คำปรึกษาและออกแบบหลักสูตรสำหรับองค์กร</p>
+          </div>
+        </div>
+        <div class="cta-strip-contact">
+          <a href="tel:${escapeHtml(String(s.primaryPhone || "").replace(/[^0-9+]/g, ""))}" class="cta-contact-pill">
+            <span class="cta-pill-icon cta-pill-icon--gold" aria-hidden="true">${getIconSvg("phone", 16)}</span>
+            <div><small>โทรสอบถาม</small><strong>${escapeHtml(s.primaryPhone || "091-887-5136")}</strong></div>
+          </a>
+          <button type="button" class="cta-contact-pill" data-action="copy-line-id">
+            <span class="cta-pill-icon cta-pill-icon--line" aria-hidden="true">LINE</span>
+            <div><small>LINE Official</small><strong>${escapeHtml(s.lineId || "@theonesafety")}</strong></div>
+          </button>
+        </div>
+        <button type="button" class="btn btn-accent cta-strip-btn" data-action="open-inhouse-quote">
+          ${getIconSvg("clipboard", 16)}
+          <span>ขอใบเสนอราคา</span>
+        </button>
+      </div>
+    `;
+    ["cta-strip-home", "cta-strip-about", "cta-strip-courses", "cta-strip-schedule", "cta-strip-services", "cta-strip-projects"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    });
+  }
+
+  function renderHomeView(db) {
+    const s = db.siteSettings || {};
+    const popularGrid = document.getElementById("home-popular-courses-grid");
+    if (popularGrid) {
+      const active = (db.courses || []).filter((c) => c.active !== false);
+      const sorted = active.slice().sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))).slice(0, 6);
+      popularGrid.innerHTML = sorted
+        .map((rawCourse) => {
+          const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+          const coverSrc = getCoursePopupCoverUrl(rawCourse, course);
+          return `
+            <article class="home-popular-card">
+              <a href="course-detail.html?id=${escapeHtml(rawCourse.id)}" class="home-popular-img">
+                <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(course.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              </a>
+              <div class="home-popular-body">
+                <h3><a href="course-detail.html?id=${escapeHtml(rawCourse.id)}">${escapeHtml(course.title)}</a></h3>
+                <a href="course-detail.html?id=${escapeHtml(rawCourse.id)}" class="btn btn-outline-gold btn-sm">ดูรายละเอียด ›</a>
+              </div>
+            </article>`;
+        })
+        .join("");
+    }
+
+    const serviceCardsEl = document.getElementById("home-service-cards");
+    if (serviceCardsEl) {
+      const formats = Array.isArray(s.serviceFormats) ? s.serviceFormats : [];
+      serviceCardsEl.innerHTML = formats
+        .map((svc) => {
+          const dest = svc.targetView === "schedule"
+            ? "schedule.html"
+            : (svc.targetView === "courses-online" ? "courses.html?format=Online" : "services.html");
+          return `
+          <a href="${dest}" class="home-service-mini-card">
+            <span class="home-service-mini-icon" aria-hidden="true">${getIconSvg(svc.icon || "public", 28)}</span>
+            <strong>${escapeHtml(svc.title)}</strong>
+            <small>${escapeHtml(svc.subtitle)}</small>
+          </a>`;
+        })
+        .join("");
+    }
+
+    const schPreviewEl = document.getElementById("home-schedule-preview");
+    if (schPreviewEl) {
+      const upcoming = (db.schedules || [])
+        .filter((sch) => sch.status !== "closed")
+        .slice()
+        .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""))
+        .slice(0, 3);
+      schPreviewEl.innerHTML = upcoming.length
+        ? upcoming
+            .map((sch) => {
+              const rawCourse = db.courses.find((c) => c.id === sch.courseId);
+              const course = rawCourse && i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+              const statusMeta = getScheduleStatusMeta(sch);
+              return `
+                <div class="home-sch-row">
+                  <a href="course-detail.html?id=${escapeHtml(sch.courseId)}" class="home-sch-title">${escapeHtml(course ? course.title : "หลักสูตรอบรม")}</a>
+                  <span class="home-sch-meta">${getIconSvg("calendar", 14)} ${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</span>
+                  <span class="home-sch-meta">${getIconSvg("pin", 14)} ${escapeHtml(sch.province || sch.format || "-")}</span>
+                  <span class="${statusMeta.cls}">${statusMeta.label}</span>
+                </div>`;
+            })
+            .join("")
+        : `<p class="muted-sub">${escapeHtml(t("hero.noRounds"))}</p>`;
+    }
+
+    const homeProjectsEl = document.getElementById("home-projects-photos");
+    if (homeProjectsEl) {
+      const items = (db.projects || []).filter((p) => p.active !== false).slice(0, 2);
+      homeProjectsEl.innerHTML = items
+        .map(
+          (p) => `
+          <a href="projects.html" class="home-project-dual-pane" title="${escapeHtml(p.title)}">
+            <img src="${escapeHtml(resolveOptimizedAssetUrl(p.imageUrl))}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async">
+          </a>`
+        )
+        .join("");
+    }
+  }
+
+  function renderAboutView(db) {
+    const s = db.siteSettings || {};
+    const banner = (s.pageBanners && s.pageBanners.about) || {
+      titleTh: "เกี่ยวกับเรา",
+      titleEn: "About Us",
+      subtitle: s.heroDescription,
+      imageUrl: "assets/office-building.jpg"
+    };
+    renderPageBanner("about-banner-slot", banner, `<span aria-hidden="true">›</span><span>เกี่ยวกับเรา</span>`);
+
+    const root = document.getElementById("about-view-root");
+    if (!root) return;
+    const missionHtml = (s.aboutMission || []).map((m) => `<li>${escapeHtml(m)}</li>`).join("");
+    const expertiseHtml = (s.aboutExpertise || [])
+      .map(
+        (ex) => `
+        <div class="expertise-card">
+          <span class="expertise-icon" aria-hidden="true">${getIconSvg(ex.icon || "shield", 28)}</span>
+          <strong>${escapeHtml(ex.title)}</strong>
+          ${ex.subtitle ? `<small>${escapeHtml(ex.subtitle)}</small>` : ""}
+        </div>`
+      )
+      .join("");
+    const certsHtml = (s.aboutCertifications || []).map((c) => `<li>${escapeHtml(c)}</li>`).join("");
+    const whyHtml = (s.aboutWhyChooseUs || []).map((w) => `<li>${escapeHtml(w)}</li>`).join("");
+    const gallery4 = (db.projects || []).filter((p) => p.active !== false).slice(0, 4);
+
+    root.innerHTML = `
+      <section class="about-who-card">
+        <div class="about-who-media">
+          <img src="assets/training-classroom.jpg" alt="THE ONE SAFETY TRAINING" loading="lazy">
+        </div>
+        <div class="about-who-copy">
+          <h2>เราเป็นใคร</h2>
+          <p class="about-sub-en">Who We Are</p>
+          <p>${escapeHtml(s.aboutWhoWeAre || "")}</p>
+        </div>
+      </section>
+
+      <div class="about-vision-mission-grid">
+        <article class="vm-card">
+          <div class="vm-head">
+            <span class="vm-icon" aria-hidden="true">${getIconSvg("shield", 26)}</span>
+            <div><h3>วิสัยทัศน์ (Vision)</h3></div>
+          </div>
+          <p>${escapeHtml(s.aboutVision || "")}</p>
+        </article>
+        <article class="vm-card">
+          <div class="vm-head">
+            <span class="vm-icon" aria-hidden="true">${getIconSvg("growth", 26)}</span>
+            <div><h3>พันธกิจ (Mission)</h3></div>
+          </div>
+          <ul class="gold-check-list">${missionHtml}</ul>
+        </article>
+      </div>
+
+      <div class="mockup-section-heading">
+        <span class="heading-rule" aria-hidden="true"></span>
+        <h2>ความเชี่ยวชาญของเรา <span class="heading-en">(Our Expertise)</span></h2>
+        <span class="heading-rule" aria-hidden="true"></span>
+      </div>
+      <div class="expertise-grid">${expertiseHtml}</div>
+
+      <div class="about-certs-why-grid">
+        <article class="about-info-card">
+          <div class="vm-head">
+            <span class="vm-icon" aria-hidden="true">${getIconSvg("iso", 24)}</span>
+            <div><h3>มาตรฐานและการรับรอง</h3><small>Certifications &amp; Standards</small></div>
+          </div>
+          <div class="about-certs-body">
+            <img src="assets/iso-certificate.jpg" alt="ISO 9001:2015 Certificate" class="about-cert-thumb" loading="lazy">
+            <ul class="gold-check-list">${certsHtml}</ul>
+          </div>
+        </article>
+        <article class="about-info-card">
+          <div class="vm-head">
+            <span class="vm-icon" aria-hidden="true">${getIconSvg("clipboard", 24)}</span>
+            <div><h3>ทำไมต้องเลือกเรา</h3><small>Why Choose Us</small></div>
+          </div>
+          <ul class="gold-check-list">${whyHtml}</ul>
+        </article>
+      </div>
+
+      <div class="about-gallery-4col">
+        ${gallery4
+          .map(
+            (g) => `
+            <a href="#projects" data-route="projects" class="about-gallery-tile">
+              <img src="${escapeHtml(resolveOptimizedAssetUrl(g.imageUrl))}" alt="${escapeHtml(g.title)}" loading="lazy">
+            </a>`
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderCoursesView(db, state) {
+    const s = db.siteSettings || {};
+    const banner = (s.pageBanners && s.pageBanners.courses) || {
+      titleTh: "หลักสูตรอบรม",
+      titleEn: "Our Training Courses",
+      subtitle: t("courses.subtitle"),
+      imageUrl: "assets/training-classroom.jpg"
+    };
+    renderPageBanner("courses-banner-slot", banner, `<span aria-hidden="true">›</span><span>หลักสูตรอบรม</span>`);
+
+    const catGrid = document.getElementById("course-categories-grid");
+    if (catGrid) {
+      const catImgMap = {
+        "cat-jorpor": { img: "assets/training-classroom.jpg", icon: "helmet" },
+        "cat-height": { img: "assets/training-height.jpg", icon: "special" },
+        "cat-confined": { img: "assets/training-fire.jpg", icon: "fire" },
+        "cat-electrical": { img: "assets/training-kpo.jpg", icon: "committee" },
+        "cat-chemical": { img: "assets/training-chemical.jpg", icon: "chemical" },
+        "cat-general": { img: "assets/training-online.jpg", icon: "iso" }
+      };
+      const sortedCats = (db.categories || []).slice().sort((a, b) => (a.order || 99) - (b.order || 99));
+      catGrid.innerHTML = sortedCats
+        .map((rawCat) => {
+          const cat = i18n() ? i18n().localizeCategory(rawCat) : rawCat;
+          const meta = catImgMap[cat.id] || { img: "assets/training-classroom.jpg", icon: "shield" };
+          const activeCount = (db.courses || []).filter((c) => c.active !== false && c.categoryId === cat.id).length;
+          return `
+            <button type="button" class="category-showcase-card ${state.selectedCategory === cat.id ? "is-active" : ""}" data-action="pick-category-card" data-category="${escapeHtml(cat.id)}">
+              <div class="category-showcase-img">
+                <img src="${escapeHtml(meta.img)}" alt="${escapeHtml(cat.name)}" loading="lazy">
+              </div>
+              <div class="category-showcase-foot">
+                <span class="category-showcase-icon" aria-hidden="true">${getIconSvg(meta.icon, 24)}</span>
+                <div class="category-showcase-text">
+                  <strong>${escapeHtml(cat.name)}</strong>
+                  <small>${escapeHtml(cat.description || `${activeCount} หลักสูตร`)}</small>
+                </div>
+                <span class="category-arrow" aria-hidden="true">›</span>
+              </div>
+            </button>`;
+        })
+        .join("");
+    }
+  }
+
+  function renderCourseDetailView(db, state) {
+    const rawCourse = (db.courses || []).find((c) => c.id === state.selectedCourseId) || (db.courses || [])[0];
+    if (!rawCourse) return;
+    const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
+    const rawCat = (db.categories || []).find((c) => c.id === rawCourse.categoryId);
+    const cat = rawCat && i18n() ? i18n().localizeCategory(rawCat) : rawCat;
+    const coverUrl = getCoursePopupCoverUrl(rawCourse, course);
+    const s = db.siteSettings || {};
+
+    renderPageBanner(
+      "course-detail-banner-slot",
+      {
+        titleTh: course.title,
+        titleEn: `${course.code} • ${cat ? cat.name : ""}`,
+        subtitle: course.legalRef || "",
+        imageUrl: coverUrl
+      },
+      `<span aria-hidden="true">›</span><a href="courses.html">หลักสูตรอบรม</a><span aria-hidden="true">›</span><span>${escapeHtml(course.code)}</span>`,
+      "รายละเอียดหลักสูตร"
+    );
+
+    const root = document.getElementById("course-detail-page-root");
+    if (!root) return;
+
+    const matchingSchedules = (db.schedules || [])
+      .filter((sch) => sch.courseId === rawCourse.id && sch.status !== "closed")
+      .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
+
+    const schedulesHtml = matchingSchedules.length
+      ? matchingSchedules
+          .slice(0, 4)
+          .map((sch) => {
+            const st = getScheduleStatusMeta(sch);
+            const disabled = sch.status === "full" || Number(sch.seatsLeft) <= 0;
+            return `
+              <div class="cd-sidebar-sch-row">
+                <div>
+                  <strong>${getIconSvg("calendar", 14)} ${escapeHtml(formatThaiDateRange(sch.startDate, sch.endDate))}</strong>
+                  <span>${getIconSvg("pin", 14)} ${escapeHtml(sch.province || sch.location || "-")}</span>
+                </div>
+                <button type="button" class="badge-action ${st.cls}" ${disabled ? "disabled" : ""} data-action="register-schedule" data-schedule-id="${escapeHtml(sch.id)}" data-course-id="${escapeHtml(rawCourse.id)}">
+                  ${escapeHtml(disabled ? t("schedule.statusFull") : st.label)}
+                </button>
+              </div>`;
+          })
+          .join("")
+      : `<p class="muted-sub">${escapeHtml(t("detail.noOpenRounds"))}</p>`;
+
+    const deliverables = (course.deliverables && course.deliverables.length)
+      ? course.deliverables
+      : ["วุฒิบัตรรับรองตามกฎหมาย / มาตรฐาน", "เอกสารประกอบการอบรมฉบับสมบูรณ์"];
+    const syllabus = (course.syllabus && course.syllabus.length)
+      ? course.syllabus
+      : ["กฎหมายและมาตรฐานที่เกี่ยวข้อง", "การประเมินอันตรายและควบคุมความเสี่ยง", "การฝึกปฏิบัติและกรณีศึกษา"];
+
+    const related = (db.courses || [])
+      .filter((c) => c.active !== false && c.id !== rawCourse.id)
+      .sort((a, b) => Number(b.categoryId === rawCourse.categoryId) - Number(a.categoryId === rawCourse.categoryId))
+      .slice(0, 4);
+
+    root.innerHTML = `
+      <div class="course-detail-layout">
+        <div class="course-detail-main">
+          <article class="cd-card">
+            <div class="cd-about-top">
+              <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(course.title)}" class="cd-about-photo">
+              <div>
+                <h2 class="cd-heading">${getIconSvg("helmet", 22)} เกี่ยวกับหลักสูตร</h2>
+                <p class="cd-summary-text">${escapeHtml(course.summary || "")}</p>
+              </div>
+            </div>
+            <div class="cd-meta-3col">
+              <div class="cd-meta-box">
+                <span class="cd-meta-icon" aria-hidden="true">${getIconSvg("clock", 22)}</span>
+                <div><small>ระยะเวลาการอบรม</small><strong>${escapeHtml(course.duration)}</strong></div>
+              </div>
+              <div class="cd-meta-box">
+                <span class="cd-meta-icon" aria-hidden="true">${getIconSvg("public", 22)}</span>
+                <div><small>รูปแบบการอบรม</small><strong>${escapeHtml((course.formats || ["Public", "In-House"]).join(" / "))}</strong></div>
+              </div>
+              <div class="cd-meta-box">
+                <span class="cd-meta-icon" aria-hidden="true">${getIconSvg("clipboard", 22)}</span>
+                <div><small>เอกสารที่ได้รับ</small><strong>วุฒิบัตรรับรอง</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="cd-card">
+            <h2 class="cd-heading">${getIconSvg("shield", 22)} สิ่งที่ผู้เข้าอบรมจะได้รับ / วัตถุประสงค์</h2>
+            <ul class="gold-check-list">
+              ${deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
+            </ul>
+          </article>
+
+          <article class="cd-card">
+            <h2 class="cd-heading">${getIconSvg("book", 22)} หัวข้อการอบรม (เนื้อหาหลัก)</h2>
+            <div class="cd-syllabus-grid">
+              <ol class="cd-numbered-list">
+                ${syllabus.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+              </ol>
+              <img src="assets/training-kpo.jpg" alt="การฝึกอบรมภาคทฤษฎีและปฏิบัติ" class="cd-syllabus-photo" loading="lazy">
+            </div>
+          </article>
+
+          <div class="cd-bottom-2col">
+            <article class="cd-card">
+              <h3 class="cd-heading">${getIconSvg("public", 20)} คุณสมบัติผู้เข้าอบรม</h3>
+              <p class="no-margin">${escapeHtml(course.targetAudience || "พนักงาน หัวหน้างาน และผู้ที่เกี่ยวข้องตามลักษณะงาน")}</p>
+            </article>
+            <article class="cd-card">
+              <h3 class="cd-heading">${getIconSvg("clipboard", 20)} กฎหมายและมาตรฐานที่เกี่ยวข้อง</h3>
+              <p class="no-margin">${escapeHtml(course.legalRef || "พระราชบัญญัติความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พ.ศ. 2554")}</p>
+            </article>
+          </div>
+        </div>
+
+        <aside class="course-detail-sidebar">
+          <div class="cd-sidebar-card">
+            <div class="cd-sidebar-gold-head">
+              ${getIconSvg("calendar", 18)}
+              <h3>กำหนดการอบรม (Public Training)</h3>
+            </div>
+            <div class="cd-sidebar-body">
+              ${schedulesHtml}
+              <a href="schedule.html" class="btn btn-outline-gold btn-sm btn-block" style="margin-top:0.85rem">ดูตารางอบรมทั้งหมด ›</a>
+            </div>
+          </div>
+
+          <div class="cd-sidebar-card cd-quote-card">
+            <h3>สอบถามค่าลงทะเบียน / ขอใบเสนอราคา</h3>
+            <p class="cd-price-line">Public: <strong>${Number(course.pricePublic || 0) > 0 ? `${formatMoney(course.pricePublic)} บาท/ท่าน` : "ติดต่อเจ้าหน้าที่"}</strong></p>
+            <p class="muted-sub" style="margin-bottom:0.85rem">${escapeHtml(course.priceInhouseNote || "In-House: ประเมินราคาตามจำนวนผู้เข้าอบรม")}</p>
+            <div class="cd-quote-actions">
+              <button type="button" class="btn btn-accent btn-block" data-action="register-course" data-course-id="${escapeHtml(rawCourse.id)}">ขอใบเสนอราคา</button>
+              <button type="button" class="btn btn-outline-gold btn-block" data-action="register-course" data-course-id="${escapeHtml(rawCourse.id)}">สมัครอบรม</button>
+            </div>
+            <div class="cd-sidebar-contacts">
+              <div><span class="cta-pill-icon cta-pill-icon--gold">${getIconSvg("phone", 14)}</span> โทรสอบถาม <strong>${escapeHtml(s.primaryPhone || "091-887-5136")}</strong></div>
+              <div><span class="cta-pill-icon cta-pill-icon--line">LINE</span> LINE Official <strong>${escapeHtml(s.lineId || "@theonesafety")}</strong></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="mockup-section-heading" style="margin-top:2.2rem">
+        <span class="heading-rule" aria-hidden="true"></span>
+        <h2>หลักสูตรที่เกี่ยวข้อง</h2>
+        <span class="heading-rule" aria-hidden="true"></span>
+      </div>
+      <div class="cd-related-grid">
+        ${related
+          .map((rcRaw) => {
+            const rc = i18n() ? i18n().localizeCourse(rcRaw) : rcRaw;
+            return `
+              <article class="home-popular-card">
+                <a href="course-detail.html?id=${escapeHtml(rcRaw.id)}" class="home-popular-img">
+                  <img src="${escapeHtml(getCoursePopupCoverUrl(rcRaw, rc))}" alt="${escapeHtml(rc.title)}" loading="lazy">
+                </a>
+                <div class="home-popular-body">
+                  <h3><a href="course-detail.html?id=${escapeHtml(rcRaw.id)}">${escapeHtml(rc.title)}</a></h3>
+                  <a href="course-detail.html?id=${escapeHtml(rcRaw.id)}" class="btn btn-outline-gold btn-sm">ดูรายละเอียด ›</a>
+                </div>
+              </article>`;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderServicesView(db) {
+    const s = db.siteSettings || {};
+    const banner = (s.pageBanners && s.pageBanners.services) || {
+      titleTh: "บริการฝึกอบรมสำหรับองค์กร",
+      titleEn: "Corporate Training Services",
+      subtitle: "บริการจัดฝึกอบรมด้านความปลอดภัย อาชีวอนามัย และระบบมาตรฐานแบบครบวงจร",
+      imageUrl: "assets/training-height.jpg"
+    };
+    renderPageBanner("services-banner-slot", banner, `<span aria-hidden="true">›</span><span>บริการองค์กร</span>`);
+
+    const root = document.getElementById("services-view-root");
+    if (!root) return;
+
+    const formatsHtml = (s.serviceFormats || [])
+      .map(
+        (svc) => `
+        <article class="service-format-card">
+          <div class="service-format-head">
+            <span class="service-format-icon" aria-hidden="true">${getIconSvg(svc.icon || "public", 30)}</span>
+            <div>
+              <h3>${escapeHtml(svc.title)}</h3>
+              <p>${escapeHtml(svc.subtitle)}</p>
+            </div>
+          </div>
+          <div class="service-format-photo">
+            <img src="${escapeHtml(resolveOptimizedAssetUrl(svc.imageUrl || "assets/training-classroom.jpg"))}" alt="${escapeHtml(svc.title)}" loading="lazy">
+          </div>
+          <ul class="gold-check-list">
+            ${(svc.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+          </ul>
+          <div class="service-format-foot">
+            ${
+              svc.targetView === "quote-inhouse"
+                ? `<button type="button" class="btn btn-outline-gold" data-action="open-inhouse-quote">${escapeHtml(svc.ctaText || "ขอใบเสนอราคา")} ›</button>`
+                : svc.targetView === "courses-online"
+                  ? `<button type="button" class="btn btn-outline-gold" data-action="goto-online-courses">${escapeHtml(svc.ctaText || "ดูหลักสูตรออนไลน์")} ›</button>`
+                  : `<a href="schedule.html" class="btn btn-outline-gold">${escapeHtml(svc.ctaText || "ดูตารางอบรม")} ›</a>`
+            }
+          </div>
+        </article>`
+      )
+      .join("");
+
+    const addServicesHtml = (s.additionalServices || [])
+      .map(
+        (item) => `
+        <li>
+          <span class="add-svc-icon" aria-hidden="true">${getIconSvg(item.icon || "clipboard", 20)}</span>
+          <span>${escapeHtml(item.text)}</span>
+        </li>`
+      )
+      .join("");
+
+    const advHtml = (s.serviceAdvantages || [])
+      .map(
+        (adv) => `
+        <div class="advantage-circle-item">
+          <span class="advantage-circle-icon" aria-hidden="true">${getIconSvg(adv.icon || "shield", 28)}</span>
+          <strong>${escapeHtml(adv.title)}</strong>
+          <small>${escapeHtml(adv.subtitle)}</small>
+        </div>`
+      )
+      .join("");
+
+    const processHtml = (s.serviceProcess || [])
+      .map(
+        (p, idx) => `
+        <div class="process-step-item">
+          <div class="process-step-circle" aria-hidden="true">${getIconSvg(idx === 0 ? "headset" : idx === 1 ? "clipboard" : idx === 2 ? "calendar" : idx === 3 ? "public" : idx === 4 ? "iso" : "shield", 26)}</div>
+          <div class="process-step-caption">
+            <span class="process-step-num">${escapeHtml(p.step || String(idx + 1))}</span>
+            <strong>${escapeHtml(p.title)}</strong>
+          </div>
+          ${p.subtitle ? `<small class="process-step-sub">${escapeHtml(p.subtitle)}</small>` : ""}
+        </div>`
+      )
+      .join("");
+
+    root.innerHTML = `
+      <div class="mockup-section-heading">
+        <span class="heading-rule" aria-hidden="true"></span>
+        <h2>รูปแบบบริการของเรา <span class="heading-en">(Our Services)</span></h2>
+        <span class="heading-rule" aria-hidden="true"></span>
+      </div>
+      <div class="services-3col-grid">${formatsHtml}</div>
+
+      <div class="services-split-grid">
+        <article class="about-info-card">
+          <div class="vm-head">
+            <span class="vm-icon" aria-hidden="true">${getIconSvg("special", 24)}</span>
+            <div><h3>บริการเพิ่มเติม</h3><small>Additional Services</small></div>
+          </div>
+          <ul class="additional-services-list">${addServicesHtml}</ul>
+        </article>
+        <article class="about-info-card">
+          <div class="vm-head">
+            <span class="vm-icon" aria-hidden="true">${getIconSvg("shield", 24)}</span>
+            <div><h3>จุดเด่นของบริการเรา</h3><small>Our Advantages</small></div>
+          </div>
+          <div class="advantages-4col">${advHtml}</div>
+        </article>
+      </div>
+
+      <article class="process-flow-card">
+        <div class="vm-head" style="margin-bottom:1.1rem">
+          <span class="vm-icon" aria-hidden="true">${getIconSvg("clipboard", 24)}</span>
+          <div><h3>ขั้นตอนการให้บริการ</h3><small>Service Process</small></div>
+        </div>
+        <div class="process-steps-row">${processHtml}</div>
+      </article>
+    `;
+  }
+
+  function renderProjectsView(db) {
+    const s = db.siteSettings || {};
+    const banner = (s.pageBanners && s.pageBanners.projects) || {
+      titleTh: "ผลงานและลูกค้าของเรา",
+      titleEn: "Our Projects & Clients",
+      subtitle: "ประสบการณ์การฝึกอบรมด้านความปลอดภัย อาชีวอนามัย และระบบมาตรฐาน",
+      imageUrl: "assets/training-classroom.jpg"
+    };
+    renderPageBanner("projects-banner-slot", banner, `<span aria-hidden="true">›</span><span>ผลงานและลูกค้าของเรา</span>`);
+
+    const root = document.getElementById("projects-view-root");
+    if (!root) return;
+
+    const statsHtml = (s.projectStats || [])
+      .map(
+        (st) => `
+        <div class="project-stat-item">
+          <span class="project-stat-icon" aria-hidden="true">${getIconSvg(st.icon === "nationwide" ? "pin" : st.icon === "iso" ? "iso" : "public", 30)}</span>
+          <div>
+            <strong>${escapeHtml(st.value)}</strong>
+            <span>${escapeHtml(st.label)}</span>
+          </div>
+        </div>`
+      )
+      .join("");
+
+    const projects = (db.projects || [])
+      .filter((p) => p.active !== false)
+      .slice()
+      .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+
+    const projectsHtml = projects
+      .map(
+        (p) => `
+        <article class="project-card">
+          <div class="project-card-media">
+            <img src="${escapeHtml(resolveOptimizedAssetUrl(p.imageUrl || "assets/training-classroom.jpg"))}" alt="${escapeHtml(p.title)}" loading="lazy" referrerpolicy="no-referrer">
+          </div>
+          <div class="project-card-foot">
+            <span class="project-card-icon" aria-hidden="true">${getIconSvg("helmet", 22)}</span>
+            <div>
+              <strong>${escapeHtml(p.title)}</strong>
+              ${(p.location || p.dateLabel) ? `<small>${escapeHtml([p.location, p.dateLabel].filter(Boolean).join(" • "))}</small>` : ""}
+            </div>
+          </div>
+        </article>`
+      )
+      .join("");
+
+    const clients = (db.clients || [])
+      .filter((c) => c.active !== false)
+      .slice()
+      .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+
+    const clientsHtml = clients
+      .map((c) =>
+        c.logoUrl
+          ? `<div class="client-logo-card"><img src="${escapeHtml(c.logoUrl)}" alt="${escapeHtml(c.name)}" loading="lazy" referrerpolicy="no-referrer"><span>${escapeHtml(c.name)}</span></div>`
+          : `<div class="client-logo-card client-logo-card--sector"><strong>${escapeHtml(c.name)}</strong><small>${escapeHtml(c.sector || "")}</small></div>`
+      )
+      .join("");
+
+    const testimonials = (db.testimonials || [])
+      .filter((tItem) => tItem.active !== false)
+      .slice()
+      .sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
+
+    const testimonialsHtml = testimonials
+      .map((item) => {
+        const stars = "★".repeat(Math.min(5, Math.max(1, Number(item.rating || 5))));
+        return `
+          <article class="testimonial-card">
+            <div class="testimonial-photo">
+              <img src="${escapeHtml(resolveOptimizedAssetUrl(item.imageUrl || "assets/training-classroom.jpg"))}" alt="${escapeHtml(item.companyType || "")}" loading="lazy">
+            </div>
+            <div class="testimonial-body">
+              <p class="testimonial-quote">“${escapeHtml(item.quote)}”</p>
+              <strong class="testimonial-author">${escapeHtml(item.authorRole || "")}</strong>
+              <small class="testimonial-company">${escapeHtml(item.companyType || "")}</small>
+              <div class="testimonial-stars" aria-label="${Number(item.rating || 5)} จาก 5 ดาว">${stars}</div>
+            </div>
+          </article>`;
+      })
+      .join("");
+
+    root.innerHTML = `
+      <div class="project-stats-bar">${statsHtml}</div>
+
+      <div class="mockup-section-heading">
+        <span class="heading-rule" aria-hidden="true"></span>
+        <h2>ตัวอย่างผลงานการฝึกอบรม</h2>
+        <span class="heading-rule" aria-hidden="true"></span>
+      </div>
+      <div class="projects-3x2-grid">${projectsHtml}</div>
+      <div class="projects-more-row">
+        <button type="button" class="btn btn-outline-gold btn-sm" data-action="open-gallery-lightbox" data-slide-index="0">ดูภาพบรรยากาศทั้งหมด ›</button>
+      </div>
+
+      <div class="mockup-section-heading">
+        <span class="heading-rule" aria-hidden="true"></span>
+        <h2>กลุ่มอุตสาหกรรมและองค์กรที่ไว้วางใจ</h2>
+        <span class="heading-rule" aria-hidden="true"></span>
+      </div>
+      <div class="clients-strip-grid">${clientsHtml}</div>
+
+      <div class="mockup-section-heading">
+        <span class="heading-rule" aria-hidden="true"></span>
+        <h2>เสียงจากลูกค้า</h2>
+        <span class="heading-rule" aria-hidden="true"></span>
+      </div>
+      <div class="testimonials-3col-grid">${testimonialsHtml}</div>
+    `;
+  }
+
+  function renderContactView(db) {
+    const s = db.siteSettings || {};
+    const banner = (s.pageBanners && s.pageBanners.contact) || {
+      titleTh: "ติดต่อเรา",
+      titleEn: "Contact Us",
+      subtitle: "สอบถามข้อมูลหลักสูตร ขอใบเสนอราคา หรือปรึกษาการจัดอบรมสำหรับองค์กร ทีมงานยินดีให้บริการ",
+      imageUrl: "assets/contact-helmet.jpg"
+    };
+    renderPageBanner("contact-banner-slot", banner, `<span aria-hidden="true">›</span><span>ติดต่อเรา</span>`);
+
+    const infoCard = document.getElementById("contact-info-card");
+    if (infoCard) {
+      const fbUrl = sanitizeExternalUrl(s.facebookUrl);
+      const ytUrl = sanitizeExternalUrl(s.youtubeUrl);
+      infoCard.innerHTML = `
+        <div class="contact-card-head">
+          <span class="contact-card-icon" aria-hidden="true">${getIconSvg("inhouse", 24)}</span>
+          <div><h2>ข้อมูลการติดต่อ</h2></div>
+        </div>
+        <ul class="contact-detail-list">
+          <li>
+            <span class="contact-item-badge contact-item-badge--gold">${getIconSvg("pin", 18)}</span>
+            <div>
+              <strong>${escapeHtml(s.companyFullNameTh || "บริษัท เดอะ วัน เซฟตี้ เทรนนิ่ง จำกัด")}</strong>
+              <small>${escapeHtml(s.companyFullNameEn || "THE ONE SAFETY TRAINING CO., LTD.")}</small>
+              <p>${escapeHtml(s.address || "")}</p>
+            </div>
+          </li>
+          <li>
+            <span class="contact-item-badge contact-item-badge--gold">${getIconSvg("phone", 18)}</span>
+            <div>
+              <strong>โทรศัพท์</strong>
+              <p>Public: <a href="tel:${escapeHtml(String(s.primaryPhone || "").replace(/[^0-9+]/g, ""))}">${escapeHtml(s.primaryPhone || "")}</a> • In-House: <a href="tel:${escapeHtml(String(s.inhousePhone || "").replace(/[^0-9+]/g, ""))}">${escapeHtml(s.inhousePhone || "")}</a>${s.irataPhone ? ` • IRATA: ${escapeHtml(s.irataPhone)}` : ""}</p>
+            </div>
+          </li>
+          <li>
+            <span class="contact-item-badge contact-item-badge--gold">${getIconSvg("mail", 18)}</span>
+            <div>
+              <strong>อีเมล</strong>
+              <p><a href="mailto:${escapeHtml(s.email || "")}">${escapeHtml(s.email || "")}</a></p>
+            </div>
+          </li>
+          <li>
+            <span class="contact-item-badge contact-item-badge--line">LINE</span>
+            <div>
+              <strong>LINE Official</strong>
+              <p>${escapeHtml(s.lineId || "@theonesafety")}</p>
+            </div>
+          </li>
+          ${
+            fbUrl
+              ? `<li>
+                   <span class="contact-item-badge contact-item-badge--fb">f</span>
+                   <div>
+                     <strong>Facebook</strong>
+                     <p><a href="${escapeHtml(fbUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.facebookLabel || "THE ONE Safety Training")}</a></p>
+                   </div>
+                 </li>`
+              : ""
+          }
+          ${
+            ytUrl
+              ? `<li>
+                   <span class="contact-item-badge contact-item-badge--yt">▶</span>
+                   <div>
+                     <strong>YouTube</strong>
+                     <p><a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer">THE ONE Safety Channel</a></p>
+                   </div>
+                 </li>`
+              : ""
+          }
+        </ul>
+      `;
+    }
+
+    const courseSelect = document.getElementById("cnt-course");
+    if (courseSelect) {
+      const activeCourses = (db.courses || []).filter((c) => c.active !== false);
+      courseSelect.innerHTML = `<option value="">กรุณาเลือกหลักสูตร</option>` +
+        activeCourses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)}</option>`).join("");
+    }
+
+    const locHours = document.getElementById("contact-location-hours-grid");
+    if (locHours) {
+      const mapUrl = sanitizeExternalUrl(s.mapUrl) || `https://maps.google.com/?q=${encodeURIComponent(s.address || "THE ONE SAFETY TRAINING")}`;
+      locHours.innerHTML = `
+        <article class="contact-bottom-card">
+          <div class="contact-card-head">
+            <span class="contact-card-icon" aria-hidden="true">${getIconSvg("pin", 22)}</span>
+            <div><h3>ที่ตั้งบริษัท</h3></div>
+          </div>
+          <div class="contact-map-preview">
+            <div class="contact-map-pin-badge">
+              <span class="map-pin-dot" aria-hidden="true">${getIconSvg("pin", 20)}</span>
+              <div>
+                <strong>${escapeHtml(s.brandName || "THE ONE")} ${escapeHtml(s.brandSubtitle || "SAFETY TRAINING")}</strong>
+                <small>${escapeHtml(s.address || "")}</small>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:0.85rem;text-align:center">
+            <a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-gold btn-sm">ดูแผนที่ / เส้นทาง ›</a>
+          </div>
+        </article>
+
+        <article class="contact-bottom-card contact-hours-card">
+          <div class="contact-hours-copy">
+            <div class="contact-card-head">
+              <span class="contact-card-icon" aria-hidden="true">${getIconSvg("clock", 22)}</span>
+              <div><h3>เวลาทำการ</h3></div>
+            </div>
+            <ul class="contact-hours-list">
+              <li><span class="contact-item-badge contact-item-badge--gold">${getIconSvg("calendar", 16)}</span><div><strong>เวลาทำการปกติ</strong><p>${escapeHtml(s.officeHoursWeekday || "วันจันทร์ – วันศุกร์ เวลา 08:30 – 17:30 น.")}</p></div></li>
+              <li><span class="contact-item-badge contact-item-badge--gold">${getIconSvg("calendar", 16)}</span><div><strong>วันหยุด</strong><p>${escapeHtml(s.officeHoursWeekend || "หยุดวันเสาร์ – วันอาทิตย์ และวันหยุดนักขัตฤกษ์")}</p></div></li>
+            </ul>
+          </div>
+          <div class="contact-hours-photo">
+            <img src="assets/office-building.jpg" alt="อาคารศูนย์ฝึกอบรม THE ONE SAFETY TRAINING" loading="lazy">
+          </div>
+        </article>
+      `;
+    }
+  }
+
+  function renderKnowledgeView(db, state) {
+    const s = db.siteSettings || {};
+    const banner = (s.pageBanners && s.pageBanners.knowledge) || {
+      titleTh: "คลังความรู้ความปลอดภัย",
+      titleEn: "Safety Knowledge Hub",
+      subtitle: "เครื่องมือประเมินความสอดคล้องกฎหมายโรงงาน คลังค้นหากฎหมาย และทีมวิทยากรผู้ทรงคุณวุฒิ",
+      imageUrl: "assets/training-kpo.jpg"
+    };
+    const sub = state.knowledgeTab || "assessment";
+    const subLabels = {
+      assessment: "ประเมินกฎหมายโรงงาน",
+      laws: "ค้นหากฎหมายความปลอดภัย",
+      instructors: "ทีมวิทยากรผู้ทรงคุณวุฒิ"
+    };
+    renderPageBanner(
+      "knowledge-banner-slot",
+      banner,
+      `<span aria-hidden="true">›</span><span>คลังความรู้</span><span aria-hidden="true">›</span><span>${escapeHtml(subLabels[sub] || "")}</span>`
+    );
+
+    document.querySelectorAll("[data-knowledge-tab]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.knowledgeTab === sub);
+    });
+    document.querySelectorAll("[data-knowledge-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.knowledgePanel !== sub;
+    });
+  }
+
+  function switchView(db, state, viewName, options) {
+    const valid = ["home", "about", "courses", "course-detail", "schedule", "services", "projects", "contact", "knowledge"];
+    const target = valid.includes(viewName) ? viewName : "home";
+    state.currentView = target;
+
+    if (options && options.courseId) state.selectedCourseId = options.courseId;
+    if (options && options.knowledgeTab) state.knowledgeTab = options.knowledgeTab;
+
+    document.querySelectorAll(".app-view").forEach((el) => {
+      const isMatch = el.dataset.view === target;
+      el.hidden = !isMatch;
+      el.classList.toggle("is-active", isMatch);
+    });
+
+    const activeNavTarget = target === "course-detail" ? "courses" : (target === "projects" ? "about" : target);
+    document.querySelectorAll("#primary-nav a.nav-link[data-route]").forEach((link) => {
+      link.classList.toggle("is-active", link.dataset.route === activeNavTarget);
+    });
+
+    if (target === "course-detail") renderCourseDetailView(db, state);
+    if (target === "knowledge") renderKnowledgeView(db, state);
+
+    if (!options || options.scroll !== false) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
   window.TheOneSafetyUI = {
     escapeHtml,
     formatMoney,
@@ -1838,17 +2801,38 @@
     openDialog,
     closeDialog,
     showToast,
+    switchView,
     renderAll(db, state) {
+      const page = document.body.dataset.page || "home";
       renderSiteChrome(db, state);
-      renderTrainingGallery(db, state);
-      renderFeaturedCoursesCarousel(db, state);
-      renderCategoryTabs(db, state);
-      renderCourseGrid(db, state);
-      renderSchedules(db, state);
-      renderQuizFactors(db, state);
-      renderAssessmentResults(db, state);
-      renderLawsSection(db, state);
-      renderInstructorsSection(db, state);
+      renderSharedCtaBanner(db);
+      if (page === "home") {
+        renderTrainingGallery(db, state);
+        renderHomeView(db);
+      } else if (page === "about") {
+        renderAboutView(db);
+      } else if (page === "courses") {
+        renderCoursesView(db, state);
+        renderFeaturedCoursesCarousel(db, state);
+        renderCategoryTabs(db, state);
+        renderCourseGrid(db, state);
+      } else if (page === "course-detail") {
+        renderCourseDetailView(db, state);
+      } else if (page === "schedule") {
+        renderSchedules(db, state);
+      } else if (page === "services") {
+        renderServicesView(db);
+      } else if (page === "projects") {
+        renderProjectsView(db);
+      } else if (page === "contact") {
+        renderContactView(db);
+      } else if (page === "knowledge") {
+        renderQuizFactors(db, state);
+        renderAssessmentResults(db, state);
+        renderLawsSection(db, state);
+        renderInstructorsSection(db, state);
+        renderKnowledgeView(db, state);
+      }
     },
     getActiveGallerySlides,
     renderTrainingGallery,

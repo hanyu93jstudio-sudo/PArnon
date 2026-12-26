@@ -93,7 +93,7 @@
             <div class="nav-dropdown-menu" role="menu">
               <a href="${href("courses.html")}" role="menuitem">หมวดหมู่หลักสูตรอบรม</a>
               <a href="${href("courses.html#catalog")}" role="menuitem">ดูหลักสูตรทั้งหมด</a>
-              <a href="${href("courses/")}" role="menuitem">หน้าแยกทุกหลักสูตร (SEO)</a>
+              <a href="${href("courses/")}" role="menuitem">รวมหลักสูตรทั้งหมด (สารบัญ)</a>
             </div>
           </div>
           <a href="${href("schedule.html")}" class="nav-link ${isActive("schedule")}" data-menu-key="schedule" data-i18n="nav.schedule">ตารางอบรม</a>

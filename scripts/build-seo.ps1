@@ -348,7 +348,8 @@ foreach ($c in $courses) {
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>$(Esc $c.title) ($(Esc $c.code)) | THE ONE — SAFETY TRAINING</title>
   <meta name="description" content="$(Esc $metaDesc)">
   <meta name="robots" content="index, follow">
@@ -567,7 +568,8 @@ $dirHtml = @"
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>หลักสูตรอบรมความปลอดภัยในการทำงานทั้งหมด ($($courses.Count) หลักสูตร) | THE ONE — SAFETY TRAINING</title>
   <meta name="description" content="รวมหลักสูตรอบรมความปลอดภัยในการทำงานตามกฎหมาย จป.หัวหน้างาน จป.บริหาร จป.เทคนิค คปอ. งานบนที่สูง IRATA ที่อับอากาศ ดับเพลิง ไฟฟ้า ปั้นจั่น หม้อไอน้ำ โฟล์คลิฟท์ สารเคมี และพนักงานใหม่">
   <meta name="robots" content="index, follow">

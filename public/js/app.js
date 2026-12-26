@@ -361,9 +361,25 @@
     const navToggle = document.getElementById("mobile-nav-toggle");
     const primaryNav = document.getElementById("primary-nav");
     if (navToggle && primaryNav) {
-      navToggle.addEventListener("click", () => {
+      const closeMobileNav = () => {
+        primaryNav.classList.remove("is-open");
+        navToggle.setAttribute("aria-expanded", "false");
+      };
+      navToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
         const open = primaryNav.classList.toggle("is-open");
         navToggle.setAttribute("aria-expanded", String(open));
+      });
+      primaryNav.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) closeMobileNav();
+      });
+      document.addEventListener("click", (e) => {
+        if (primaryNav.classList.contains("is-open") && !primaryNav.contains(e.target) && !navToggle.contains(e.target)) {
+          closeMobileNav();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && primaryNav.classList.contains("is-open")) closeMobileNav();
       });
     }
 

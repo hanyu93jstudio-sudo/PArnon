@@ -236,6 +236,10 @@
     if (footerLogoImg) {
       footerLogoImg.src = logoSrc;
     }
+    const watermarkLogoImg = document.getElementById("site-watermark-img");
+    if (watermarkLogoImg) {
+      watermarkLogoImg.src = logoSrc;
+    }
 
     const licenses = Array.isArray(rawSettings.licenses)
       ? rawSettings.licenses.filter((l) => l && (l.number || l.label))

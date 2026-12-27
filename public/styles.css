@@ -1726,7 +1726,7 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
 }
 
 .section-alt {
-  background: var(--color-surface);
+  background: rgba(255, 255, 255, 0.72);
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
 }
@@ -8529,5 +8529,43 @@ dialog.modal .modal-body,
   }
   .site-footer {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Subtle Centered Brand Logo Watermark */
+.site-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.site-watermark img {
+  width: min(520px, 76vw);
+  max-width: none;
+  height: auto;
+  opacity: 0.065;
+  mix-blend-mode: multiply;
+  filter: saturate(0.85);
+  transform: translateY(16px);
+  display: block;
+}
+
+main,
+.site-footer,
+.announcement-bar {
+  position: relative;
+  z-index: 1;
+}
+
+@media print {
+  .site-watermark {
+    display: none !important;
   }
 }

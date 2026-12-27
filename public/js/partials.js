@@ -13,6 +13,10 @@
   }
 
   const HEADER_HTML = `
+  <div class="site-watermark" aria-hidden="true">
+    <img id="site-watermark-img" src="${href("assets/the-one-logo.jpg?v=20261226c")}" alt="" loading="eager" decoding="async">
+  </div>
+
   <div id="admin-session-bar" class="admin-session-bar" hidden>
     <div class="container admin-session-inner">
       <div class="admin-session-status">

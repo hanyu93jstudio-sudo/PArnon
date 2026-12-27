@@ -1849,7 +1849,7 @@
           <div class="form-row">
             <div class="form-group">
               <label for="ins-name">ชื่อ-นามสกุล / ตำแหน่งเรียก <span class="req">*</span></label>
-              <input id="ins-name" name="name" type="text" required placeholder="เช่น อาจารย์อรรถพล สุขสวัสดิ์" value="${escapeHtml(editingIns ? editingIns.name : "")}">
+              <input id="ins-name" name="name" type="text" required placeholder="เช่น ชื่อ-นามสกุล วิทยากร" value="${escapeHtml(editingIns ? editingIns.name : "")}">
             </div>
             <div class="form-group">
               <label for="ins-title">ตำแหน่ง / ความเชี่ยวชาญหลัก <span class="req">*</span></label>

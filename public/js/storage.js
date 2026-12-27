@@ -69,6 +69,11 @@
       ? raw.testimonials
       : (Array.isArray(base.testimonials) ? base.testimonials : []);
     merged.contactMessages = Array.isArray(raw && raw.contactMessages) ? raw.contactMessages : [];
+    const MOCK_INSTRUCTOR_RECORDS = {
+      "ins-01": "อาจารย์อรรถพล สุขสวัสดิ์",
+      "ins-02": "อาจารย์ธนากร วัฒนไพศาล",
+      "ins-03": "อาจารย์ปิยะพงษ์ เจริญกิจ"
+    };
     const useSeedInstructors =
       !raw ||
       !Array.isArray(raw.instructors) ||
@@ -76,16 +81,21 @@
     merged.instructors = (useSeedInstructors
       ? (Array.isArray(base.instructors) ? base.instructors : [])
       : raw.instructors
-    ).map((ins) => {
-      if (!ins || typeof ins !== "object") return ins;
-      return Object.assign({}, ins, {
-        certifications: Array.isArray(ins.certifications) ? ins.certifications : [],
-        courseIds: Array.isArray(ins.courseIds) ? ins.courseIds : [],
-        customSections: Array.isArray(ins.customSections)
-          ? ins.customSections.filter((s) => s && (String(s.title || "").trim() || String(s.content || "").trim()))
-          : []
+    )
+      .filter((ins) => {
+        if (!ins || typeof ins !== "object") return false;
+        const mockName = MOCK_INSTRUCTOR_RECORDS[ins.id];
+        return !(mockName && String(ins.name || "").trim() === mockName);
+      })
+      .map((ins) => {
+        return Object.assign({}, ins, {
+          certifications: Array.isArray(ins.certifications) ? ins.certifications : [],
+          courseIds: Array.isArray(ins.courseIds) ? ins.courseIds : [],
+          customSections: Array.isArray(ins.customSections)
+            ? ins.customSections.filter((s) => s && (String(s.title || "").trim() || String(s.content || "").trim()))
+            : []
+        });
       });
-    });
     merged.trainingGallery = Array.isArray(raw && raw.trainingGallery)
       ? raw.trainingGallery
       : (Array.isArray(base.trainingGallery) ? base.trainingGallery : []);

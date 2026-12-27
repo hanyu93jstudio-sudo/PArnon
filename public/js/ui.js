@@ -1101,10 +1101,15 @@
     countEl.textContent = t("instructors.foundCount", { n: filtered.length });
 
     if (filtered.length === 0) {
-      grid.innerHTML = `
+      grid.innerHTML = q
+        ? `
         <div class="empty-state">
           <p>${escapeHtml(t("instructors.empty"))}</p>
           <button type="button" class="btn btn-outline btn-sm" data-action="reset-instructor-filters">${escapeHtml(t("instructors.resetFilter"))}</button>
+        </div>`
+        : `
+        <div class="empty-state">
+          <p>${escapeHtml(t("instructors.noData"))}</p>
         </div>`;
       return;
     }

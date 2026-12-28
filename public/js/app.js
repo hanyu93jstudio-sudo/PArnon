@@ -141,9 +141,10 @@
       if (otpInput) otpInput.required = isGas;
       if (phoneInput) phoneInput.required = !isGas;
       if (hintEl) {
+        const i18n = window.TheOneSafetyI18n;
         hintEl.textContent = isGas
-          ? "กรอกอีเมลแล้วกด 'ขอรหัส OTP' ระบบจะส่งรหัส 6 หลักไปยังอีเมลของท่าน"
-          : "กรอกอีเมลและเบอร์โทรศัพท์ที่ลงทะเบียนไว้เพื่อยืนยันตัวตนและตั้งรหัสผ่านใหม่";
+          ? (i18n ? i18n.t("auth.forgotHintGas") : "กรอกอีเมลแล้วกด 'ขอรหัส OTP' ระบบจะส่งรหัส 6 หลักไปยังอีเมลของท่าน")
+          : (i18n ? i18n.t("auth.forgotHintLocal") : "กรอกอีเมลและเบอร์โทรศัพท์ที่ลงทะเบียนไว้เพื่อยืนยันตัวตนและตั้งรหัสผ่านใหม่");
       }
     }
   }
@@ -504,9 +505,9 @@
           const res = await window.TheOneSafetyStorage.addContactMessage(state.db, entry);
           state.db = res.db;
           e.target.reset();
-          showToast("ส่งข้อความเรียบร้อยแล้ว เจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุด");
+          showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.contactSent") : "ส่งข้อความเรียบร้อยแล้ว เจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุด");
         } catch (err) {
-          showToast(err.message || "ส่งข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
+          showToast(err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.contactFailed") : "ส่งข้อความไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"), "error");
         }
       });
     }
@@ -533,7 +534,7 @@
       if (!state.currentUser) {
         renderAssessmentResults(state.db, state);
         openMemberAuthModal("register", "unlock-assessment");
-        showToast("กรุณาสมัครสมาชิกหรือเข้าสู่ระบบเพื่อดูผลประเมินฉบับเต็ม");
+        showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.quizNeedAuth") : "กรุณาสมัครสมาชิกหรือเข้าสู่ระบบเพื่อดูผลประเมินฉบับเต็ม");
         return;
       }
       try {
@@ -541,9 +542,9 @@
         renderAssessmentResults(state.db, state);
         const resPanel = document.getElementById("assessment-results-panel");
         if (resPanel) resPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        showToast("วิเคราะห์ผลและบันทึกประวัติให้บริษัทของท่านเรียบร้อยแล้ว");
+        showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.quizSaved") : "วิเคราะห์ผลและบันทึกประวัติให้บริษัทของท่านเรียบร้อยแล้ว");
       } catch (err) {
-        showToast(err.message || "บันทึกผลประเมินไม่สำเร็จ", "error");
+        showToast(err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.quizSaveFailed") : "บันทึกผลประเมินไม่สำเร็จ"), "error");
       }
     });
     onEl("quiz-reset-btn", "click", () => {
@@ -617,7 +618,7 @@
             if (fbInput) fbInput.focus();
           }, 80);
         } else {
-          showToast("กำลังอัปเดตลิงก์เพจ Facebook เร็วๆ นี้");
+          showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.fbSoon") : "กำลังอัปเดตลิงก์เพจ Facebook เร็วๆ นี้");
         }
       } else if (action === "open-member-auth") {
         openMemberAuthModal(trigger.dataset.mode || "register", trigger.dataset.after || null);
@@ -680,7 +681,7 @@
         state.currentUser = null;
         state.isAdmin = false;
         renderAll(state.db, state);
-        showToast("ออกจากระบบเรียบร้อยแล้ว");
+        showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.loggedOut") : "ออกจากระบบเรียบร้อยแล้ว");
       } else if (action === "open-course-popup") {
         openCoursePromoPopup(state.db, state);
       } else if (action === "carousel-prev" || action === "carousel-next") {
@@ -748,7 +749,7 @@
         e.preventDefault();
         const lineId = (state.db.siteSettings && state.db.siteSettings.lineId) || "@theonesafety";
         try { await navigator.clipboard.writeText(lineId); } catch (_e) {}
-        showToast(`คัดลอก LINE ID: ${lineId} เรียบร้อยแล้ว`);
+        showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.lineCopied", { lineId }) : `คัดลอก LINE ID: ${lineId} เรียบร้อยแล้ว`);
       } else if (action === "schedule-page") {
         state.schedulePage = Math.max(1, Number(trigger.dataset.page || 1));
         renderAll(state.db, state);
@@ -887,7 +888,7 @@
         });
         e.target.reset();
         await handleAuthSuccess(result);
-        showToast("สมัครสมาชิกสำเร็จ! ปลดล็อกผลการประเมินเรียบร้อยแล้ว");
+        showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.authRegSuccess") : "สมัครสมาชิกสำเร็จ! ปลดล็อกผลการประเมินเรียบร้อยแล้ว");
       } catch (err) {
         if (errEl) {
           errEl.textContent = err.message || "สมัครสมาชิกไม่สำเร็จ";
@@ -905,7 +906,7 @@
         const result = await window.TheOneSafetyStorage.loginUser(state.db, fd.get("identifier"), fd.get("password"));
         e.target.reset();
         await handleAuthSuccess(result);
-        showToast("เข้าสู่ระบบเรียบร้อยแล้ว");
+        showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.authLoginSuccess") : "เข้าสู่ระบบเรียบร้อยแล้ว");
       } catch (err) {
         if (errEl) {
           errEl.textContent = err.message || "เข้าสู่ระบบไม่สำเร็จ";
@@ -1050,9 +1051,9 @@
         if (!ref) return;
         try {
           await navigator.clipboard.writeText(ref);
-          showToast(`คัดลอกรหัสอ้างอิง ${ref} แล้ว`);
+          showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.refCopied", { ref }) : `คัดลอกรหัสอ้างอิง ${ref} แล้ว`);
         } catch (_err) {
-          showToast(`รหัสอ้างอิง: ${ref}`);
+          showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.refCopied", { ref }) : `รหัสอ้างอิง: ${ref}`);
         }
       });
     }
@@ -1109,9 +1110,9 @@
         e.target.reset();
         closeDialog("registration-dialog");
         openBookingReceiptModal(state.db, (result && result.entry) || entry, result && result.notifications);
-        showToast("ส่งข้อมูลการลงทะเบียนเรียบร้อยแล้ว เจ้าหน้าที่จะติดต่อกลับโดยเร็ว");
+        showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.regSubmitted") : "ส่งข้อมูลการลงทะเบียนเรียบร้อยแล้ว เจ้าหน้าที่จะติดต่อกลับโดยเร็ว");
       } catch (err) {
-        showToast(err.message || "ส่งข้อมูลการลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
+        showToast(err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.regFailed") : "ส่งข้อมูลการลงทะเบียนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"), "error");
       }
     });
 

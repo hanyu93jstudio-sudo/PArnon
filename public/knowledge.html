@@ -10,19 +10,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226b">
+  <link rel="stylesheet" href="styles.css?v=20261228a">
 </head>
 <body data-page="knowledge">
-  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+  <a class="skip-link" href="#main-content" data-i18n="nav.skipToContent">ข้ามไปยังเนื้อหาหลัก</a>
   <div id="site-header-slot"></div>
 
   <main id="main-content">
     <div id="knowledge-banner-slot"></div>
     <div class="container knowledge-subnav-wrap">
       <div class="knowledge-subnav" role="tablist" aria-label="หัวข้อคลังความรู้">
-        <button type="button" class="knowledge-tab is-active" data-knowledge-tab="assessment" data-menu-key="assessment">ประเมินกฎหมายโรงงาน</button>
-        <button type="button" class="knowledge-tab" data-knowledge-tab="laws" data-menu-key="laws">ค้นหากฎหมายความปลอดภัย</button>
-        <button type="button" class="knowledge-tab" data-knowledge-tab="instructors" data-menu-key="instructors">ทีมวิทยากรผู้ทรงคุณวุฒิ</button>
+        <button type="button" class="knowledge-tab is-active" data-knowledge-tab="assessment" data-menu-key="assessment" data-i18n="nav.assessment">ประเมินกฎหมายโรงงาน</button>
+        <button type="button" class="knowledge-tab" data-knowledge-tab="laws" data-menu-key="laws" data-i18n="nav.lawsFull">ค้นหากฎหมายความปลอดภัย</button>
+        <button type="button" class="knowledge-tab" data-knowledge-tab="instructors" data-menu-key="instructors" data-i18n="nav.instructorsFull">ทีมวิทยากรผู้ทรงคุณวุฒิ</button>
       </div>
     </div>
 
@@ -98,7 +98,7 @@
         <div class="filter-toolbar">
           <div class="search-box">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <label for="law-search-input" class="sr-only">ค้นหากฎหมายความปลอดภัย</label>
+            <label for="law-search-input" class="sr-only" data-i18n="nav.lawsFull">ค้นหากฎหมายความปลอดภัย</label>
             <input id="law-search-input" type="search" data-i18n-placeholder="laws.searchPlaceholder" placeholder="ค้นหาชื่อกฎหมาย ปี พ.ศ. หรือคำสำคัญ เช่น ปจ.1, คปอ., ที่อับอากาศ, แสง เสียง...">
           </div>
 
@@ -132,7 +132,7 @@
         <div class="filter-toolbar">
           <div class="search-box">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <label for="instructor-search-input" class="sr-only">ค้นหาประวัติผู้สอนหรือความเชี่ยวชาญ</label>
+            <label for="instructor-search-input" class="sr-only" data-i18n="instructors.searchPlaceholder">ค้นหาประวัติผู้สอนหรือความเชี่ยวชาญ</label>
             <input id="instructor-search-input" type="search" data-i18n-placeholder="instructors.searchPlaceholder" placeholder="ค้นหาชื่อวิทยากร ความเชี่ยวชาญ หรือหลักสูตรที่สอน...">
           </div>
         </div>
@@ -144,13 +144,13 @@
 
   <div id="site-footer-slot"></div>
 
-  <script src="js/config.js?v=20261226b" defer></script>
-  <script src="js/seed.js?v=20261226b" defer></script>
-  <script src="js/i18n.js?v=20261226b" defer></script>
-  <script src="js/storage.js?v=20261226b" defer></script>
-  <script src="js/partials.js?v=20261226b" defer></script>
-  <script src="js/ui.js?v=20261226b" defer></script>
-  <script src="js/admin.js?v=20261226b" defer></script>
-  <script src="js/app.js?v=20261226b" defer></script>
+  <script src="js/config.js?v=20261228a" defer></script>
+  <script src="js/seed.js?v=20261228a" defer></script>
+  <script src="js/i18n.js?v=20261228a" defer></script>
+  <script src="js/storage.js?v=20261228a" defer></script>
+  <script src="js/partials.js?v=20261228a" defer></script>
+  <script src="js/ui.js?v=20261228a" defer></script>
+  <script src="js/admin.js?v=20261228a" defer></script>
+  <script src="js/app.js?v=20261228a" defer></script>
 </body>
 </html>

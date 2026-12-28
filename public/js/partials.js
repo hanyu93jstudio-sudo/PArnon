@@ -21,14 +21,14 @@
     <div class="container admin-session-inner">
       <div class="admin-session-status">
         <span class="admin-dot" aria-hidden="true"></span>
-        <strong>โหมดผู้ดูแลระบบ (Admin Mode)</strong>
-        <span class="admin-session-hint">สามารถแก้ไขหลักสูตร ตารางอบรม ผลงาน ลูกค้า และข้อมูลหน้าเว็บได้ทันที</span>
+        <strong data-i18n="adminBar.title">โหมดผู้ดูแลระบบ (Admin Mode)</strong>
+        <span class="admin-session-hint" data-i18n="adminBar.hint">สามารถแก้ไขหลักสูตร ตารางอบรม ผลงาน ลูกค้า และข้อมูลหน้าเว็บได้ทันที</span>
       </div>
       <div class="admin-session-controls">
-        <button id="open-admin-console-btn" type="button" class="btn btn-sm btn-accent">จัดการข้อมูลทั้งหมด (Admin Console)</button>
-        <button id="quick-add-course-btn" type="button" class="btn btn-sm btn-outline-light">+ เพิ่มหลักสูตร</button>
-        <button id="quick-add-gallery-btn" type="button" class="btn btn-sm btn-outline-light">+ เพิ่มภาพสไลด์</button>
-        <button id="admin-logout-btn" type="button" class="btn btn-sm btn-ghost-light">ออกจากระบบ</button>
+        <button id="open-admin-console-btn" type="button" class="btn btn-sm btn-accent" data-i18n="adminBar.openConsole">จัดการข้อมูลทั้งหมด (Admin Console)</button>
+        <button id="quick-add-course-btn" type="button" class="btn btn-sm btn-outline-light" data-i18n="adminBar.addCourse">+ เพิ่มหลักสูตร</button>
+        <button id="quick-add-gallery-btn" type="button" class="btn btn-sm btn-outline-light" data-i18n="adminBar.addGallery">+ เพิ่มภาพสไลด์</button>
+        <button id="admin-logout-btn" type="button" class="btn btn-sm btn-ghost-light" data-i18n="adminBar.logout">ออกจากระบบ</button>
       </div>
     </div>
   </div>
@@ -87,17 +87,17 @@
           <div class="nav-dropdown" data-menu-key="about">
             <a href="${href("about.html")}" class="nav-link nav-dropdown-trigger ${isActive("about")}" data-i18n="nav.about">เกี่ยวกับเรา</a>
             <div class="nav-dropdown-menu" role="menu">
-              <a href="${href("about.html")}" role="menuitem">ข้อมูลบริษัท / เกี่ยวกับเรา</a>
-              <a href="${href("services.html")}" data-menu-key="services" role="menuitem">บริการฝึกอบรมสำหรับองค์กร</a>
-              <a href="${href("projects.html")}" data-menu-key="projects" role="menuitem">ผลงานและลูกค้าของเรา</a>
+              <a href="${href("about.html")}" data-i18n="nav.aboutCompany" role="menuitem">ข้อมูลบริษัท / เกี่ยวกับเรา</a>
+              <a href="${href("services.html")}" data-menu-key="services" data-i18n="nav.servicesFull" role="menuitem">บริการฝึกอบรมสำหรับองค์กร</a>
+              <a href="${href("projects.html")}" data-menu-key="projects" data-i18n="nav.projectsFull" role="menuitem">ผลงานและลูกค้าของเรา</a>
             </div>
           </div>
           <div class="nav-dropdown" data-menu-key="courses">
             <a href="${href("courses.html")}" class="nav-link nav-dropdown-trigger ${isActive("courses")}" data-i18n="nav.courses">หลักสูตรอบรม</a>
             <div class="nav-dropdown-menu" role="menu">
-              <a href="${href("courses.html")}" role="menuitem">หมวดหมู่หลักสูตรอบรม</a>
-              <a href="${href("courses.html#catalog")}" role="menuitem">ดูหลักสูตรทั้งหมด</a>
-              <a href="${href("courses/")}" role="menuitem">รวมหลักสูตรทั้งหมด (สารบัญ)</a>
+              <a href="${href("courses.html")}" data-i18n="nav.courseCategories" role="menuitem">หมวดหมู่หลักสูตรอบรม</a>
+              <a href="${href("courses.html#catalog")}" data-i18n="nav.allCourses" role="menuitem">ดูหลักสูตรทั้งหมด</a>
+              <a href="${href("courses/")}" data-i18n="nav.courseDirectory" role="menuitem">รวมหลักสูตรทั้งหมด (สารบัญ)</a>
             </div>
           </div>
           <a href="${href("schedule.html")}" class="nav-link ${isActive("schedule")}" data-menu-key="schedule" data-i18n="nav.schedule">ตารางอบรม</a>
@@ -105,8 +105,8 @@
             <a href="${href("knowledge.html")}" class="nav-link nav-dropdown-trigger ${isActive("knowledge")}" data-i18n="nav.knowledge">คลังความรู้</a>
             <div class="nav-dropdown-menu" role="menu">
               <a href="${href("knowledge.html#assessment")}" data-menu-key="assessment" data-i18n="nav.assessment" role="menuitem">ประเมินกฎหมายโรงงาน</a>
-              <a href="${href("knowledge.html#laws")}" data-menu-key="laws" data-i18n="nav.laws" role="menuitem">ค้นหากฎหมายความปลอดภัย</a>
-              <a href="${href("knowledge.html#instructors")}" data-menu-key="instructors" data-i18n="nav.instructors" role="menuitem">ทีมวิทยากรผู้ทรงคุณวุฒิ</a>
+              <a href="${href("knowledge.html#laws")}" data-menu-key="laws" data-i18n="nav.lawsFull" role="menuitem">ค้นหากฎหมายความปลอดภัย</a>
+              <a href="${href("knowledge.html#instructors")}" data-menu-key="instructors" data-i18n="nav.instructorsFull" role="menuitem">ทีมวิทยากรผู้ทรงคุณวุฒิ</a>
             </div>
           </div>
           <a href="${href("contact.html")}" class="nav-link ${isActive("contact")}" data-menu-key="contact" data-i18n="nav.contact">ติดต่อเรา</a>
@@ -147,34 +147,34 @@
       </div>
 
       <div class="footer-col">
-        <h4>เกี่ยวกับเรา</h4>
+        <h4 data-i18n="footer.aboutHeading">เกี่ยวกับเรา</h4>
         <ul class="footer-list">
-          <li><a href="${href("about.html")}">ข้อมูลบริษัท</a></li>
-          <li><a href="${href("about.html#vision")}">วิสัยทัศน์และพันธกิจ</a></li>
-          <li><a href="${href("about.html#standards")}">มาตรฐานและการรับรอง</a></li>
-          <li><a href="${href("services.html")}">บริการสำหรับองค์กร</a></li>
-          <li><a href="${href("projects.html")}">ผลงานและลูกค้าของเรา</a></li>
+          <li><a href="${href("about.html")}" data-i18n="footer.aboutCompany">ข้อมูลบริษัท</a></li>
+          <li><a href="${href("about.html#vision")}" data-i18n="footer.aboutVision">วิสัยทัศน์และพันธกิจ</a></li>
+          <li><a href="${href("about.html#standards")}" data-i18n="footer.aboutStandards">มาตรฐานและการรับรอง</a></li>
+          <li><a href="${href("services.html")}" data-i18n="footer.aboutServices">บริการสำหรับองค์กร</a></li>
+          <li><a href="${href("projects.html")}" data-i18n="footer.aboutProjects">ผลงานและลูกค้าของเรา</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h4>หลักสูตรอบรม</h4>
+        <h4 data-i18n="footer.coursesHeading">หลักสูตรอบรม</h4>
         <ul class="footer-list">
-          <li><a href="${href("course-detail.html?id=crs-jorpor-sup")}">จป. หัวหน้างาน</a></li>
-          <li><a href="${href("course-detail.html?id=crs-jorpor-mgmt")}">จป. บริหาร</a></li>
-          <li><a href="${href("course-detail.html?id=crs-kpo")}">คปอ.</a></li>
-          <li><a href="${href("course-detail.html?id=crs-wah-basic")}">ทำงานบนที่สูง / IRATA</a></li>
-          <li><a href="${href("courses.html")}">หลักสูตรอื่น ๆ (ทั้งหมด)</a></li>
+          <li><a href="${href("course-detail.html?id=crs-jorpor-sup")}" data-i18n="footer.courseSup">จป. หัวหน้างาน</a></li>
+          <li><a href="${href("course-detail.html?id=crs-jorpor-mgmt")}" data-i18n="footer.courseMgmt">จป. บริหาร</a></li>
+          <li><a href="${href("course-detail.html?id=crs-kpo")}" data-i18n="footer.courseKpo">คปอ.</a></li>
+          <li><a href="${href("course-detail.html?id=crs-wah-basic")}" data-i18n="footer.courseHeight">ทำงานบนที่สูง / IRATA</a></li>
+          <li><a href="${href("courses.html")}" data-i18n="footer.courseAll">หลักสูตรอื่น ๆ (ทั้งหมด)</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h4>คลังความรู้</h4>
+        <h4 data-i18n="footer.knowledgeHeading">คลังความรู้</h4>
         <ul class="footer-list">
-          <li><a href="${href("knowledge.html#assessment")}">ประเมินกฎหมายโรงงาน</a></li>
-          <li><a href="${href("knowledge.html#laws")}">กฎหมายและมาตรฐาน</a></li>
-          <li><a href="${href("knowledge.html#instructors")}">ทีมวิทยากรผู้ทรงคุณวุฒิ</a></li>
-          <li><a href="${href("schedule.html")}">ตารางอบรมประจำเดือน</a></li>
+          <li><a href="${href("knowledge.html#assessment")}" data-i18n="footer.knowledgeQuiz">ประเมินกฎหมายโรงงาน</a></li>
+          <li><a href="${href("knowledge.html#laws")}" data-i18n="footer.knowledgeLaws">กฎหมายและมาตรฐาน</a></li>
+          <li><a href="${href("knowledge.html#instructors")}" data-i18n="footer.knowledgeInstructors">ทีมวิทยากรผู้ทรงคุณวุฒิ</a></li>
+          <li><a href="${href("schedule.html")}" data-i18n="footer.knowledgeSchedule">ตารางอบรมประจำเดือน</a></li>
         </ul>
       </div>
 
@@ -183,7 +183,7 @@
         <ul class="footer-list footer-contact-list">
           <li>Public: <strong id="footer-phone-public">091-887-5136</strong></li>
           <li>In-House: <strong id="footer-phone-inhouse">083-939-9514</strong></li>
-          <li>IRATA / ที่สูง: <strong id="footer-phone-irata">082-838-9541</strong></li>
+          <li><span data-i18n="footer.irataLabel">IRATA / ที่สูง:</span> <strong id="footer-phone-irata">082-838-9541</strong></li>
           <li><span id="footer-email">contact@theonesafety.com</span></li>
           <li>LINE: <strong id="footer-line">@theonesafety</strong></li>
           <li id="footer-facebook-row" hidden>Facebook: <a id="footer-facebook-link" href="#" target="_blank" rel="noopener noreferrer" class="footer-social-link"></a></li>
@@ -247,7 +247,7 @@
 
   <dialog id="registration-dialog" class="modal" aria-labelledby="reg-dialog-title">
     <div class="modal-header">
-      <h2 id="reg-dialog-title" class="modal-title">สมัครอบรม / ขอใบเสนอราคา</h2>
+      <h2 id="reg-dialog-title" class="modal-title" data-i18n="reg.title">สมัครอบรม / ขอใบเสนอราคา</h2>
       <button type="button" class="icon-close-btn" data-close-dialog="registration-dialog" aria-label="ปิดหน้าต่าง">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
@@ -255,49 +255,49 @@
     <form id="registration-form" class="modal-body form-stack">
       <div class="form-row">
         <div class="form-group">
-          <label for="reg-type">รูปแบบที่สนใจ</label>
+          <label for="reg-type" data-i18n="reg.type">รูปแบบที่สนใจ</label>
           <select id="reg-type" name="type" required>
-            <option value="Public">Public Training (ส่งพนักงานเข้าอบรม)</option>
-            <option value="In-House">In-House Training (จัดอบรมภายในองค์กร)</option>
-            <option value="Online">Online / Zoom Training</option>
+            <option value="Public" data-i18n="reg.typePublic">Public Training (ส่งพนักงานเข้าอบรม)</option>
+            <option value="In-House" data-i18n="reg.typeInhouse">In-House Training (จัดอบรมภายในองค์กร)</option>
+            <option value="Online" data-i18n="reg.typeOnline">Online / Zoom Training</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="reg-seats">จำนวนผู้เข้าอบรม (ท่าน)</label>
+          <label for="reg-seats" data-i18n="reg.seats">จำนวนผู้เข้าอบรม (ท่าน)</label>
           <input id="reg-seats" name="seats" type="number" min="1" max="500" value="1" required>
         </div>
       </div>
       <div class="form-group">
-        <label for="reg-course">หลักสูตร</label>
+        <label for="reg-course" data-i18n="reg.course">หลักสูตร</label>
         <select id="reg-course" name="courseId" required></select>
       </div>
       <div id="reg-schedule-wrap" class="form-group">
-        <label for="reg-schedule">เลือกรอบอบรมที่ต้องการ (ถ้ามี)</label>
-        <select id="reg-schedule" name="scheduleId"><option value="">-- ยังไม่ระบุรอบ / ให้เจ้าหน้าที่แนะนำ --</option></select>
+        <label for="reg-schedule" data-i18n="reg.schedule">เลือกรอบอบรมที่ต้องการ (ถ้ามี)</label>
+        <select id="reg-schedule" name="scheduleId"><option value="" data-i18n="reg.scheduleNone">-- ยังไม่ระบุรอบ / ให้เจ้าหน้าที่แนะนำ --</option></select>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="reg-fullname">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
-          <input id="reg-fullname" name="fullName" type="text" required placeholder="เช่น คุณสมชาย ใจดี">
+          <label for="reg-fullname"><span data-i18n="reg.fullname">ชื่อ-นามสกุล ผู้ติดต่อ</span> <span class="req">*</span></label>
+          <input id="reg-fullname" name="fullName" type="text" required data-i18n-placeholder="reg.fullnamePlaceholder" placeholder="เช่น คุณสมชาย ใจดี">
         </div>
         <div class="form-group">
-          <label for="reg-company">ชื่อบริษัท / หน่วยงาน</label>
-          <input id="reg-company" name="company" type="text" placeholder="เช่น บริษัท ตัวอย่าง จำกัด">
+          <label for="reg-company" data-i18n="reg.company">ชื่อบริษัท / หน่วยงาน</label>
+          <input id="reg-company" name="company" type="text" data-i18n-placeholder="reg.companyPlaceholder" placeholder="เช่น บริษัท ตัวอย่าง จำกัด">
         </div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="reg-phone">เบอร์โทรศัพท์ติดต่อ <span class="req">*</span></label>
+          <label for="reg-phone"><span data-i18n="reg.phone">เบอร์โทรศัพท์ติดต่อ</span> <span class="req">*</span></label>
           <input id="reg-phone" name="phone" type="tel" required placeholder="08X-XXX-XXXX">
         </div>
         <div class="form-group">
-          <label for="reg-email">อีเมล</label>
+          <label for="reg-email" data-i18n="reg.email">อีเมล</label>
           <input id="reg-email" name="email" type="email" placeholder="name@company.co.th">
         </div>
       </div>
       <div class="form-group">
-        <label for="reg-notes">หมายเหตุเพิ่มเติม (เช่น วันที่สะดวก สถานที่ หรือข้อมูลออกใบกำกับภาษี)</label>
-        <textarea id="reg-notes" name="notes" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+        <label for="reg-notes" data-i18n="reg.notes">หมายเหตุเพิ่มเติม (เช่น วันที่สะดวก สถานที่ หรือข้อมูลออกใบกำกับภาษี)</label>
+        <textarea id="reg-notes" name="notes" rows="3" data-i18n-placeholder="reg.notesPlaceholder" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
       </div>
       <div class="modal-footer modal-footer-inline">
         <button type="button" class="btn btn-outline" data-close-dialog="registration-dialog" data-i18n="modal.cancel">ยกเลิก</button>
@@ -309,8 +309,8 @@
   <dialog id="booking-receipt-dialog" class="modal modal-lg" aria-labelledby="receipt-dialog-title">
     <div class="modal-header no-print">
       <div>
-        <h2 id="receipt-dialog-title" class="modal-title">สรุปใบยืนยันคำขอ &amp; ประมาณการค่าใช้จ่าย</h2>
-        <p class="muted-note">โปรดบันทึกรหัสอ้างอิงหรือสั่งพิมพ์เป็นเอกสารประกอบการขออนุมัติ</p>
+        <h2 id="receipt-dialog-title" class="modal-title" data-i18n="receipt.title">สรุปใบยืนยันคำขอ &amp; ประมาณการค่าใช้จ่าย</h2>
+        <p class="muted-note" data-i18n="receipt.subtitle">โปรดบันทึกรหัสอ้างอิงหรือสั่งพิมพ์เป็นเอกสารประกอบการขออนุมัติ</p>
       </div>
       <button type="button" class="icon-close-btn" data-close-dialog="booking-receipt-dialog" aria-label="ปิดหน้าต่าง">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -318,33 +318,33 @@
     </div>
     <div id="booking-receipt-body" class="modal-body"></div>
     <div class="modal-footer no-print">
-      <button type="button" class="btn btn-outline" id="copy-booking-ref-btn">คัดลอกรหัสอ้างอิง</button>
-      <button type="button" class="btn btn-navy" id="print-booking-receipt-btn">พิมพ์ใบยืนยัน / ใบเสนอราคาเบื้องต้น</button>
+      <button type="button" class="btn btn-outline" id="copy-booking-ref-btn" data-i18n="receipt.copyRef">คัดลอกรหัสอ้างอิง</button>
+      <button type="button" class="btn btn-navy" id="print-booking-receipt-btn" data-i18n="receipt.printBtn">พิมพ์ใบยืนยัน / ใบเสนอราคาเบื้องต้น</button>
       <button type="button" class="btn btn-accent" data-close-dialog="booking-receipt-dialog" data-i18n="modal.close">ปิดหน้าต่าง</button>
     </div>
   </dialog>
 
   <dialog id="admin-login-dialog" class="modal modal-sm" aria-labelledby="login-dialog-title">
     <div class="modal-header">
-      <h2 id="login-dialog-title" class="modal-title">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
+      <h2 id="login-dialog-title" class="modal-title" data-i18n="adminLogin.title">เข้าสู่ระบบผู้ดูแล (Admin)</h2>
       <button type="button" class="icon-close-btn" data-close-dialog="admin-login-dialog" aria-label="ปิดหน้าต่าง">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
     <form id="admin-login-form" class="modal-body form-stack">
-      <p class="helper-box">ค่าเริ่มต้นสำหรับทดสอบ: ชื่อผู้ใช้ <code>admin</code> / รหัสผ่าน <code>admin123</code></p>
+      <p class="helper-box" data-i18n="adminLogin.hint">ค่าเริ่มต้นสำหรับทดสอบ: ชื่อผู้ใช้ admin / รหัสผ่าน admin123</p>
       <div class="form-group">
-        <label for="login-username">ชื่อผู้ใช้</label>
+        <label for="login-username" data-i18n="adminLogin.username">ชื่อผู้ใช้</label>
         <input id="login-username" type="text" value="admin" required autocomplete="username">
       </div>
       <div class="form-group">
-        <label for="login-password">รหัสผ่าน</label>
-        <input id="login-password" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน">
+        <label for="login-password" data-i18n="adminLogin.password">รหัสผ่าน</label>
+        <input id="login-password" type="password" required autocomplete="current-password" data-i18n-placeholder="auth.loginPwPlaceholder" placeholder="กรอกรหัสผ่าน">
       </div>
       <p id="login-error" class="form-error" hidden></p>
       <div class="modal-footer modal-footer-inline">
-        <button type="button" class="btn btn-outline" data-close-dialog="admin-login-dialog">ยกเลิก</button>
-        <button type="submit" class="btn btn-navy">เข้าสู่ระบบ</button>
+        <button type="button" class="btn btn-outline" data-close-dialog="admin-login-dialog" data-i18n="modal.cancel">ยกเลิก</button>
+        <button type="submit" class="btn btn-navy" data-i18n="adminLogin.submit">เข้าสู่ระบบ</button>
       </div>
     </form>
   </dialog>
@@ -480,8 +480,8 @@
   <dialog id="member-auth-dialog" class="modal modal-sm" aria-labelledby="member-auth-title">
     <div class="modal-header">
       <div>
-        <h2 id="member-auth-title" class="modal-title">บัญชีสมาชิกสถานประกอบการ</h2>
-        <p class="muted-note">สมัครสมาชิกฟรีเพื่อดูผลประเมินกฎหมายฉบับเต็มและบันทึกประวัติของบริษัท</p>
+        <h2 id="member-auth-title" class="modal-title" data-i18n="auth.title">บัญชีสมาชิกสถานประกอบการ</h2>
+        <p class="muted-note" data-i18n="auth.subtitle">สมัครสมาชิกฟรีเพื่อดูผลประเมินกฎหมายฉบับเต็มและบันทึกประวัติของบริษัท</p>
       </div>
       <button type="button" class="icon-close-btn" data-close-dialog="member-auth-dialog" aria-label="ปิดหน้าต่าง">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -494,46 +494,46 @@
     </div>
     <form id="member-register-form" class="modal-body form-stack">
       <div class="form-group">
-        <label for="mem-reg-name">ชื่อ-นามสกุล ผู้ติดต่อ <span class="req">*</span></label>
-        <input id="mem-reg-name" name="fullName" type="text" required placeholder="เช่น คุณสมชาย ใจดี">
+        <label for="mem-reg-name"><span data-i18n="auth.fullname">ชื่อ-นามสกุล ผู้ติดต่อ</span> <span class="req">*</span></label>
+        <input id="mem-reg-name" name="fullName" type="text" required data-i18n-placeholder="reg.fullnamePlaceholder" placeholder="เช่น คุณสมชาย ใจดี">
       </div>
       <div class="form-group">
-        <label for="mem-reg-company">ชื่อบริษัท / โรงงาน / สถานประกอบการ <span class="req">*</span></label>
-        <input id="mem-reg-company" name="company" type="text" required placeholder="เช่น บริษัท ตัวอย่างอุตสาหกรรม จำกัด">
+        <label for="mem-reg-company"><span data-i18n="auth.company">ชื่อบริษัท / โรงงาน / สถานประกอบการ</span> <span class="req">*</span></label>
+        <input id="mem-reg-company" name="company" type="text" required data-i18n-placeholder="auth.companyPlaceholder" placeholder="เช่น บริษัท ตัวอย่างอุตสาหกรรม จำกัด">
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="mem-reg-phone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+          <label for="mem-reg-phone"><span data-i18n="auth.phone">เบอร์โทรศัพท์</span> <span class="req">*</span></label>
           <input id="mem-reg-phone" name="phone" type="tel" required placeholder="08X-XXX-XXXX">
         </div>
         <div class="form-group">
-          <label for="mem-reg-email">อีเมล (ใช้เข้าสู่ระบบ) <span class="req">*</span></label>
+          <label for="mem-reg-email"><span data-i18n="auth.emailLogin">อีเมล (ใช้เข้าสู่ระบบ)</span> <span class="req">*</span></label>
           <input id="mem-reg-email" name="email" type="email" required placeholder="name@company.co.th">
         </div>
       </div>
       <div class="form-group">
-        <label for="mem-reg-password">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร) <span class="req">*</span></label>
-        <input id="mem-reg-password" name="password" type="password" minlength="6" required placeholder="ตั้งรหัสผ่าน">
+        <label for="mem-reg-password"><span data-i18n="auth.passwordMin">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</span> <span class="req">*</span></label>
+        <input id="mem-reg-password" name="password" type="password" minlength="6" required data-i18n-placeholder="auth.passwordPlaceholder" placeholder="ตั้งรหัสผ่าน">
       </div>
       <p id="mem-reg-error" class="form-error" hidden></p>
       <div class="modal-footer modal-footer-inline">
-        <button type="button" class="btn btn-outline" data-close-dialog="member-auth-dialog">ยกเลิก</button>
-        <button type="submit" class="btn btn-accent">สมัครสมาชิกและใช้งานทันที</button>
+        <button type="button" class="btn btn-outline" data-close-dialog="member-auth-dialog" data-i18n="modal.cancel">ยกเลิก</button>
+        <button type="submit" class="btn btn-accent" data-i18n="auth.submitRegister">สมัครสมาชิกและใช้งานทันที</button>
       </div>
     </form>
     <form id="member-login-form" class="modal-body form-stack" hidden>
       <div class="form-group">
-        <label for="mem-login-id">อีเมล หรือ เบอร์โทรศัพท์ <span class="req">*</span></label>
+        <label for="mem-login-id"><span data-i18n="auth.identifier">อีเมล หรือ เบอร์โทรศัพท์</span> <span class="req">*</span></label>
         <input id="mem-login-id" name="identifier" type="text" required placeholder="name@company.co.th">
       </div>
       <div class="form-group">
-        <label for="mem-login-password">รหัสผ่าน <span class="req">*</span></label>
-        <input id="mem-login-password" name="password" type="password" required placeholder="กรอกรหัสผ่าน">
+        <label for="mem-login-password"><span data-i18n="auth.password">รหัสผ่าน</span> <span class="req">*</span></label>
+        <input id="mem-login-password" name="password" type="password" required data-i18n-placeholder="auth.loginPwPlaceholder" placeholder="กรอกรหัสผ่าน">
       </div>
       <p id="mem-login-error" class="form-error" hidden></p>
       <div class="modal-footer modal-footer-inline">
-        <button type="button" class="btn btn-outline" data-close-dialog="member-auth-dialog">ยกเลิก</button>
-        <button type="submit" class="btn btn-navy">เข้าสู่ระบบ</button>
+        <button type="button" class="btn btn-outline" data-close-dialog="member-auth-dialog" data-i18n="modal.cancel">ยกเลิก</button>
+        <button type="submit" class="btn btn-navy" data-i18n="auth.submitLogin">เข้าสู่ระบบ</button>
       </div>
     </form>
     <form id="member-forgot-form" class="modal-body form-stack" hidden>
@@ -555,7 +555,7 @@
       </div>
       <div class="form-group">
         <label for="forgot-new-pw"><span data-i18n="auth.newPassword">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</span> <span class="req">*</span></label>
-        <input id="forgot-new-pw" name="newPassword" type="password" minlength="6" required placeholder="ตั้งรหัสผ่านใหม่">
+        <input id="forgot-new-pw" name="newPassword" type="password" minlength="6" required data-i18n-placeholder="auth.newPwPlaceholder" placeholder="ตั้งรหัสผ่านใหม่">
       </div>
       <p id="mem-forgot-error" class="form-error" hidden></p>
       <p id="mem-forgot-success" class="helper-box" hidden></p>
@@ -594,7 +594,7 @@
         <h2 id="course-popup-heading" class="modal-title" data-i18n="coursePopup.heading">เลือกหลักสูตรอบรมความปลอดภัยที่ต้องการ</h2>
       </div>
       <div class="inline-actions-compact">
-        <button id="course-popup-admin-btn" type="button" class="btn btn-outline btn-sm course-popup-admin-btn" data-action="open-courses-admin">⚙ จัดการคอร์ส</button>
+        <button id="course-popup-admin-btn" type="button" class="btn btn-outline btn-sm course-popup-admin-btn" data-action="open-courses-admin" data-i18n="coursePopup.adminBtn">⚙ จัดการคอร์ส</button>
         <button type="button" class="icon-close-btn" data-close-dialog="welcome-course-popup-dialog" aria-label="ปิดหน้าต่าง">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>

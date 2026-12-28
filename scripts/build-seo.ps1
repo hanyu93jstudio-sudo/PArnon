@@ -278,11 +278,11 @@ foreach ($c in $courses) {
   $courseRounds = $schedules | Where-Object { $_.courseId -eq $c.id -and $_.status -ne "closed" } | Sort-Object startDate
   $roundsHtml = if ($courseRounds.Count -gt 0) {
     $rows = ($courseRounds | ForEach-Object {
-      "<tr><td><strong>$(Esc $_.startDate) ถึง $(Esc $_.endDate)</strong></td><td>$(Esc $_.timeRange)</td><td>$(Esc $_.location) ($(Esc $_.province))</td><td>$(Esc $_.seatsLeft) ที่นั่ง</td><td><a class=`"btn btn-accent btn-sm`" href=`"../?register=$(Esc $c.id)`">จองรอบนี้</a></td></tr>"
+      "<tr><td><strong data-sch-dates=`"$(Esc $_.startDate)|$(Esc $_.endDate)`">$(Esc $_.startDate) ถึง $(Esc $_.endDate)</strong></td><td data-sch-time>$(Esc $_.timeRange)</td><td data-sch-loc data-sch-location=`"$(Esc $_.location)`" data-sch-province=`"$(Esc $_.province)`">$(Esc $_.location) ($(Esc $_.province))</td><td data-sch-seats=`"$(Esc $_.seatsLeft)`">$(Esc $_.seatsLeft) ที่นั่ง</td><td><a class=`"btn btn-accent btn-sm`" href=`"../?register=$(Esc $c.id)`" data-i18n=`"detail.bookRound`">จองรอบนี้</a></td></tr>"
     }) -join "`n"
-    "<div class=`"table-card`"><table class=`"schedule-table`"><thead><tr><th>วันที่อบรม</th><th>เวลา</th><th>สถานที่ฝึกอบรม</th><th>คงเหลือ</th><th>ดำเนินการ</th></tr></thead><tbody>$rows</tbody></table></div>"
+    "<div class=`"table-card`"><table class=`"schedule-table`"><thead><tr><th data-i18n=`"schedule.colDate`">วันที่อบรม</th><th data-i18n=`"schedule.colDuration`">เวลา</th><th data-i18n=`"schedule.colLocation`">สถานที่ฝึกอบรม</th><th data-i18n=`"schedule.colSeats`">คงเหลือ</th><th data-i18n=`"schedule.colAction`">ดำเนินการ</th></tr></thead><tbody>$rows</tbody></table></div>"
   } else {
-    "<p>เปิดรับสมัครทั้งรูปแบบ <strong>Public Training</strong> (รวมรุ่นประจำเดือน) และ <strong>In-House Training</strong> (จัดส่งวิทยากรอบรมถึงสถานประกอบการของท่านทั่วประเทศ) สอบถามรอบล่าสุดได้ที่โทร <a href=`"tel:$(Esc ($phone -replace '[^0-9+]',''))`"><strong>$(Esc $phone)</strong></a> หรือ LINE: <strong>$(Esc $lineId)</strong></p>"
+    "<p data-i18n=`"detail.noOpenRounds`">เปิดรับสมัครทั้งรูปแบบ Public Training (รวมรุ่นประจำเดือน) และ In-House Training (จัดส่งวิทยากรอบรมถึงสถานประกอบการของท่านทั่วประเทศ) สอบถามรอบล่าสุดได้ที่โทร $(Esc $phone) หรือ LINE: $(Esc $lineId)</p>"
   }
 
   $matchingInstructors = $instructors | Where-Object { $_.courseIds -contains $c.id }
@@ -297,7 +297,7 @@ foreach ($c in $courses) {
   }
   $relatedHtml = ($relatedCourses | ForEach-Object {
     $rSlug = Get-CourseSlug $_
-    "<li><a href=`"$rSlug.html`"><strong>$(Esc $_.code)</strong> — $(Esc $_.title)</a></li>"
+    "<li><a href=`"$rSlug.html`"><strong>$(Esc $_.code)</strong> — <span data-related-course-id=`"$(Esc $_.id)`">$(Esc $_.title)</span></a></li>"
   }) -join "`n            "
 
   $courseSchemaObj = [ordered]@{
@@ -343,6 +343,14 @@ foreach ($c in $courses) {
   }
   $courseSchemaJson = ($courseSchemaObj | ConvertTo-Json -Depth 10 -Compress)
 
+  $langSwitcherHtml = @'
+        <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-set-lang="th" aria-pressed="true"><span>TH</span></button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false"><span>EN</span></button>
+          <button type="button" class="lang-btn" data-set-lang="zh" aria-pressed="false"><span>中文</span></button>
+        </div>
+'@
+
   $coursePageHtml = @"
 <!DOCTYPE html>
 <html lang="th">
@@ -371,10 +379,10 @@ foreach ($c in $courses) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=20261226b">
+  <link rel="stylesheet" href="../styles.css?v=20261228a">
   <script type="application/ld+json">$courseSchemaJson</script>
 </head>
-<body>
+<body data-seo-page="course-detail" data-course-id="$(Esc $c.id)" data-category-id="$(Esc $c.categoryId)">
   <header class="site-header">
     <div class="container header-inner">
       <a href="../index.html" class="brand">
@@ -385,22 +393,25 @@ foreach ($c in $courses) {
         </span>
       </a>
       <nav class="main-nav" aria-label="เมนูหลัก">
-        <a href="../index.html">หน้าแรก</a>
-        <a href="../about.html">เกี่ยวกับเรา</a>
-        <a href="../courses.html">หลักสูตรอบรม</a>
-        <a href="../schedule.html">ตารางอบรม</a>
-        <a href="../knowledge.html">คลังความรู้</a>
-        <a href="../contact.html">ติดต่อเรา</a>
+        <a href="../index.html" data-i18n="nav.home">หน้าแรก</a>
+        <a href="../about.html" data-i18n="nav.about">เกี่ยวกับเรา</a>
+        <a href="../courses.html" data-i18n="nav.courses">หลักสูตรอบรม</a>
+        <a href="../schedule.html" data-i18n="nav.schedule">ตารางอบรม</a>
+        <a href="../knowledge.html" data-i18n="nav.knowledge">คลังความรู้</a>
+        <a href="../contact.html" data-i18n="nav.contact">ติดต่อเรา</a>
       </nav>
-      <a href="../index.html?register=$(Esc $c.id)" class="btn btn-accent">สมัครอบรมหลักสูตรนี้</a>
+      <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap">
+$langSwitcherHtml
+        <a href="../index.html?register=$(Esc $c.id)" class="btn btn-accent" data-i18n="nav.registerCta">สมัครอบรมหลักสูตรนี้</a>
+      </div>
     </div>
   </header>
 
   <main class="container course-page-shell">
     <nav class="course-breadcrumb" aria-label="Breadcrumb">
-      <a href="../">หน้าแรก</a>
+      <a href="../" data-i18n="nav.home">หน้าแรก</a>
       <span aria-hidden="true">/</span>
-      <a href="./">หลักสูตรอบรมทั้งหมด</a>
+      <a href="./" data-i18n="seoDir.allCourses">หลักสูตรอบรมทั้งหมด</a>
       <span aria-hidden="true">/</span>
       <span>$(Esc $c.code)</span>
     </nav>
@@ -409,14 +420,14 @@ foreach ($c in $courses) {
       <div>
         <div class="course-popup-pills">
           <span class="badge badge-gold-counter">$(Esc $c.code)</span>
-          <span class="badge badge-amber">$(Esc $catName)</span>
+          <span id="seo-cat-badge" class="badge badge-amber">$(Esc $catName)</span>
           <span class="course-popup-meta-pill">$(Esc $formatsText)</span>
         </div>
         <h1 class="course-page-h1">$(Esc $c.title)</h1>
         <p class="course-page-summary">$(Esc $c.summary)</p>
         <div class="course-page-cta-strip">
-          <a href="../?register=$(Esc $c.id)" class="btn btn-accent">สมัครอบรม / ขอใบเสนอราคาหลักสูตรนี้ →</a>
-          <a href="./" class="btn btn-outline course-popup-secondary-btn">ดูหลักสูตรทั้งหมด</a>
+          <a href="../?register=$(Esc $c.id)" class="btn btn-accent" data-i18n="modal.registerCourse">สมัครอบรม / ขอใบเสนอราคาหลักสูตรนี้ →</a>
+          <a href="./" class="btn btn-outline course-popup-secondary-btn" data-i18n="nav.allCourses">ดูหลักสูตรทั้งหมด</a>
         </div>
       </div>
       <div class="course-page-media">
@@ -425,32 +436,32 @@ foreach ($c in $courses) {
     </section>
 
     <section class="detail-info-cards" style="margin-bottom:1.5rem">
-      <div class="detail-info-box"><span>ระยะเวลาอบรม</span><strong>$(Esc $c.duration)</strong></div>
-      <div class="detail-info-box"><span>อัตราค่าอบรม (Public)</span><strong>$(Esc $priceText)</strong></div>
-      <div class="detail-info-box"><span>รูปแบบ In-House</span><strong>$(Esc $c.priceInhouseNote)</strong></div>
+      <div class="detail-info-box"><span data-i18n="detail.duration">ระยะเวลาอบรม</span><strong id="seo-duration">$(Esc $c.duration)</strong></div>
+      <div class="detail-info-box"><span data-i18n="detail.publicPrice">อัตราค่าอบรม (Public)</span><strong id="seo-price-public" data-price-public="$([int]$c.pricePublic)">$(Esc $priceText)</strong></div>
+      <div class="detail-info-box"><span data-i18n="detail.inhouseFormat">รูปแบบ In-House</span><strong id="seo-inhouse-note">$(Esc $c.priceInhouseNote)</strong></div>
     </section>
 
     <div class="course-page-grid">
       <article class="course-page-card">
-        <h2>หัวข้อการฝึกอบรม</h2>
-        <ul class="detail-list">
+        <h2 data-i18n="detail.syllabus">หัวข้อการฝึกอบรม</h2>
+        <ul id="seo-syllabus-list" class="detail-list">
           $syllabusListHtml
         </ul>
       </article>
       <article class="course-page-card">
-        <h2>สิ่งที่ผู้เข้าอบรมจะได้รับ</h2>
-        <ul class="detail-list">
+        <h2 data-i18n="detail.deliverables">สิ่งที่ผู้เข้าอบรมจะได้รับ</h2>
+        <ul id="seo-deliverables-list" class="detail-list">
           $delivListHtml
         </ul>
       </article>
       <article class="course-page-card">
-        <h2>กฎหมายและมาตรฐานอ้างอิง</h2>
-        <p>$(Esc $c.legalRef)</p>
-        <h2 style="margin-top:1rem">กลุ่มเป้าหมาย / ผู้ที่ต้องเข้าอบรม</h2>
-        <p>$(Esc $c.targetAudience)</p>
+        <h2 data-i18n="detail.legalRef">กฎหมายและมาตรฐานอ้างอิง</h2>
+        <p id="seo-legal-ref">$(Esc $c.legalRef)</p>
+        <h2 style="margin-top:1rem" data-i18n="detail.audience">กลุ่มเป้าหมาย / ผู้ที่ต้องเข้าอบรม</h2>
+        <p id="seo-target-audience">$(Esc $c.targetAudience)</p>
       </article>
       <article class="course-page-card">
-        <h2>ทีมวิทยากรผู้รับผิดชอบหลักสูตร</h2>
+        <h2 data-i18n="nav.instructorsFull">ทีมวิทยากรผู้รับผิดชอบหลักสูตร</h2>
         <ul class="detail-list">
           $instHtml
         </ul>
@@ -458,20 +469,20 @@ foreach ($c in $courses) {
     </div>
 
     <section class="course-page-card" style="margin-bottom:1.5rem">
-      <h2>ตารางรอบอบรมและการจองสิทธิ์</h2>
+      <h2 data-i18n="detail.openRounds">ตารางรอบอบรมและการจองสิทธิ์</h2>
       $roundsHtml
     </section>
 
     <section class="course-page-card" style="margin-bottom:1.5rem">
-      <h2>ความน่าเชื่อถือและใบอนุญาตศูนย์ฝึกอบรม</h2>
+      <h2 data-i18n="hero.licensesTitle">ความน่าเชื่อถือและใบอนุญาตศูนย์ฝึกอบรม</h2>
       <div class="hero-licenses-grid" style="margin-bottom:1rem">
         $licenseBadgesHtml
       </div>
-      <p class="no-margin">ค่าใช้จ่ายในการฝึกอบรมสามารถออกใบกำกับภาษีและนำไปลดหย่อนภาษีได้ 200% ตาม พ.ร.บ.ส่งเสริมการพัฒนาฝีมือแรงงาน</p>
+      <p id="seo-tax-note" class="no-margin">ค่าใช้จ่ายในการฝึกอบรมสามารถออกใบกำกับภาษีและนำไปลดหย่อนภาษีได้ 200% ตาม พ.ร.บ.ส่งเสริมการพัฒนาฝีมือแรงงาน</p>
     </section>
 
     <section class="course-page-card">
-      <h2>หลักสูตรที่เกี่ยวข้อง</h2>
+      <h2 data-i18n="detail.relatedCourses">หลักสูตรที่เกี่ยวข้อง</h2>
       <ul class="detail-list">
         $relatedHtml
       </ul>
@@ -482,25 +493,27 @@ foreach ($c in $courses) {
     <div class="container footer-grid">
       <div>
         <h3>THE ONE — SAFETY TRAINING</h3>
-        <p class="footer-text">$(Esc $address)</p>
+        <p id="seo-footer-address" class="footer-text">$(Esc $address)</p>
       </div>
       <div>
-        <h4>ติดต่อฝ่ายฝึกอบรม</h4>
+        <h4 data-i18n="footer.contactHeading">ติดต่อฝ่ายฝึกอบรม</h4>
         <ul class="footer-list">
-          <li>โทรศัพท์: <strong>$(Esc $phone)</strong></li>
+          <li><span data-i18n="utility.telPrefix">โทรศัพท์</span>: <strong>$(Esc $phone)</strong></li>
           <li>LINE Official: <strong>$(Esc $lineId)</strong></li>
-          <li>อีเมล: $(Esc $email)</li>
+          <li><span data-i18n="footer.emailLabel">อีเมล:</span> $(Esc $email)</li>
         </ul>
       </div>
       <div>
-        <h4>ลิงก์หลักสูตร</h4>
+        <h4 data-i18n="footer.coursesHeading">ลิงก์หลักสูตร</h4>
         <ul class="footer-list">
-          <li><a href="../" class="footer-social-link">กลับหน้าแรกเว็บไซต์</a></li>
-          <li><a href="./" class="footer-social-link">หน้ารวมหลักสูตรทั้งหมด</a></li>
+          <li><a href="../" class="footer-social-link" data-i18n="seoDir.backHome">กลับหน้าแรกเว็บไซต์</a></li>
+          <li><a href="./" class="footer-social-link" data-i18n="seoDir.allCourses">หน้ารวมหลักสูตรทั้งหมด</a></li>
         </ul>
       </div>
     </div>
   </footer>
+  <script src="../js/i18n.js?v=20261228a" defer></script>
+  <script src="../js/seo-i18n.js?v=20261228a" defer></script>
 </body>
 </html>
 "@
@@ -516,7 +529,7 @@ $dirCardsHtml = ($courses | ForEach-Object {
   $catName = if ($cat) { $cat.name } else { "หลักสูตรอบรมความปลอดภัย" }
   $priceText = if ([double]$c.pricePublic -gt 0) { "{0:N0} บาท/ท่าน" -f [double]$c.pricePublic } else { $c.priceInhouseNote }
   @"
-      <article class="course-card">
+      <article class="course-card" data-course-id="$(Esc $c.id)" data-category-id="$(Esc $c.categoryId)">
         <div class="course-card-media course-card-media--photo">
           <a href="$slug.html"><img src="../assets/$coverFile" alt="$(Esc $c.title)" width="1200" height="670" loading="lazy" decoding="async"></a>
         </div>
@@ -531,12 +544,12 @@ $dirCardsHtml = ($courses | ForEach-Object {
           <p class="course-card-summary">$(Esc $c.summary)</p>
           <div class="course-card-footer">
             <div class="course-meta-inline">
-              <div class="course-meta-pill"><span>ระยะเวลา</span><strong>$(Esc $c.duration)</strong></div>
-              <div class="course-meta-pill"><span>Public</span><strong>$(Esc $priceText)</strong></div>
+              <div class="course-meta-pill"><span data-i18n="courses.durationLabel">ระยะเวลา</span><strong data-course-duration>$(Esc $c.duration)</strong></div>
+              <div class="course-meta-pill"><span>Public</span><strong data-course-price data-price-public="$([int]$c.pricePublic)">$(Esc $priceText)</strong></div>
             </div>
             <div class="course-card-actions">
-              <a href="$slug.html" class="btn btn-outline btn-sm">อ่านรายละเอียด</a>
-              <a href="../?register=$(Esc $c.id)" class="btn btn-accent btn-sm">สมัครอบรม</a>
+              <a href="$slug.html" class="btn btn-outline btn-sm" data-i18n="courses.detailBtn">อ่านรายละเอียด</a>
+              <a href="../?register=$(Esc $c.id)" class="btn btn-accent btn-sm" data-i18n="courses.registerBtn">สมัครอบรม</a>
             </div>
           </div>
         </div>
@@ -586,10 +599,10 @@ $dirHtml = @"
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=20261226b">
+  <link rel="stylesheet" href="../styles.css?v=20261228a">
   <script type="application/ld+json">$dirSchemaJson</script>
 </head>
-<body>
+<body data-seo-page="course-dir">
   <header class="site-header">
     <div class="container header-inner">
       <a href="../index.html" class="brand">
@@ -600,29 +613,38 @@ $dirHtml = @"
         </span>
       </a>
       <nav class="main-nav" aria-label="เมนูหลัก">
-        <a href="../index.html">หน้าแรก</a>
-        <a href="../about.html">เกี่ยวกับเรา</a>
-        <a href="../courses.html">หลักสูตรอบรม</a>
-        <a href="../schedule.html">ตารางอบรม</a>
-        <a href="../knowledge.html">คลังความรู้</a>
-        <a href="../contact.html">ติดต่อเรา</a>
+        <a href="../index.html" data-i18n="nav.home">หน้าแรก</a>
+        <a href="../about.html" data-i18n="nav.about">เกี่ยวกับเรา</a>
+        <a href="../courses.html" data-i18n="nav.courses">หลักสูตรอบรม</a>
+        <a href="../schedule.html" data-i18n="nav.schedule">ตารางอบรม</a>
+        <a href="../knowledge.html" data-i18n="nav.knowledge">คลังความรู้</a>
+        <a href="../contact.html" data-i18n="nav.contact">ติดต่อเรา</a>
       </nav>
-      <a href="../index.html?register=$($courses[0].id)" class="btn btn-accent">สมัครอบรม / ขอใบเสนอราคา</a>
+      <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap">
+        <div id="lang-switcher" class="lang-switcher" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-set-lang="th" aria-pressed="true"><span>TH</span></button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false"><span>EN</span></button>
+          <button type="button" class="lang-btn" data-set-lang="zh" aria-pressed="false"><span>中文</span></button>
+        </div>
+        <a href="../index.html?register=$($courses[0].id)" class="btn btn-accent" data-i18n="modal.registerCourse">สมัครอบรม / ขอใบเสนอราคา</a>
+      </div>
     </div>
   </header>
 
   <main class="container course-page-shell">
     <nav class="course-breadcrumb" aria-label="Breadcrumb">
-      <a href="../">หน้าแรก</a>
+      <a href="../" data-i18n="nav.home">หน้าแรก</a>
       <span aria-hidden="true">/</span>
-      <span>หลักสูตรอบรมทั้งหมด ($($courses.Count) หลักสูตร)</span>
+      <span data-i18n="seoDir.allCourses">หลักสูตรอบรมทั้งหมด ($($courses.Count) หลักสูตร)</span>
     </nav>
-    <h1>หลักสูตรอบรมความปลอดภัยในการทำงานทั้งหมด</h1>
-    <p class="hero-description">รวมหลักสูตรมาตรฐานกรมสวัสดิการและคุ้มครองแรงงาน (ใบอนุญาต 1301-03-2569-0154, 1302-03-2569-0148) และมาตรฐาน ISO 9001:2015 กดเลือกแต่ละหลักสูตรเพื่อดูรายละเอียดครบถ้วนและ URL เฉพาะหลักสูตร</p>
+    <h1 data-i18n="seoDir.title">หลักสูตรอบรมความปลอดภัยในการทำงานทั้งหมด</h1>
+    <p class="hero-description" data-i18n="seoDir.subtitle">รวมหลักสูตรมาตรฐานกรมสวัสดิการและคุ้มครองแรงงาน (ใบอนุญาต 1301-03-2569-0154, 1302-03-2569-0148) และมาตรฐาน ISO 9001:2015 กดเลือกแต่ละหลักสูตรเพื่อดูรายละเอียดครบถ้วนและ URL เฉพาะหลักสูตร</p>
     <div class="course-directory-grid">
       $dirCardsHtml
     </div>
   </main>
+  <script src="../js/i18n.js?v=20261228a" defer></script>
+  <script src="../js/seo-i18n.js?v=20261228a" defer></script>
 </body>
 </html>
 "@

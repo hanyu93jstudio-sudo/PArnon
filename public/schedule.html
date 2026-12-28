@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226b">
+  <link rel="stylesheet" href="styles.css?v=20261228a">
 </head>
 <body data-page="schedule">
-  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+  <a class="skip-link" href="#main-content" data-i18n="nav.skipToContent">ข้ามไปยังเนื้อหาหลัก</a>
   <div id="site-header-slot"></div>
 
   <main id="main-content">
@@ -23,24 +23,24 @@
         <form id="schedule-search-form" class="schedule-search-card">
           <div class="schedule-search-title">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <h3>ค้นหาหลักสูตรอบรม</h3>
+            <h3 data-i18n="schedule.searchTitle">ค้นหาหลักสูตรอบรม</h3>
           </div>
           <div class="schedule-search-grid">
             <div class="schedule-filter-pill">
-              <label for="schedule-course-filter">เลือกหลักสูตร</label>
-              <select id="schedule-course-filter" class="select-input"><option value="ALL">ทั้งหมด</option></select>
+              <label for="schedule-course-filter" data-i18n="schedule.filterCourseLabel">เลือกหลักสูตร</label>
+              <select id="schedule-course-filter" class="select-input"><option value="ALL" data-i18n="schedule.allCourses">ทั้งหมด</option></select>
             </div>
             <div class="schedule-filter-pill">
-              <label for="schedule-month-filter">เลือกเดือน</label>
+              <label for="schedule-month-filter" data-i18n="schedule.filterMonthLabel">เลือกเดือน</label>
               <select id="schedule-month-filter" class="select-input"><option value="ALL" data-i18n="schedule.allMonths">ทั้งหมด</option></select>
             </div>
             <div class="schedule-filter-pill">
-              <label for="schedule-province-filter">เลือกสถานที่</label>
+              <label for="schedule-province-filter" data-i18n="schedule.filterLocationLabel">เลือกสถานที่</label>
               <select id="schedule-province-filter" class="select-input"><option value="ALL" data-i18n="schedule.allLocations">ทั้งหมด</option></select>
             </div>
             <button type="submit" class="btn btn-accent">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span>ค้นหา</span>
+              <span data-i18n="schedule.searchBtn">ค้นหา</span>
             </button>
           </div>
         </form>
@@ -51,10 +51,10 @@
             <h2 id="schedule-mode-heading" data-i18n="schedule.title">ตารางอบรม (Public Training)</h2>
           </div>
           <div id="schedule-format-tabs" class="schedule-format-tabs" role="tablist">
-            <button type="button" class="schedule-mode-tab is-active" data-sch-format="ALL">ทั้งหมด</button>
-            <button type="button" class="schedule-mode-tab" data-sch-format="Public">อบรมทั่วไป (Public)</button>
-            <button type="button" class="schedule-mode-tab" data-sch-format="In-House">อบรมในองค์กร (In-House)</button>
-            <button type="button" class="schedule-mode-tab" data-sch-format="Online">อบรมออนไลน์ (Online)</button>
+            <button type="button" class="schedule-mode-tab is-active" data-sch-format="ALL" data-i18n="schedule.tabAll">ทั้งหมด</button>
+            <button type="button" class="schedule-mode-tab" data-sch-format="Public" data-i18n="schedule.tabPublic">อบรมทั่วไป (Public)</button>
+            <button type="button" class="schedule-mode-tab" data-sch-format="In-House" data-i18n="schedule.tabInhouse">อบรมในองค์กร (In-House)</button>
+            <button type="button" class="schedule-mode-tab" data-sch-format="Online" data-i18n="schedule.tabOnline">อบรมออนไลน์ (Online)</button>
           </div>
         </div>
 
@@ -62,11 +62,11 @@
           <table class="schedule-table">
             <thead>
               <tr>
-                <th>ลำดับ</th>
+                <th data-i18n="schedule.colNo">ลำดับ</th>
                 <th data-i18n="schedule.colCourse">หลักสูตรอบรม</th>
-                <th>ระยะเวลา</th>
+                <th data-i18n="schedule.colDuration">ระยะเวลา</th>
                 <th data-i18n="schedule.colDate">วันที่อบรม</th>
-                <th>รูปแบบ</th>
+                <th data-i18n="schedule.colFormat">รูปแบบ</th>
                 <th data-i18n="schedule.colLocation">สถานที่</th>
                 <th data-i18n="schedule.colStatus">สถานะ</th>
                 <th data-i18n="schedule.colAction">ดำเนินการ</th>
@@ -156,18 +156,18 @@
             <div id="schedule-pagination" class="pagination-bar"></div>
             <button type="button" class="btn btn-outline-gold btn-sm no-print" data-action="print-schedule">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>พิมพ์ / ดาวน์โหลดตารางอบรม (PDF)</span>
+              <span data-i18n="schedule.printPdf">พิมพ์ / ดาวน์โหลดตารางอบรม (PDF)</span>
             </button>
           </div>
         </div>
 
         <div class="schedule-formats-band">
           <div class="schedule-formats-copy">
-            <h3>รูปแบบการอบรมของเรา</h3>
+            <h3 data-i18n="schedule.formatsBandTitle">รูปแบบการอบรมของเรา</h3>
             <div class="schedule-formats-3col">
-              <div class="mini-format-item"><strong>Public Training</strong><span>อบรมตามตาราง เปิดรับสมัครทั่วไป</span></div>
-              <div class="mini-format-item"><strong>In-House Training</strong><span>จัดอบรมภายในองค์กร ตามความต้องการ</span></div>
-              <div class="mini-format-item"><strong>Online Training</strong><span>อบรมผ่านระบบออนไลน์ ได้ทุกที่</span></div>
+              <div class="mini-format-item"><strong>Public Training</strong><span data-i18n="schedule.formatPublicDesc">อบรมตามตาราง เปิดรับสมัครทั่วไป</span></div>
+              <div class="mini-format-item"><strong>In-House Training</strong><span data-i18n="schedule.formatInhouseDesc">จัดอบรมภายในองค์กร ตามความต้องการ</span></div>
+              <div class="mini-format-item"><strong>Online Training</strong><span data-i18n="schedule.formatOnlineDesc">อบรมผ่านระบบออนไลน์ ได้ทุกที่</span></div>
             </div>
           </div>
           <div class="schedule-formats-photo">
@@ -184,13 +184,13 @@
 
   <div id="site-footer-slot"></div>
 
-  <script src="js/config.js?v=20261226b" defer></script>
-  <script src="js/seed.js?v=20261226b" defer></script>
-  <script src="js/i18n.js?v=20261226b" defer></script>
-  <script src="js/storage.js?v=20261226b" defer></script>
-  <script src="js/partials.js?v=20261226b" defer></script>
-  <script src="js/ui.js?v=20261226b" defer></script>
-  <script src="js/admin.js?v=20261226b" defer></script>
-  <script src="js/app.js?v=20261226b" defer></script>
+  <script src="js/config.js?v=20261228a" defer></script>
+  <script src="js/seed.js?v=20261228a" defer></script>
+  <script src="js/i18n.js?v=20261228a" defer></script>
+  <script src="js/storage.js?v=20261228a" defer></script>
+  <script src="js/partials.js?v=20261228a" defer></script>
+  <script src="js/ui.js?v=20261228a" defer></script>
+  <script src="js/admin.js?v=20261228a" defer></script>
+  <script src="js/app.js?v=20261228a" defer></script>
 </body>
 </html>

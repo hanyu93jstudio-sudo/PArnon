@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226b">
+  <link rel="stylesheet" href="styles.css?v=20261228a">
 </head>
 <body data-page="courses">
-  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+  <a class="skip-link" href="#main-content" data-i18n="nav.skipToContent">ข้ามไปยังเนื้อหาหลัก</a>
   <div id="site-header-slot"></div>
 
   <main id="main-content">
@@ -22,7 +22,7 @@
       <div class="container">
         <div class="mockup-section-heading">
           <span class="heading-rule" aria-hidden="true"></span>
-          <h2>หมวดหมู่หลักสูตรอบรม</h2>
+          <h2 data-i18n="courses.categoriesHeading">หมวดหมู่หลักสูตรอบรม</h2>
           <span class="heading-rule" aria-hidden="true"></span>
         </div>
         <div id="course-categories-grid" class="course-categories-grid"></div>
@@ -30,7 +30,7 @@
         <div id="featured-carousel-section" class="featured-carousel-box">
           <div class="mockup-section-heading">
             <span class="heading-rule" aria-hidden="true"></span>
-            <h2>หลักสูตรอบรมที่ได้รับความนิยม</h2>
+            <h2 data-i18n="courses.popularHeading">หลักสูตรอบรมที่ได้รับความนิยม</h2>
             <span class="heading-rule" aria-hidden="true"></span>
           </div>
           <div class="featured-carousel-arrows-row">
@@ -46,11 +46,11 @@
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
             </span>
             <div>
-              <h3>ดูหลักสูตรทั้งหมด</h3>
-              <p>พร้อมรายละเอียดเนื้อหา ระยะเวลา กฎหมายอ้างอิง และใบรับรอง</p>
+              <h3 data-i18n="courses.viewAllBannerTitle">ดูหลักสูตรทั้งหมด</h3>
+              <p data-i18n="courses.viewAllBannerSub">พร้อมรายละเอียดเนื้อหา ระยะเวลา กฎหมายอ้างอิง และใบรับรอง</p>
             </div>
           </div>
-          <button type="button" class="btn btn-accent" data-action="scroll-full-catalog">ดูหลักสูตรทั้งหมด →</button>
+          <button type="button" class="btn btn-accent" data-action="scroll-full-catalog" data-i18n="courses.viewAllBannerBtn">ดูหลักสูตรทั้งหมด →</button>
         </div>
 
         <div id="courses-catalog-wrap" class="courses-catalog-wrap">
@@ -62,7 +62,7 @@
               </div>
             </div>
             <div class="catalog-controls-right">
-              <button type="button" class="btn btn-outline btn-sm" data-action="open-course-popup">🎬 สไลด์แนะนำคอร์ส</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="open-course-popup" data-i18n="courses.popupPromoBtn">🎬 สไลด์แนะนำคอร์ส</button>
               <span id="course-result-count" class="result-count"></span>
             </div>
           </div>
@@ -72,7 +72,7 @@
           <div class="filter-toolbar">
             <div class="search-box">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <label for="catalog-search-input" class="sr-only">กรองหลักสูตรตามคำค้น</label>
+              <label for="catalog-search-input" class="sr-only" data-i18n="courses.searchPlaceholder">กรองหลักสูตรตามคำค้น</label>
               <input id="catalog-search-input" type="search" data-i18n-placeholder="courses.searchPlaceholder" placeholder="กรองชื่อหลักสูตร รหัส หรือกฎหมาย...">
             </div>
 
@@ -363,13 +363,13 @@
 
   <div id="site-footer-slot"></div>
 
-  <script src="js/config.js?v=20261226b" defer></script>
-  <script src="js/seed.js?v=20261226b" defer></script>
-  <script src="js/i18n.js?v=20261226b" defer></script>
-  <script src="js/storage.js?v=20261226b" defer></script>
-  <script src="js/partials.js?v=20261226b" defer></script>
-  <script src="js/ui.js?v=20261226b" defer></script>
-  <script src="js/admin.js?v=20261226b" defer></script>
-  <script src="js/app.js?v=20261226b" defer></script>
+  <script src="js/config.js?v=20261228a" defer></script>
+  <script src="js/seed.js?v=20261228a" defer></script>
+  <script src="js/i18n.js?v=20261228a" defer></script>
+  <script src="js/storage.js?v=20261228a" defer></script>
+  <script src="js/partials.js?v=20261228a" defer></script>
+  <script src="js/ui.js?v=20261228a" defer></script>
+  <script src="js/admin.js?v=20261228a" defer></script>
+  <script src="js/app.js?v=20261228a" defer></script>
 </body>
 </html>

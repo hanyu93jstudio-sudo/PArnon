@@ -526,6 +526,23 @@
       "coursePopup.viewAllSite": "เข้าสู่หน้าเว็บไซต์หลัก →",
       "coursePopup.adminBtn": "⚙ จัดการคอร์ส",
       "floating.fbDefault": "ติดตามเพจ Facebook",
+      "toast.assessmentLoaded": "โหลดผลประเมินย้อนหลังเรียบร้อยแล้ว",
+      "toast.authRegFailed": "สมัครสมาชิกไม่สำเร็จ",
+      "toast.authLoginFailed": "เข้าสู่ระบบไม่สำเร็จ",
+      "toast.otpEmailRequired": "กรุณากรอกอีเมลก่อนขอรหัส OTP",
+      "toast.otpSent": "ส่งรหัส OTP ไปยังอีเมลของท่านแล้ว",
+      "toast.otpSendFailed": "ไม่สามารถส่งรหัส OTP ได้",
+      "toast.resetPwSuccess": "ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว สามารถเข้าสู่ระบบได้ทันที",
+      "toast.resetPwFailed": "ตั้งรหัสผ่านใหม่ไม่สำเร็จ",
+      "toast.rosterAdded": "เพิ่มรายชื่อผู้เข้าอบรมเรียบร้อยแล้ว",
+      "toast.rosterFailed": "บันทึกรายชื่อไม่สำเร็จ",
+      "toast.profileUpdated": "อัปเดตข้อมูลสมาชิกเรียบร้อยแล้ว",
+      "toast.profileFailed": "อัปเดตข้อมูลไม่สำเร็จ",
+      "toast.pwChanged": "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว",
+      "toast.pwChangeFailed": "เปลี่ยนรหัสผ่านไม่สำเร็จ",
+      "gallery.selectSlideAria": "เลือกดูภาพสไลด์",
+      "coursePopup.prevAria": "หลักสูตรก่อนหน้า",
+      "coursePopup.nextAria": "หลักสูตรถัดไป",
 
       "instructors.eyebrow": "ทีมวิทยากรผู้เชี่ยวชาญขึ้นทะเบียนถูกต้องตามกฎหมาย",
       "instructors.title": "ประวัติผู้สอนและวิทยากรผู้ทรงคุณวุฒิ",
@@ -1062,6 +1079,23 @@
       "coursePopup.viewAllSite": "Enter Website →",
       "coursePopup.adminBtn": "⚙ Manage Courses",
       "floating.fbDefault": "Follow Facebook Page",
+      "toast.assessmentLoaded": "Loaded saved assessment results",
+      "toast.authRegFailed": "Registration failed",
+      "toast.authLoginFailed": "Sign in failed",
+      "toast.otpEmailRequired": "Please enter your email before requesting an OTP code",
+      "toast.otpSent": "OTP code has been sent to your email",
+      "toast.otpSendFailed": "Unable to send OTP code",
+      "toast.resetPwSuccess": "Password updated. You can now sign in.",
+      "toast.resetPwFailed": "Password reset failed",
+      "toast.rosterAdded": "Trainee added to roster",
+      "toast.rosterFailed": "Failed to save trainee entry",
+      "toast.profileUpdated": "Member profile updated",
+      "toast.profileFailed": "Failed to update profile",
+      "toast.pwChanged": "Password changed successfully",
+      "toast.pwChangeFailed": "Failed to change password",
+      "gallery.selectSlideAria": "Select training slide",
+      "coursePopup.prevAria": "Previous course",
+      "coursePopup.nextAria": "Next course",
 
       "instructors.eyebrow": "Officially Registered & Industry-Certified Trainers",
       "instructors.title": "Instructor & Trainer Profiles",
@@ -1598,6 +1632,23 @@
       "coursePopup.viewAllSite": "进入网站首页 →",
       "coursePopup.adminBtn": "⚙ 管理课程",
       "floating.fbDefault": "关注 Facebook 主页",
+      "toast.assessmentLoaded": "已载入历史合规评估结果",
+      "toast.authRegFailed": "注册失败",
+      "toast.authLoginFailed": "登录失败",
+      "toast.otpEmailRequired": "请先输入邮箱再获取 OTP 验证码",
+      "toast.otpSent": "OTP 验证码已发送至您的邮箱",
+      "toast.otpSendFailed": "无法发送 OTP 验证码",
+      "toast.resetPwSuccess": "新密码设置成功，现在可以立即登录",
+      "toast.resetPwFailed": "重置密码失败",
+      "toast.rosterAdded": "已成功添加参训人员名单",
+      "toast.rosterFailed": "保存参训人员失败",
+      "toast.profileUpdated": "会员资料已更新",
+      "toast.profileFailed": "更新资料失败",
+      "toast.pwChanged": "密码修改成功",
+      "toast.pwChangeFailed": "修改密码失败",
+      "gallery.selectSlideAria": "选择查看培训轮播图",
+      "coursePopup.prevAria": "上一门课程",
+      "coursePopup.nextAria": "下一门课程",
 
       "instructors.eyebrow": "依法注册认证的资深职业安全讲师团队",
       "instructors.title": "讲师团队与资历介绍",
@@ -2923,7 +2974,8 @@
       "อบรมออนไลน์ผ่านระบบ Zoom Live": "Live Online via Zoom",
       "ศูนย์ฝึกอบรม จ.ปทุมธานี": "Pathum Thani Training Center",
       "นิคมฯ จ.ชลบุรี": "Chonburi Industrial Estate",
-      "ศูนย์ฝึกอบรม ทียู โดม รังสิต": "TU Dome Rangsit Training Center"
+      "ศูนย์ฝึกอบรม ทียู โดม รังสิต": "TU Dome Rangsit Training Center",
+      "อบรมภายในองค์กร (In-House)": "On-Site Corporate Training (In-House)"
     },
     zh: {
       "ปทุมธานี": "巴吞他尼府",
@@ -2942,7 +2994,8 @@
       "อบรมออนไลน์ผ่านระบบ Zoom Live": "Zoom 实时在线直播授课",
       "ศูนย์ฝึกอบรม จ.ปทุมธานี": "巴吞他尼府培训中心",
       "นิคมฯ จ.ชลบุรี": "春武里府工业园区",
-      "ศูนย์ฝึกอบรม ทียู โดม รังสิต": "兰实 TU Dome 培训中心"
+      "ศูนย์ฝึกอบรม ทียู โดม รังสิต": "兰实 TU Dome 培训中心",
+      "อบรมภายในองค์กร (In-House)": "企业厂区内训（In-House）"
     }
   };
 
@@ -3415,9 +3468,46 @@
     });
   }
 
+  const GALLERY_IMAGE_TO_ID = {
+    "assets/training-height.jpg": "gal-1",
+    "assets/training-height.png": "gal-1",
+    "assets/training-fire.jpg": "gal-2",
+    "assets/training-fire.png": "gal-2",
+    "assets/training-classroom.jpg": "gal-3",
+    "assets/training-classroom.png": "gal-3",
+    "assets/training-real-jorpor-sup-group.jpg": "gal-4",
+    "assets/training-real-kpo-group-th.jpg": "gal-5",
+    "assets/training-real-health-law-bilingual.jpg": "gal-6",
+    "assets/training-real-crane-safety-class.jpg": "gal-7",
+    "assets/training-real-safety-personnel-bilingual.jpg": "gal-8",
+    "assets/training-real-kpo-group-bilingual.jpg": "gal-9",
+    "assets/training-real-kpo-classroom-bilingual.jpg": "gal-10"
+  };
+
+  const PROJECT_IMAGE_TO_ID = {
+    "assets/training-real-jorpor-sup-group.jpg": "prj-1",
+    "assets/training-classroom.jpg": "prj-1",
+    "assets/training-fire.jpg": "prj-2",
+    "assets/training-chemical.jpg": "prj-3",
+    "assets/training-online.jpg": "prj-4",
+    "assets/training-height.jpg": "prj-5",
+    "assets/training-real-kpo-group-th.jpg": "prj-6",
+    "assets/training-kpo.jpg": "prj-6"
+  };
+
+  function normalizeAssetKey(url) {
+    return String(url || "")
+      .trim()
+      .replace(/^(\.\.\/|\.\/)+/, "")
+      .replace(/\?.*$/, "")
+      .toLowerCase();
+  }
+
   function localizeGallerySlide(slide) {
     if (!slide || currentLang === "th") return slide;
-    const tr = GALLERY_TRANSLATIONS[currentLang] && GALLERY_TRANSLATIONS[currentLang][slide.id];
+    const dict = GALLERY_TRANSLATIONS[currentLang] || {};
+    const mappedId = GALLERY_IMAGE_TO_ID[normalizeAssetKey(slide.imageUrl)];
+    const tr = dict[slide.id] || (mappedId && dict[mappedId]);
     if (tr) return Object.assign({}, slide, tr);
     return Object.assign({}, slide, {
       dateLabel: localizeDateLabel(slide.dateLabel),
@@ -3427,7 +3517,9 @@
 
   function localizeProject(proj) {
     if (!proj || currentLang === "th") return proj;
-    const tr = PROJECT_TRANSLATIONS[currentLang] && PROJECT_TRANSLATIONS[currentLang][proj.id];
+    const dict = PROJECT_TRANSLATIONS[currentLang] || {};
+    const mappedId = PROJECT_IMAGE_TO_ID[normalizeAssetKey(proj.imageUrl)];
+    const tr = dict[proj.id] || (mappedId && dict[mappedId]);
     if (tr) return Object.assign({}, proj, tr);
     return Object.assign({}, proj, {
       dateLabel: localizeDateLabel(proj.dateLabel),

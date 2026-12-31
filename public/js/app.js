@@ -641,7 +641,7 @@
           closeDialog("member-portal-dialog");
           renderAll(state.db, state);
           if (resPanel) resPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          showToast("โหลดผลประเมินย้อนหลังเรียบร้อยแล้ว");
+          showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.assessmentLoaded") : "โหลดผลประเมินย้อนหลังเรียบร้อยแล้ว");
         }
       } else if (action === "quote-saved-assessment") {
         const asm = (state.db.assessments || []).find((a) => a.id === trigger.dataset.assessmentId);
@@ -891,7 +891,7 @@
         showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.authRegSuccess") : "สมัครสมาชิกสำเร็จ! ปลดล็อกผลการประเมินเรียบร้อยแล้ว");
       } catch (err) {
         if (errEl) {
-          errEl.textContent = err.message || "สมัครสมาชิกไม่สำเร็จ";
+          errEl.textContent = err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.authRegFailed") : "สมัครสมาชิกไม่สำเร็จ");
           errEl.hidden = false;
         }
       }
@@ -909,7 +909,7 @@
         showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.authLoginSuccess") : "เข้าสู่ระบบเรียบร้อยแล้ว");
       } catch (err) {
         if (errEl) {
-          errEl.textContent = err.message || "เข้าสู่ระบบไม่สำเร็จ";
+          errEl.textContent = err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.authLoginFailed") : "เข้าสู่ระบบไม่สำเร็จ");
           errEl.hidden = false;
         }
       }
@@ -925,16 +925,16 @@
         errEl.hidden = true;
         okEl.hidden = true;
         if (!email) {
-          errEl.textContent = "กรุณากรอกอีเมลก่อนขอรหัส OTP";
+          errEl.textContent = window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.otpEmailRequired") : "กรุณากรอกอีเมลก่อนขอรหัส OTP";
           errEl.hidden = false;
           return;
         }
         try {
           const res = await window.TheOneSafetyStorage.requestPasswordReset(email);
-          okEl.textContent = res.message || "ส่งรหัส OTP ไปยังอีเมลของท่านแล้ว";
+          okEl.textContent = res.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.otpSent") : "ส่งรหัส OTP ไปยังอีเมลของท่านแล้ว");
           okEl.hidden = false;
         } catch (err) {
-          errEl.textContent = err.message || "ไม่สามารถส่งรหัส OTP ได้";
+          errEl.textContent = err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.otpSendFailed") : "ไม่สามารถส่งรหัส OTP ได้");
           errEl.hidden = false;
         }
       });
@@ -958,9 +958,9 @@
           });
           e.target.reset();
           setAuthModalMode("login");
-          showToast("ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว สามารถเข้าสู่ระบบได้ทันที");
+          showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.resetPwSuccess") : "ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว สามารถเข้าสู่ระบบได้ทันที");
         } catch (err) {
-          errEl.textContent = err.message || "ตั้งรหัสผ่านใหม่ไม่สำเร็จ";
+          errEl.textContent = err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.resetPwFailed") : "ตั้งรหัสผ่านใหม่ไม่สำเร็จ");
           errEl.hidden = false;
         }
       });
@@ -1007,9 +1007,9 @@
           try {
             state.db = await window.TheOneSafetyStorage.addRosterEntry(state.db, entry);
             openMemberPortalModal(state.db, state.currentUser, "roster");
-            showToast("เพิ่มรายชื่อผู้เข้าอบรมเรียบร้อยแล้ว");
+            showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.rosterAdded") : "เพิ่มรายชื่อผู้เข้าอบรมเรียบร้อยแล้ว");
           } catch (err) {
-            showToast(err.message || "บันทึกรายชื่อไม่สำเร็จ", "error");
+            showToast(err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.rosterFailed") : "บันทึกรายชื่อไม่สำเร็จ"), "error");
           }
         } else if (e.target.id === "member-profile-form") {
           try {
@@ -1022,9 +1022,9 @@
             state.db = res.db;
             renderAll(state.db, state);
             openMemberPortalModal(state.db, state.currentUser, "profile");
-            showToast("อัปเดตข้อมูลสมาชิกเรียบร้อยแล้ว");
+            showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.profileUpdated") : "อัปเดตข้อมูลสมาชิกเรียบร้อยแล้ว");
           } catch (err) {
-            showToast(err.message || "อัปเดตข้อมูลไม่สำเร็จ", "error");
+            showToast(err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.profileFailed") : "อัปเดตข้อมูลไม่สำเร็จ"), "error");
           }
         } else if (e.target.id === "member-change-pw-form") {
           try {
@@ -1035,9 +1035,9 @@
               String(fd.get("newPassword") || "")
             );
             e.target.reset();
-            showToast("เปลี่ยนรหัสผ่านเรียบร้อยแล้ว");
+            showToast(window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.pwChanged") : "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว");
           } catch (err) {
-            showToast(err.message || "เปลี่ยนรหัสผ่านไม่สำเร็จ", "error");
+            showToast(err.message || (window.TheOneSafetyI18n ? window.TheOneSafetyI18n.t("toast.pwChangeFailed") : "เปลี่ยนรหัสผ่านไม่สำเร็จ"), "error");
           }
         }
       });

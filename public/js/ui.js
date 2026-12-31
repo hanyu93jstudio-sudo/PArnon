@@ -1619,7 +1619,7 @@
          <button type="button" class="slider-nav-btn slider-nav-next" data-action="gallery-next" aria-label="Next">
            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
          </button>
-         <div class="hero-slider-dots" role="tablist" aria-label="เลือกดูภาพสไลด์">
+         <div class="hero-slider-dots" role="tablist" aria-label="${escapeHtml(t("gallery.selectSlideAria"))}">
            ${slides.map((sItem, i) => `<button type="button" class="hero-slider-dot ${i === currentIdx ? "is-active" : ""}" data-action="gallery-goto" data-slide-index="${i}" aria-label="${escapeHtml(sItem.title || `ภาพที่ ${i + 1}`)}"></button>`).join("")}
          </div>`
       : "";
@@ -1882,11 +1882,11 @@
 
     bodyEl.innerHTML = `
       <div class="course-popup-stage">
-        <button type="button" class="slider-nav-btn slider-nav-prev" data-action="popup-prev" aria-label="หลักสูตรก่อนหน้า">
+        <button type="button" class="slider-nav-btn slider-nav-prev" data-action="popup-prev" aria-label="${escapeHtml(t("coursePopup.prevAria"))}">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </button>
         <img class="course-popup-cover" src="${escapeHtml(coverUrl)}" alt="${escapeHtml(course.title || "")}" referrerpolicy="no-referrer">
-        <button type="button" class="slider-nav-btn slider-nav-next" data-action="popup-next" aria-label="หลักสูตรถัดไป">
+        <button type="button" class="slider-nav-btn slider-nav-next" data-action="popup-next" aria-label="${escapeHtml(t("coursePopup.nextAria"))}">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
         <div class="course-popup-overlay">

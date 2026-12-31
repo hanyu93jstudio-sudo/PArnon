@@ -29,6 +29,23 @@
     return "";
   }
 
+  function resolveLineUrl(rawSettings, s) {
+    const raw = (rawSettings && rawSettings.lineUrl !== undefined)
+      ? rawSettings.lineUrl
+      : (s && s.lineUrl);
+    if (raw === "") return "";
+    return sanitizeExternalUrl(raw || "https://lin.ee/yveIJSZ");
+  }
+
+  function resolveLineQrUrl(rawSettings, s) {
+    const raw = (rawSettings && rawSettings.lineQrUrl !== undefined)
+      ? rawSettings.lineQrUrl
+      : (s && s.lineQrUrl);
+    const clean = String(raw == null ? "assets/line-qr.jpg" : raw).trim();
+    if (!clean || /^(javascript|vbscript):/i.test(clean)) return "";
+    return clean;
+  }
+
   const COURSE_SLUG_MAP = {
     "crs-jorpor-sup": "jorpor-supervisor",
     "crs-jorpor-mgmt": "jorpor-management",
@@ -389,6 +406,15 @@
     setTxt("footer-phone-irata", s.irataPhone || "");
     setTxt("footer-email", s.email || "");
     setTxt("footer-line", s.lineId || "");
+    const lineUrl = resolveLineUrl(rawSettings, s);
+    const footerLineLink = document.getElementById("footer-line-link");
+    if (footerLineLink) {
+      if (lineUrl) {
+        footerLineLink.href = lineUrl;
+      } else {
+        footerLineLink.removeAttribute("href");
+      }
+    }
     const nowYear = new Date().getFullYear();
     setTxt("footer-year", String((i18n() && i18n().getLang() !== "th") ? nowYear : nowYear + 543));
 
@@ -396,7 +422,9 @@
     const ytUrlSocial = sanitizeExternalUrl(rawSettings.youtubeUrl || s.youtubeUrl);
     const socialIconsEl = document.getElementById("footer-social-icons");
     if (socialIconsEl) {
-      const lineBtn = `<button type="button" class="social-circle-btn social-circle--line" data-action="copy-line-id" title="LINE: ${escapeHtml(s.lineId || "@theonesafety")}" aria-label="LINE Official">LINE</button>`;
+      const lineBtn = lineUrl
+        ? `<a href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer" class="social-circle-btn social-circle--line" title="LINE: ${escapeHtml(s.lineId || "@theonesafety")}" aria-label="LINE Official">LINE</a>`
+        : `<button type="button" class="social-circle-btn social-circle--line" data-action="copy-line-id" title="LINE: ${escapeHtml(s.lineId || "@theonesafety")}" aria-label="LINE Official">LINE</button>`;
       const fbBtn = fbUrlSocial
         ? `<a href="${escapeHtml(fbUrlSocial)}" target="_blank" rel="noopener noreferrer" class="social-circle-btn social-circle--fb" aria-label="Facebook">f</a>`
         : "";
@@ -2027,7 +2055,18 @@
   }
 
   function renderSharedCtaBanner(db) {
+    const rawSettings = db.siteSettings || {};
     const s = getLocalizedSettings(db);
+    const lineUrl = resolveLineUrl(rawSettings, s);
+    const linePillHtml = lineUrl
+      ? `<a href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer" class="cta-contact-pill">
+            <span class="cta-pill-icon cta-pill-icon--line" aria-hidden="true">LINE</span>
+            <div><small>${escapeHtml(t("cta.lineLabel"))}</small><strong>${escapeHtml(s.lineId || "@theonesafety")}</strong></div>
+          </a>`
+      : `<button type="button" class="cta-contact-pill" data-action="copy-line-id">
+            <span class="cta-pill-icon cta-pill-icon--line" aria-hidden="true">LINE</span>
+            <div><small>${escapeHtml(t("cta.lineLabel"))}</small><strong>${escapeHtml(s.lineId || "@theonesafety")}</strong></div>
+          </button>`;
     const html = `
       <div class="cta-strip-inner">
         <div class="cta-strip-left">
@@ -2042,10 +2081,7 @@
             <span class="cta-pill-icon cta-pill-icon--gold" aria-hidden="true">${getIconSvg("phone", 16)}</span>
             <div><small>${escapeHtml(t("cta.callLabel"))}</small><strong>${escapeHtml(s.primaryPhone || "091-887-5136")}</strong></div>
           </a>
-          <button type="button" class="cta-contact-pill" data-action="copy-line-id">
-            <span class="cta-pill-icon cta-pill-icon--line" aria-hidden="true">LINE</span>
-            <div><small>${escapeHtml(t("cta.lineLabel"))}</small><strong>${escapeHtml(s.lineId || "@theonesafety")}</strong></div>
-          </button>
+          ${linePillHtml}
         </div>
         <button type="button" class="btn btn-accent cta-strip-btn" data-action="open-inhouse-quote">
           ${getIconSvg("clipboard", 16)}
@@ -2463,7 +2499,7 @@
             </div>
             <div class="cd-sidebar-contacts">
               <div><span class="cta-pill-icon cta-pill-icon--gold">${getIconSvg("phone", 14)}</span> ${escapeHtml(t("cta.callLabel"))} <strong>${escapeHtml(s.primaryPhone || "091-887-5136")}</strong></div>
-              <div><span class="cta-pill-icon cta-pill-icon--line">LINE</span> ${escapeHtml(t("cta.lineLabel"))} <strong>${escapeHtml(s.lineId || "@theonesafety")}</strong></div>
+              <div><span class="cta-pill-icon cta-pill-icon--line">LINE</span> ${escapeHtml(t("cta.lineLabel"))} ${(() => { const lu = resolveLineUrl(db.siteSettings, s); const lid = s.lineId || "@theonesafety"; return lu ? `<a href="${escapeHtml(lu)}" target="_blank" rel="noopener noreferrer" class="cd-sidebar-line-link"><strong>${escapeHtml(lid)}</strong></a>` : `<strong>${escapeHtml(lid)}</strong>`; })()}</div>
             </div>
           </div>
         </aside>
@@ -2727,7 +2763,26 @@
   }
 
   function renderContactView(db) {
+    const rawSettings = db.siteSettings || {};
     const s = getLocalizedSettings(db);
+    const lineUrl = resolveLineUrl(rawSettings, s);
+    const lineQrUrl = resolveLineQrUrl(rawSettings, s);
+    const quickLineChannel = document.getElementById("quick-line-channel");
+    if (quickLineChannel) {
+      if (lineUrl) {
+        quickLineChannel.href = lineUrl;
+        quickLineChannel.target = "_blank";
+        quickLineChannel.rel = "noopener noreferrer";
+      } else {
+        quickLineChannel.href = "#contact-info-card";
+        quickLineChannel.removeAttribute("target");
+        quickLineChannel.removeAttribute("rel");
+      }
+      const subSpan = quickLineChannel.querySelector('[data-i18n="contact.quickLineSub"]');
+      if (subSpan && s.lineId) {
+        subSpan.textContent = subSpan.textContent.replace("@theonesafety", s.lineId);
+      }
+    }
     const banner = (s.pageBanners && s.pageBanners.contact) || {
       titleTh: t("contact.breadcrumb"),
       titleEn: "Contact Us",
@@ -2770,9 +2825,13 @@
           </li>
           <li>
             <span class="contact-item-badge contact-item-badge--line">LINE</span>
-            <div>
+            <div class="contact-line-block">
               <strong>LINE Official</strong>
-              <p>${escapeHtml(s.lineId || "@theonesafety")}</p>
+              <div class="contact-line-actions">
+                ${lineUrl ? `<a href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer" class="contact-line-id-link">${escapeHtml(s.lineId || "@theonesafety")}</a>` : `<span>${escapeHtml(s.lineId || "@theonesafety")}</span>`}
+                ${lineUrl ? `<a href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm contact-line-add-btn">${escapeHtml(t("contact.lineAddBtn"))}</a>` : ""}
+              </div>
+              ${lineQrUrl ? `<div class="contact-line-qr-box"><img src="${escapeHtml(lineQrUrl)}" alt="LINE QR Code ${escapeHtml(s.lineId || "@theonesafety")}" loading="lazy"><span>${escapeHtml(t("contact.lineScanQr"))}</span></div>` : ""}
             </div>
           </li>
           ${

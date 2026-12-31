@@ -6669,6 +6669,15 @@ dialog.modal.gallery-lightbox-dialog[open] {
   gap: 0.5rem;
 }
 
+.cd-sidebar-line-link {
+  color: #059642;
+  text-decoration: none;
+}
+
+.cd-sidebar-line-link:hover {
+  text-decoration: underline;
+}
+
 .cd-related-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -7412,6 +7421,72 @@ dialog.modal.gallery-lightbox-dialog[open] {
 .contact-item-badge--line { background: #06C755; color: #FFFFFF; }
 .contact-item-badge--fb { background: #1877F2; color: #FFFFFF; font-size: 0.95rem; }
 .contact-item-badge--yt { background: #FF0000; color: #FFFFFF; }
+
+.contact-line-block {
+  flex: 1;
+}
+
+.contact-line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+}
+
+.contact-line-id-link {
+  font-weight: 700;
+  color: #059642;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.contact-line-id-link:hover {
+  text-decoration: underline;
+}
+
+.contact-line-add-btn {
+  background: #06C755;
+  color: #FFFFFF;
+  border: 1px solid #06C755;
+  font-size: 0.78rem;
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.contact-line-add-btn:hover {
+  background: #05A948;
+  border-color: #05A948;
+  color: #FFFFFF;
+}
+
+.contact-line-qr-box {
+  margin-top: 0.65rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  background: #F8FAFC;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.contact-line-qr-box img {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.contact-line-qr-box span {
+  font-size: 0.76rem;
+  color: var(--color-muted);
+  font-weight: 600;
+}
 
 .contact-submit-wrap {
   display: flex;

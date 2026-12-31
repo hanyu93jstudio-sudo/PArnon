@@ -85,6 +85,7 @@ $phone = if ($settings.primaryPhone) { $settings.primaryPhone } else { "080-746-
 $telDigits = "+66" + (($phone -replace '[^0-9]', '').TrimStart('0'))
 $email = if ($settings.email) { $settings.email } else { "theonesafetytraining@gmail.com" }
 $lineId = if ($settings.lineId) { $settings.lineId } else { "@theonesafety" }
+$lineUrl = if ($settings.lineUrl) { $settings.lineUrl } else { "https://lin.ee/yveIJSZ" }
 $fbUrl = if ($settings.facebookUrl) { $settings.facebookUrl } else { "https://www.facebook.com/share/19xTabPrc2/?mibextid=wwXIf" }
 $address = if ($settings.address) { $settings.address } else { "44 หมู่ที่ 2 ตำบลหัวนา อำเภอเมืองหนองบัวลำภู จังหวัดหนองบัวลำภู 39000" }
 $todayIso = (Get-Date).ToString("yyyy-MM-dd")
@@ -100,7 +101,7 @@ $orgSchemaObj = [ordered]@{
   "description" = "ศูนย์ฝึกอบรมความปลอดภัยในการทำงาน ครบวงจรตามกฎหมายและมาตรฐานสากล ISO 9001:2015 ใบอนุญาต จป.หัวหน้างาน 1301-03-2569-0154 และ จป.บริหาร 1302-03-2569-0148"
   "telephone"   = $telDigits
   "email"       = $email
-  "sameAs"      = @($fbUrl)
+  "sameAs"      = @($fbUrl, $lineUrl)
   "address"     = [ordered]@{
     "@type"           = "PostalAddress"
     "streetAddress"   = $address
@@ -282,7 +283,7 @@ foreach ($c in $courses) {
     }) -join "`n"
     "<div class=`"table-card`"><table class=`"schedule-table`"><thead><tr><th data-i18n=`"schedule.colDate`">วันที่อบรม</th><th data-i18n=`"schedule.colDuration`">เวลา</th><th data-i18n=`"schedule.colLocation`">สถานที่ฝึกอบรม</th><th data-i18n=`"schedule.colSeats`">คงเหลือ</th><th data-i18n=`"schedule.colAction`">ดำเนินการ</th></tr></thead><tbody>$rows</tbody></table></div>"
   } else {
-    "<p data-i18n=`"detail.noOpenRounds`">เปิดรับสมัครทั้งรูปแบบ Public Training (รวมรุ่นประจำเดือน) และ In-House Training (จัดส่งวิทยากรอบรมถึงสถานประกอบการของท่านทั่วประเทศ) สอบถามรอบล่าสุดได้ที่โทร $(Esc $phone) หรือ LINE: $(Esc $lineId)</p>"
+    "<p data-i18n=`"detail.noOpenRounds`">เปิดรับสมัครทั้งรูปแบบ Public Training (รวมรุ่นประจำเดือน) และ In-House Training (จัดส่งวิทยากรอบรมถึงสถานประกอบการของท่านทั่วประเทศ) สอบถามรอบล่าสุดได้ที่โทร $(Esc $phone) หรือ LINE: <a href=`"$(Esc $lineUrl)`" target=`"_blank`" rel=`"noopener noreferrer`">$(Esc $lineId)</a></p>"
   }
 
   $matchingInstructors = $instructors | Where-Object { $_.courseIds -contains $c.id }
@@ -499,7 +500,7 @@ $langSwitcherHtml
         <h4 data-i18n="footer.contactHeading">ติดต่อฝ่ายฝึกอบรม</h4>
         <ul class="footer-list">
           <li><span data-i18n="utility.telPrefix">โทรศัพท์</span>: <strong>$(Esc $phone)</strong></li>
-          <li>LINE Official: <strong>$(Esc $lineId)</strong></li>
+          <li>LINE Official: <a href="$(Esc $lineUrl)" target="_blank" rel="noopener noreferrer" class="footer-social-link"><strong>$(Esc $lineId)</strong></a></li>
           <li><span data-i18n="footer.emailLabel">อีเมล:</span> $(Esc $email)</li>
         </ul>
       </div>

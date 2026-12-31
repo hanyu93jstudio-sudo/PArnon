@@ -1361,6 +1361,17 @@
               <input id="set-line" name="lineId" type="text" value="${escapeHtml(s.lineId)}">
             </div>
             <div class="form-group">
+              <label for="set-line-url">ลิงก์เพิ่มเพื่อน LINE Official (URL)</label>
+              <input id="set-line-url" name="lineUrl" type="url" value="${escapeHtml(s.lineUrl || "https://lin.ee/yveIJSZ")}" placeholder="https://lin.ee/...">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="set-line-qr">รูปภาพ LINE QR Code (Path / URL)</label>
+              <input id="set-line-qr" name="lineQrUrl" type="text" value="${escapeHtml(s.lineQrUrl || "assets/line-qr.jpg")}" placeholder="assets/line-qr.jpg">
+            </div>
+            <div class="form-group">
               <label for="set-tax">ข้อความสิทธิลดหย่อนภาษี</label>
               <input id="set-tax" name="taxBenefitNote" type="text" value="${escapeHtml(s.taxBenefitNote)}">
             </div>
@@ -3616,6 +3627,8 @@
           s.irataPhone = String(fd.get("irataPhone") || "").trim();
           s.email = String(fd.get("email") || "").trim();
           s.lineId = String(fd.get("lineId") || "").trim();
+          s.lineUrl = String(fd.get("lineUrl") || "").trim();
+          s.lineQrUrl = String(fd.get("lineQrUrl") || "").trim();
           s.facebookUrl = String(fd.get("facebookUrl") || "").trim();
           s.facebookLabel = String(fd.get("facebookLabel") || "ติดตามเพจ Facebook").trim();
           s.youtubeUrl = String(fd.get("youtubeUrl") || "").trim();

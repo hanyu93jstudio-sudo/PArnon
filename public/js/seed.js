@@ -24,6 +24,8 @@
       irataPhone: "082-838-9541",
       email: "contact@theonesafety.com",
       lineId: "@theonesafety",
+      lineUrl: "https://lin.ee/yveIJSZ",
+      lineQrUrl: "assets/line-qr.jpg",
       facebookUrl: "https://www.facebook.com/share/19xTabPrc2/?mibextid=wwXIf",
       facebookLabel: "THE ONE Safety Training",
       youtubeUrl: "",

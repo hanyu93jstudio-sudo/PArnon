@@ -247,6 +247,8 @@ function setupDatabase() {
       irataPhone: "082-838-9541",
       email: "contact@theonesafety.com",
       lineId: "@theonesafety",
+      lineUrl: "https://lin.ee/yveIJSZ",
+      lineQrUrl: "assets/line-qr.jpg",
       facebookUrl: "https://www.facebook.com/share/19xTabPrc2/?mibextid=wwXIf",
       facebookLabel: "ติดตามเพจ Facebook",
       floatingLogoEnabled: true,
@@ -1017,7 +1019,7 @@ function sendRegistrationNotifications_(ss, regEntry) {
       MailApp.sendEmail({
         to: regEntry.email,
         subject: "[" + brand + "] ยืนยันการรับคำขออบรม (" + regEntry.bookingRef + ")",
-        body: "เรียน คุณ" + regEntry.fullName + "\n\nระบบได้รับข้อมูลการลงทะเบียน/ขอใบเสนอราคาของท่านเรียบร้อยแล้ว\n\n" + summaryText + "\n\nเจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุด\nโทร: " + (settings.primaryPhone || "") + " | LINE: " + (settings.lineId || "")
+        body: "เรียน คุณ" + regEntry.fullName + "\n\nระบบได้รับข้อมูลการลงทะเบียน/ขอใบเสนอราคาของท่านเรียบร้อยแล้ว\n\n" + summaryText + "\n\nเจ้าหน้าที่จะติดต่อกลับโดยเร็วที่สุด\nโทร: " + (settings.primaryPhone || "") + " | LINE: " + (settings.lineId || "@theonesafety") + (settings.lineUrl ? " (" + settings.lineUrl + ")" : "")
       });
       results.customerEmail = true;
     } catch (_e) {}

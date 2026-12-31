@@ -185,7 +185,7 @@
           <li>In-House: <strong id="footer-phone-inhouse">083-939-9514</strong></li>
           <li><span data-i18n="footer.irataLabel">IRATA / ที่สูง:</span> <strong id="footer-phone-irata">082-838-9541</strong></li>
           <li><span id="footer-email">contact@theonesafety.com</span></li>
-          <li>LINE: <strong id="footer-line">@theonesafety</strong></li>
+          <li>LINE: <a id="footer-line-link" href="https://lin.ee/yveIJSZ" target="_blank" rel="noopener noreferrer" class="footer-social-link"><strong id="footer-line">@theonesafety</strong></a></li>
           <li id="footer-facebook-row" hidden>Facebook: <a id="footer-facebook-link" href="#" target="_blank" rel="noopener noreferrer" class="footer-social-link"></a></li>
         </ul>
         <div id="footer-social-icons" class="footer-social-icons"></div>

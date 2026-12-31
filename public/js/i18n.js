@@ -2722,6 +2722,48 @@
         caption: "Interactive safety law briefing combined with hands-on CPR and AED emergency resuscitation drills.",
         dateLabel: "Nov 2026",
         location: "TU Dome Rangsit Training Center"
+      },
+      "gal-4": {
+        title: "Supervisor Safety Officer In-House Training",
+        caption: "Full-class In-House safety training session for supervisory-level safety officers.",
+        dateLabel: "Dec 2026",
+        location: "On-Site Corporate Training"
+      },
+      "gal-5": {
+        title: "Safety Committee (KPO) Corporate Training",
+        caption: "Occupational Safety, Health, and Working Environment Committee training with official handbooks.",
+        dateLabel: "Dec 2026",
+        location: "On-Site Corporate Training"
+      },
+      "gal-6": {
+        title: "Occupational Health Checkup Law Briefing (TH–ZH)",
+        caption: "Bilingual Thai–Chinese training on Ministerial Regulation for Risk-Factor Health Examinations B.E. 2563.",
+        dateLabel: "Dec 2026",
+        location: "On-Site Corporate Training"
+      },
+      "gal-7": {
+        title: "Crane & Lifting Operations Safety Training",
+        caption: "Practical training on sling inspection, lifting accessories, and safe crane operations.",
+        dateLabel: "Dec 2026",
+        location: "On-Site Corporate Training"
+      },
+      "gal-8": {
+        title: "Safety Personnel Roles & Responsibilities (TH–ZH)",
+        caption: "Bilingual session explaining safety governance across management, supervisors, and employees.",
+        dateLabel: "Dec 2026",
+        location: "On-Site Corporate Training"
+      },
+      "gal-9": {
+        title: "Bilingual Safety Committee (KPO) Certification",
+        caption: "Empowering Thai–Chinese factory teams with statutory KPO training and safety manuals.",
+        dateLabel: "Dec 2026",
+        location: "On-Site Corporate Training"
+      },
+      "gal-10": {
+        title: "Interactive KPO Classroom Workshop (TH–ZH)",
+        caption: "On-site bilingual safety workshop and legal compliance consultation at client's training room.",
+        dateLabel: "Dec 2026",
+        location: "On-Site Corporate Training"
       }
     },
     zh: {
@@ -2742,6 +2784,48 @@
         caption: "结合职业安全法规讲解与讲师手把手指导 CPR 心肺复苏及 AED 除颤仪实操。",
         dateLabel: "2026年11月",
         location: "法政大学兰实校区 TU Dome 培训中心"
+      },
+      "gal-4": {
+        title: "主管级安全员企业内训（In-House）",
+        caption: "为企业主管级安全管理团队开展的整班制安全法规与实务内训现场。",
+        dateLabel: "2026年12月",
+        location: "企业厂区内训"
+      },
+      "gal-5": {
+        title: "企业安全委员会（KPO）专班培训",
+        caption: "职业安全、职业卫生与工作环境委员会（KPO）标准内训及配套培训手册。",
+        dateLabel: "2026年12月",
+        location: "企业厂区内训"
+      },
+      "gal-6": {
+        title: "危险因素岗位职业健康检查法规讲解（中泰双语）",
+        caption: "面向工厂管理与技术团队开展的泰国2020年职业健康检查部长级法规双语内训。",
+        dateLabel: "2026年12月",
+        location: "企业厂区内训"
+      },
+      "gal-7": {
+        title: "起重机与吊装作业安全专项培训",
+        caption: "深入讲解吊索具点检标准、安全起吊规范与现场作业风险防控。",
+        dateLabel: "2026年12月",
+        location: "企业厂区内训"
+      },
+      "gal-8": {
+        title: "企业安全管理人员职责体系讲解（中泰双语）",
+        caption: "系统解析企业管理层、主管级及一线员工的法定安全责任架构。",
+        dateLabel: "2026年12月",
+        location: "企业厂区内训"
+      },
+      "gal-9": {
+        title: "中泰双语企业安全委员会（KPO）认证培训",
+        caption: "助力中资与泰国合资工厂团队全面掌握 KPO 法定职责并获发培训手册。",
+        dateLabel: "2026年12月",
+        location: "企业厂区内训"
+      },
+      "gal-10": {
+        title: "KPO 安全委员会双语互动课堂现场",
+        caption: "讲师团队走进客户厂区培训室，开展法规研讨与合规辅导。",
+        dateLabel: "2026年12月",
+        location: "企业厂区内训"
       }
     }
   };

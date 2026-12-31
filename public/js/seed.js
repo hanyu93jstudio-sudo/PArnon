@@ -381,6 +381,83 @@
     ],
     trainingGallery: [
       {
+        id: "gal-4",
+        title: "อบรมหลักสูตร จป.หัวหน้างาน (In-House Training)",
+        caption: "ภาพบรรยากาศการอบรมเจ้าหน้าที่ความปลอดภัยในการทำงาน ระดับหัวหน้างาน พร้อมผู้เข้าอบรมเต็มรุ่น",
+        dateLabel: "ธ.ค. 2569",
+        location: "อบรมภายในองค์กร (In-House)",
+        courseId: "crs-jorpor-sup",
+        imageUrl: "assets/training-real-jorpor-sup-group.jpg",
+        order: 1,
+        active: true
+      },
+      {
+        id: "gal-5",
+        title: "อบรมคณะกรรมการความปลอดภัย (คปอ.) ภาคองค์กร",
+        caption: "อบรมคณะกรรมการความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงาน พร้อมคู่มือประกอบการอบรม",
+        dateLabel: "ธ.ค. 2569",
+        location: "อบรมภายในองค์กร (In-House)",
+        courseId: "crs-kpo",
+        imageUrl: "assets/training-real-kpo-group-th.jpg",
+        order: 2,
+        active: true
+      },
+      {
+        id: "gal-6",
+        title: "บรรยายกฎหมายตรวจสุขภาพตามปัจจัยเสี่ยง พ.ศ. 2563 (ไทย–จีน)",
+        caption: "การอบรมกฎหมายความปลอดภัยและอาชีวอนามัยแบบสองภาษา ไทย–จีน สำหรับผู้บริหารและทีมงานโรงงาน",
+        dateLabel: "ธ.ค. 2569",
+        location: "อบรมภายในองค์กร (In-House)",
+        courseId: "crs-chem-firstaid",
+        imageUrl: "assets/training-real-health-law-bilingual.jpg",
+        order: 3,
+        active: true
+      },
+      {
+        id: "gal-7",
+        title: "อบรมความปลอดภัยในการทำงานเกี่ยวกับปั้นจั่นและงานยก",
+        caption: "ถ่ายทอดมาตรฐานการตรวจสอบสลิง อุปกรณ์ช่วยยก และการปฏิบัติงานปั้นจั่นอย่างปลอดภัย",
+        dateLabel: "ธ.ค. 2569",
+        location: "อบรมภายในองค์กร (In-House)",
+        courseId: "crs-crane",
+        imageUrl: "assets/training-real-crane-safety-class.jpg",
+        order: 4,
+        active: true
+      },
+      {
+        id: "gal-8",
+        title: "บรรยายบทบาทหน้าที่บุคลากรด้านความปลอดภัย (ไทย–จีน)",
+        caption: "อธิบายโครงสร้างความรับผิดชอบด้านความปลอดภัยของฝ่ายบริหาร หัวหน้างาน และพนักงานในสถานประกอบการ",
+        dateLabel: "ธ.ค. 2569",
+        location: "อบรมภายในองค์กร (In-House)",
+        courseId: "crs-jorpor-sup",
+        imageUrl: "assets/training-real-safety-personnel-bilingual.jpg",
+        order: 5,
+        active: true
+      },
+      {
+        id: "gal-9",
+        title: "อบรม คปอ. ฉบับสองภาษา ไทย–จีน พร้อมรับคู่มืออบรม",
+        caption: "ส่งมอบองค์ความรู้และคู่มือคณะกรรมการความปลอดภัยฯ เพื่อขับเคลื่อนมาตรฐานโรงงานร่วมกัน",
+        dateLabel: "ธ.ค. 2569",
+        location: "อบรมภายในองค์กร (In-House)",
+        courseId: "crs-kpo",
+        imageUrl: "assets/training-real-kpo-group-bilingual.jpg",
+        order: 6,
+        active: true
+      },
+      {
+        id: "gal-10",
+        title: "บรรยากาศห้องอบรมเชิงปฏิบัติการ คปอ. (ไทย–จีน)",
+        caption: "ทีมวิทยากรบรรยายและให้คำปรึกษาการปฏิบัติตามกฎหมายความปลอดภัยในห้องฝึกอบรมของลูกค้า",
+        dateLabel: "ธ.ค. 2569",
+        location: "อบรมภายในองค์กร (In-House)",
+        courseId: "crs-kpo",
+        imageUrl: "assets/training-real-kpo-classroom-bilingual.jpg",
+        order: 7,
+        active: true
+      },
+      {
         id: "gal-1",
         title: "การฝึกปฏิบัติงานบนที่สูงและระบบกันตก (Working at Height)",
         caption: "ฝึกสวมใส่ Full Body Harness การตรวจเช็กอุปกรณ์และจุดยึด Anchor Point บนโครงสร้างจำลองมาตรฐานสากล",
@@ -388,7 +465,7 @@
         location: "ศูนย์ฝึกอบรม จ.ปทุมธานี",
         courseId: "crs-wah-basic",
         imageUrl: "assets/training-height.jpg",
-        order: 1,
+        order: 8,
         active: true
       },
       {
@@ -399,7 +476,7 @@
         location: "นิคมฯ จ.ชลบุรี",
         courseId: "crs-fire",
         imageUrl: "assets/training-fire.jpg",
-        order: 2,
+        order: 9,
         active: true
       },
       {
@@ -410,7 +487,7 @@
         location: "ศูนย์ฝึกอบรม ทียู โดม รังสิต",
         courseId: "crs-chem-firstaid",
         imageUrl: "assets/training-classroom.jpg",
-        order: 3,
+        order: 10,
         active: true
       }
     ],
@@ -483,7 +560,7 @@
         location: "นิคมอุตสาหกรรมภาคกลาง",
         dateLabel: "ธ.ค. 2569",
         courseId: "crs-jorpor-sup",
-        imageUrl: "assets/training-classroom.jpg",
+        imageUrl: "assets/training-real-jorpor-sup-group.jpg",
         order: 1,
         active: true
       },
@@ -538,7 +615,7 @@
         location: "ศูนย์ฝึกอบรม ทียู โดม รังสิต",
         dateLabel: "พ.ย. 2569",
         courseId: "crs-kpo",
-        imageUrl: "assets/training-kpo.jpg",
+        imageUrl: "assets/training-real-kpo-group-th.jpg",
         order: 6,
         active: true
       }

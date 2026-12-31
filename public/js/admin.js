@@ -44,6 +44,10 @@
     closed: "ปิดงานแล้ว"
   };
 
+  // TODO (Next Task — Method 1): In GAS mode, compressGalleryImageFile squeezes photos down to <=45KB Base64
+  // (falling back to 480px @ q=0.45) for Google Sheets' 50k-char cell limit, causing blurry images.
+  // Upgrade gallery, projects, clients, and testimonials file inputs to use resizeImageFile(file, 1440, 0.86)
+  // + uploadCourseImage(...) to Google Drive (and bump Code.gs upload_image thumbnail to sz=w1600).
   function compressGalleryImageFile(file, isGasMode) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();

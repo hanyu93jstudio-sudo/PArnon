@@ -178,7 +178,6 @@ $staticCoursesHtml = ($courses | ForEach-Object {
   $slug = Get-CourseSlug $c
   $cat = $categories | Where-Object { $_.id -eq $c.categoryId } | Select-Object -First 1
   $catName = if ($cat) { $cat.name } else { "หลักสูตรความปลอดภัย" }
-  $priceText = if ([double]$c.pricePublic -gt 0) { "{0:N0} บาท/ท่าน" -f [double]$c.pricePublic } else { $c.priceInhouseNote }
   @"
           <article class="course-card">
             <div class="course-card-body">
@@ -193,7 +192,7 @@ $staticCoursesHtml = ($courses | ForEach-Object {
               <div class="course-card-footer">
                 <div class="course-meta-inline">
                   <div class="course-meta-pill"><span>ระยะเวลา</span><strong>$(Esc $c.duration)</strong></div>
-                  <div class="course-meta-pill"><span>Public</span><strong>$(Esc $priceText)</strong></div>
+                  <div class="course-meta-pill"><span data-i18n="courses.publicFeeLabel">ค่าอบรม Public</span><strong><a href="$(Esc $lineUrl)" target="_blank" rel="noopener noreferrer" class="course-price-line-link" data-i18n="courses.contactPrice">ติดต่อสอบถามราคา</a></strong></div>
                 </div>
                 <div class="course-card-actions">
                   <a class="btn btn-outline btn-sm" href="courses/$slug.html">รายละเอียดหลักสูตร</a>
@@ -269,7 +268,6 @@ foreach ($c in $courses) {
   $cat = $categories | Where-Object { $_.id -eq $c.categoryId } | Select-Object -First 1
   $catName = if ($cat) { $cat.name } else { "หลักสูตรฝึกอบรมความปลอดภัย" }
   $formatsText = if ($c.formats) { ($c.formats -join " / ") } else { "Public / In-House" }
-  $priceText = if ([double]$c.pricePublic -gt 0) { "{0:N0} บาท / ท่าน" -f [double]$c.pricePublic } else { $c.priceInhouseNote }
   $metaDesc = "$($c.title) ($($c.code)) — $($c.summary) ระยะเวลา $($c.duration) รูปแบบ $formatsText โทร $phone"
   if ($metaDesc.Length -gt 240) { $metaDesc = $metaDesc.Substring(0, 237) + "..." }
 
@@ -325,8 +323,6 @@ foreach ($c in $courses) {
         "educationalCredentialAwarded" = "วุฒิบัตรผ่านการฝึกอบรมความปลอดภัยตามกฎหมาย"
         "offers"       = [ordered]@{
           "@type"         = "Offer"
-          "priceCurrency" = "THB"
-          "price"         = [int]$c.pricePublic
           "availability"  = "https://schema.org/InStock"
           "url"           = "$BaseUrl/?register=$($c.id)"
         }
@@ -438,8 +434,8 @@ $langSwitcherHtml
 
     <section class="detail-info-cards" style="margin-bottom:1.5rem">
       <div class="detail-info-box"><span data-i18n="detail.duration">ระยะเวลาอบรม</span><strong id="seo-duration">$(Esc $c.duration)</strong></div>
-      <div class="detail-info-box"><span data-i18n="detail.publicPrice">อัตราค่าอบรม (Public)</span><strong id="seo-price-public" data-price-public="$([int]$c.pricePublic)">$(Esc $priceText)</strong></div>
-      <div class="detail-info-box"><span data-i18n="detail.inhouseFormat">รูปแบบ In-House</span><strong id="seo-inhouse-note">$(Esc $c.priceInhouseNote)</strong></div>
+      <div class="detail-info-box"><span data-i18n="detail.publicPrice">อัตราค่าอบรม (Public)</span><strong id="seo-price-public"><a href="$(Esc $lineUrl)" target="_blank" rel="noopener noreferrer" class="course-price-line-link" data-i18n="courses.contactPrice">ติดต่อสอบถามราคา</a></strong></div>
+      <div class="detail-info-box"><span data-i18n="detail.inhouseFormat">รูปแบบ In-House</span><strong id="seo-inhouse-note"><a href="$(Esc $lineUrl)" target="_blank" rel="noopener noreferrer" class="course-price-line-link" data-i18n="courses.contactPrice">ติดต่อสอบถามราคา</a></strong></div>
     </section>
 
     <div class="course-page-grid">
@@ -528,7 +524,6 @@ $dirCardsHtml = ($courses | ForEach-Object {
   $coverFile = Get-CourseCoverFile $c
   $cat = $categories | Where-Object { $_.id -eq $c.categoryId } | Select-Object -First 1
   $catName = if ($cat) { $cat.name } else { "หลักสูตรอบรมความปลอดภัย" }
-  $priceText = if ([double]$c.pricePublic -gt 0) { "{0:N0} บาท/ท่าน" -f [double]$c.pricePublic } else { $c.priceInhouseNote }
   @"
       <article class="course-card" data-course-id="$(Esc $c.id)" data-category-id="$(Esc $c.categoryId)">
         <div class="course-card-media course-card-media--photo">
@@ -546,7 +541,7 @@ $dirCardsHtml = ($courses | ForEach-Object {
           <div class="course-card-footer">
             <div class="course-meta-inline">
               <div class="course-meta-pill"><span data-i18n="courses.durationLabel">ระยะเวลา</span><strong data-course-duration>$(Esc $c.duration)</strong></div>
-              <div class="course-meta-pill"><span>Public</span><strong data-course-price data-price-public="$([int]$c.pricePublic)">$(Esc $priceText)</strong></div>
+              <div class="course-meta-pill"><span data-i18n="courses.publicFeeLabel">ค่าอบรม Public</span><strong><a href="$(Esc $lineUrl)" target="_blank" rel="noopener noreferrer" class="course-price-line-link" data-course-price data-i18n="courses.contactPrice">ติดต่อสอบถามราคา</a></strong></div>
             </div>
             <div class="course-card-actions">
               <a href="$slug.html" class="btn btn-outline btn-sm" data-i18n="courses.detailBtn">อ่านรายละเอียด</a>

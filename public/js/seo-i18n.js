@@ -59,15 +59,6 @@
         setOrRestore(card.querySelector(".course-card-title-link"), c && c.title);
         setOrRestore(card.querySelector(".course-card-summary"), c && c.summary);
         setOrRestore(card.querySelector("[data-course-duration]"), c && c.duration);
-        const priceEl = card.querySelector("[data-course-price]");
-        if (priceEl) {
-          const priceNum = Number(priceEl.dataset.pricePublic || 0);
-          if (priceNum > 0) {
-            setOrRestore(priceEl, i18n.t("courses.bahtPerPerson", { price: priceNum.toLocaleString("th-TH") }));
-          } else {
-            setOrRestore(priceEl, c && c.priceInhouseNote);
-          }
-        }
       });
     } else if (pageType === "course-detail") {
       const cid = document.body.dataset.courseId;
@@ -79,17 +70,6 @@
       setOrRestore(document.querySelector(".course-page-h1"), c && c.title);
       setOrRestore(document.querySelector(".course-page-summary"), c && c.summary);
       setOrRestore(document.getElementById("seo-duration"), c && c.duration);
-
-      const priceEl = document.getElementById("seo-price-public");
-      if (priceEl) {
-        const priceNum = Number(priceEl.dataset.pricePublic || 0);
-        if (priceNum > 0) {
-          setOrRestore(priceEl, i18n.t("courses.bahtPerPerson", { price: priceNum.toLocaleString("th-TH") }));
-        } else {
-          setOrRestore(priceEl, c && c.priceInhouseNote);
-        }
-      }
-      setOrRestore(document.getElementById("seo-inhouse-note"), c && c.priceInhouseNote);
       setListOrRestore(document.getElementById("seo-syllabus-list"), c && c.syllabus);
       setListOrRestore(document.getElementById("seo-deliverables-list"), c && c.deliverables);
       setOrRestore(document.getElementById("seo-legal-ref"), c && c.legalRef);

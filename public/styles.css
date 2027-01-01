@@ -2185,6 +2185,26 @@ button, a, select, input[type="checkbox"], input[type="radio"] {
   font-variant-numeric: tabular-nums;
 }
 
+.course-price-line-link {
+  color: #037332;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(3, 115, 50, 0.45);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.course-price-line-link:hover,
+.course-price-line-link:focus-visible {
+  color: #025525;
+  text-decoration-color: #025525;
+}
+
+.course-price-line-link--inline {
+  font-size: inherit;
+  font-weight: 600;
+}
+
 .course-card-actions {
   display: flex;
   gap: 0.45rem;
@@ -3909,6 +3929,19 @@ dialog.modal.gallery-lightbox-dialog[open] {
   color: #1A1404;
   background: linear-gradient(135deg, #F6E2A1 0%, #D4AF37 55%, #C9971F 100%);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.course-popup-price-link {
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.course-popup-price-link:hover,
+.course-popup-price-link:focus-visible {
+  color: #1A1404;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
 }
 
 .course-popup-meta-pill {

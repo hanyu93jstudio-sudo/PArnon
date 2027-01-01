@@ -37,6 +37,18 @@
     return sanitizeExternalUrl(raw || "https://lin.ee/yveIJSZ");
   }
 
+  function renderCoursePriceLinkHtml(db, extraClass) {
+    const rawSettings = (db && db.siteSettings) || {};
+    const s = getLocalizedSettings(db || {});
+    const lineUrl = resolveLineUrl(rawSettings, s);
+    const label = escapeHtml(t("courses.contactPrice"));
+    const cls = extraClass ? `course-price-line-link ${extraClass}` : "course-price-line-link";
+    if (lineUrl) {
+      return `<a href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer" class="${cls}" title="LINE: ${escapeHtml(s.lineId || "@theonesafety")}">${label}</a>`;
+    }
+    return `<span class="${cls}">${label}</span>`;
+  }
+
   function resolveLineQrUrl(rawSettings, s) {
     const raw = (rawSettings && rawSettings.lineQrUrl !== undefined)
       ? rawSettings.lineQrUrl
@@ -685,7 +697,7 @@
                   </div>
                   <div class="course-meta-pill">
                     <span>${escapeHtml(t("courses.publicFeeLabel"))}</span>
-                    <strong>${escapeHtml(t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) }))}</strong>
+                    <strong>${renderCoursePriceLinkHtml(db)}</strong>
                   </div>
                 </div>
 
@@ -835,7 +847,7 @@
               <a href="course-detail.html?id=${escapeHtml(sch.courseId)}" class="table-course-link">
                 <strong>${escapeHtml(course ? course.title : t("reg.course"))}</strong>
               </a>
-              <small class="muted-sub">${escapeHtml(course ? course.code : "")} • ${course ? escapeHtml(t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) })) : ""}</small>
+              <small class="muted-sub">${escapeHtml(course ? course.code : "")}${course ? ` • ${renderCoursePriceLinkHtml(db, "course-price-line-link--inline")}` : ""}</small>
             </td>
             <td data-label="${escapeHtml(t("schedule.colDuration"))}">${escapeHtml(course ? course.duration : "-")}</td>
             <td data-label="${escapeHtml(t("schedule.colDate"))}">
@@ -911,8 +923,8 @@
         <p class="no-margin">${escapeHtml(course.summary)}</p>
         <div class="detail-info-cards">
           <div class="detail-info-box"><span>${escapeHtml(t("detail.duration"))}</span><strong>${escapeHtml(course.duration)}</strong></div>
-          <div class="detail-info-box"><span>${escapeHtml(t("detail.publicPrice"))}</span><strong>${escapeHtml(t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) }))}</strong></div>
-          <div class="detail-info-box"><span>${escapeHtml(t("detail.inhouseFormat"))}</span><strong>${escapeHtml(course.priceInhouseNote || "-")}</strong></div>
+          <div class="detail-info-box"><span>${escapeHtml(t("detail.publicPrice"))}</span><strong>${renderCoursePriceLinkHtml(db)}</strong></div>
+          <div class="detail-info-box"><span>${escapeHtml(t("detail.inhouseFormat"))}</span><strong>${renderCoursePriceLinkHtml(db)}</strong></div>
         </div>
         <div class="detail-section">
           <h3>${escapeHtml(t("detail.legalRef"))}</h3>
@@ -1480,7 +1492,7 @@
           <li class="result-course-item">
             <div>
               <strong>${escapeHtml(c.code)} — ${escapeHtml(c.title)}</strong>
-              <small>${escapeHtml(c.duration)} • Public ${formatMoney(c.pricePublic)} ${escapeHtml(t("courses.bahtShort"))}</small>
+              <small>${escapeHtml(c.duration)} • ${renderCoursePriceLinkHtml(db, "course-price-line-link--inline")}</small>
             </div>
             <div class="inline-actions-compact no-print">
               <button type="button" class="btn btn-outline btn-sm" data-action="view-course" data-course-id="${escapeHtml(c.id)}">${escapeHtml(t("quiz.viewCourse"))}</button>
@@ -1798,9 +1810,6 @@
       .map((rawCourse) => {
         const course = i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
         const coverSrc = getCoursePopupCoverUrl(rawCourse, course);
-        const priceText = Number(course.pricePublic || 0) > 0
-          ? t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) })
-          : (course.priceInhouseNote || "In-House");
         return `
           <article class="featured-slide-card">
             <a href="${escapeHtml(getCoursePageUrl(rawCourse))}" class="featured-slide-img-wrap">
@@ -1855,9 +1864,11 @@
     const activeCount = ((db && db.courses) || []).filter((c) => c && c.active !== false).length;
     const featuredCount = ((db && db.courses) || []).filter((c) => c && c.active !== false && c.featured).length;
     const formatsText = Array.isArray(course.formats) && course.formats.length ? course.formats.join(" / ") : "Public / In-House";
-    const priceText = Number(course.pricePublic || 0) > 0
-      ? t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) })
-      : (course.priceInhouseNote || "In-House");
+    const s = getLocalizedSettings(db);
+    const lineUrl = resolveLineUrl(db.siteSettings || {}, s);
+    const popupPriceHtml = lineUrl
+      ? `<a href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer" class="course-popup-price-pill course-popup-price-link" title="LINE: ${escapeHtml(s.lineId || "@theonesafety")}">${escapeHtml(t("courses.contactPrice"))}</a>`
+      : `<span class="course-popup-price-pill">${escapeHtml(t("courses.contactPrice"))}</span>`;
 
     const chipsHtml = list
       .map((itemRaw, itemIdx) => {
@@ -1893,7 +1904,7 @@
           <div class="course-popup-pills">
             <span class="badge badge-gold-counter">${escapeHtml(course.code || "")}</span>
             ${cat ? `<span class="badge badge-amber">${escapeHtml(cat.name || "")}</span>` : ""}
-            <span class="course-popup-price-pill">${escapeHtml(priceText)}</span>
+            ${popupPriceHtml}
             <span class="course-popup-meta-pill">${escapeHtml(course.duration || formatsText)}</span>
             ${
               nextRound
@@ -1946,10 +1957,7 @@
     const rawCourse = db.courses.find((c) => c.id === regEntry.courseId);
     const course = rawCourse && i18n() ? i18n().localizeCourse(rawCourse) : rawCourse;
     const seats = Math.max(1, Number(regEntry.seats || 1));
-    const unitPrice = rawCourse ? Number(rawCourse.pricePublic || 0) : 0;
-    const estTotal = regEntry.type === "In-House"
-      ? (course && course.priceInhouseNote ? course.priceInhouseNote : t("receipt.inhouseNote"))
-      : (unitPrice > 0 ? `${t("courses.bahtPerPerson", { price: formatMoney(unitPrice * seats) }).replace(/\/.*$/, "")} (${formatMoney(unitPrice)} × ${seats})` : t("receipt.defaultRate"));
+    const estTotalHtml = renderCoursePriceLinkHtml(db);
 
     const refCode = regEntry.bookingRef || regEntry.id;
     const notifyNotes = [];
@@ -1982,7 +1990,7 @@
           <div><span>${escapeHtml(t("receipt.contactName"))}</span><strong>${escapeHtml(regEntry.fullName)}</strong></div>
           <div><span>${escapeHtml(t("receipt.company"))}</span><strong>${escapeHtml(regEntry.company || "-")}</strong></div>
           <div><span>${escapeHtml(t("receipt.phoneEmail"))}</span><strong>${escapeHtml(regEntry.phone)}${regEntry.email ? " • " + escapeHtml(regEntry.email) : ""}</strong></div>
-          <div><span>${escapeHtml(t("receipt.estTotal"))}</span><strong>${escapeHtml(estTotal)}</strong></div>
+          <div><span>${escapeHtml(t("receipt.estTotal"))}</span><strong>${estTotalHtml}</strong></div>
         </div>
 
         ${regEntry.notes ? `<div class="receipt-notes"><strong>${escapeHtml(t("receipt.notes"))}</strong> ${escapeHtml(regEntry.notes)}</div>` : ""}
@@ -2491,8 +2499,8 @@
 
           <div class="cd-sidebar-card cd-quote-card">
             <h3>${escapeHtml(t("detail.quoteTitle"))}</h3>
-            <p class="cd-price-line">Public: <strong>${Number(course.pricePublic || 0) > 0 ? escapeHtml(t("courses.bahtPerPerson", { price: formatMoney(course.pricePublic) })) : escapeHtml(t("detail.contactStaff"))}</strong></p>
-            <p class="muted-sub" style="margin-bottom:0.85rem">${escapeHtml(course.priceInhouseNote || t("detail.inhouseEstimate"))}</p>
+            <p class="cd-price-line">Public: <strong>${renderCoursePriceLinkHtml(db)}</strong></p>
+            <p class="cd-price-line" style="margin-bottom:0.85rem">In-House: <strong>${renderCoursePriceLinkHtml(db)}</strong></p>
             <div class="cd-quote-actions">
               <button type="button" class="btn btn-accent btn-block" data-action="register-course" data-course-id="${escapeHtml(rawCourse.id)}">${escapeHtml(t("detail.requestQuote"))}</button>
               <button type="button" class="btn btn-outline-gold btn-block" data-action="register-course" data-course-id="${escapeHtml(rawCourse.id)}">${escapeHtml(t("detail.registerBtn"))}</button>
